@@ -486,12 +486,18 @@ contains
 
     real(dp), allocatable, dimension(:, :, :, :) :: a_odd_re, a_odd_im, &
                                                     a_even_re, a_even_im
-    integer :: unit
+    integer :: unit, nx_blk, nz_blk
 
     associate (fft => ctx%backend%poisson_fft)
       open (newunit=unit, file='x3d2_'//trim(cfg%stretching)//'.dump', &
             status='replace', action='write')
-      call write_dump_header(unit, cfg, fft%nx_spec, fft%nz_spec, &
+      ! The header ranges are the extents of the block that is written
+      if (fft%stretched_y_sym) then
+        nx_blk = size(fft%a_odd_re, 1); nz_blk = size(fft%a_odd_re, 3)
+      else
+        nx_blk = size(fft%a_re, 1); nz_blk = size(fft%a_re, 3)
+      end if
+      call write_dump_header(unit, cfg, nx_blk, nz_blk, &
                              ctx%mesh%geo%beta(2), ctx%mesh%geo%alpha(2), &
                              fft%ny_glob)
       if (fft%stretched_y_sym) then
