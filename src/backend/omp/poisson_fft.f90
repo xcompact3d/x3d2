@@ -228,6 +228,13 @@ contains
                      &top-bottom y stretching!')
     end if
 
+    ! An odd cell count means an even y vertex count, not solved in 010.
+    if (mesh%geo%stretched(2) .and. self%bc_code == '010' &
+        .and. mod(dims(2), 2) == 1) then
+      call abort_run('OpenMP backends FFT based Poisson solver does not &
+                     &support stretched y with an even y vertex count yet!')
+    end if
+
     allocate (self%c_x(self%nx_spec, self%ny_spec, self%nz_spec))
 
     call self%init_buffers(mesh, dims)
