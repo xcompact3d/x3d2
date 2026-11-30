@@ -2,8 +2,8 @@ module m_case_abl
   use m_allocator, only: allocator_t
   use m_abl, only: abl_t
   use m_abl_diagnostics, only: abl_diagnostics_t
-  use m_base_backend, only: base_backend_t
-  use m_base_case, only: base_case_t, y_weighted_mean
+  use m_base_backend, only: base_backend_t, y_weighted_mean
+  use m_base_case, only: base_case_t
   use m_common, only: dp, get_argument, DIR_X, VERT, &
                       X_FACE, Y_FACE, BC_DIRICHLET, BC_NEUMANN, BC_PERIODIC
   use m_config, only: abl_config_t, inflow_config_t, wind_turbine_config_t

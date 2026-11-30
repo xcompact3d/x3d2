@@ -2,8 +2,8 @@ module m_case_channel
 
   use iso_fortran_env, only: int64
   use m_allocator, only: allocator_t
-  use m_base_backend, only: base_backend_t
-  use m_base_case, only: base_case_t, y_weighted_mean
+  use m_base_backend, only: base_backend_t, y_weighted_mean
+  use m_base_case, only: base_case_t
   use m_common, only: dp, get_argument, DIR_C, DIR_X, &
                       VERT, CELL, Y_FACE, BC_DIRICHLET
   use m_config, only: channel_config_t
