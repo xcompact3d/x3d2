@@ -551,6 +551,13 @@ function(define_backend_tests backend)
       define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch top-bottom)
       set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
       define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom)
+      # An even y vertex count stops at the abort of the solver
+      set(X3D2_TEST_NAME_SUFFIX _pdp_odd_top-bottom_abort)
+      define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp_odd --stretch top-bottom)
+      set_tests_properties(
+        test_poisson_bc_${backend}_1_pdp_odd_top-bottom_abort PROPERTIES
+        PASS_REGULAR_EXPRESSION "even y vertex count"
+        TIMEOUT 60)
     endif()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart
     set(X3D2_TEST_NAME_SUFFIX _dpp)
