@@ -16,32 +16,10 @@ stages:
   - build-and-test
   - check-policies
 
-.build-and-test-template: &build-and-test-template
-  image: ubuntu:24.04
+.build-and-test-template:
   stage: build-and-test
   timeout: 1h
   script:
-    - echo "Setup environment"
-    # A dropped connection to the Ubuntu mirror fails the job with apt's exit
-    # code 100 before anything is built. Retry each download a few times
-    # instead, for every apt and apt-get call below.
-    - echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
-    - apt update
-    - apt install -y environment-modules
-    - echo "/apps/modules" >> /etc/environment-modules/modulespath
-    - apt-get update
-    - apt-get install -y ccache
-    - apt-get install -y cmake
-    - apt-get install -y gcc
-    - apt-get install -y gfortran
-    - apt-get install -y git
-    - apt-get install -y infiniband-diags ibverbs-utils
-    - apt-get install -y libibverbs-dev libfabric1 libfabric-dev libpsm2-dev
-    - apt-get install -y openmpi-bin openmpi-common libopenmpi-dev libgtk2.0-dev
-    - apt-get install -y librdmacm-dev libpsm2-dev
-    - . /etc/profile.d/modules.sh
-    - ccache -s && ccache -M 5G
-    - if [ "${EXTRA_MODULE}" != "" ]; then module load ${EXTRA_MODULE}; fi
     - export OMPI_ALLOW_RUN_AS_ROOT=1
     - export OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
     # FORTRAN_COMPILER is the MPI wrapper for an MPI build and the compiler
@@ -108,8 +86,49 @@ stages:
       junit:
         - build-debug/ctest-junit.xml
         - build/ctest-junit.xml
+
+# Where a build-and-test job runs. A job extends the template and one of
+# these. before_script runs in the same shell as the template's script, so
+# what it loads stays loaded for the build.
+
+# typhoon: the shared GPU machine, Docker executor. The job installs its
+# packages and takes NVHPC and ADIOS2 from the modules on /apps.
+.typhoon:
+  image: ubuntu:24.04
   tags:
     - gpu
+  variables:
+    EXTRA_MODULE: "adios2-nvfortran"
+  before_script:
+    - echo "Setup environment"
+    # A dropped connection to the Ubuntu mirror fails the job with apt's exit
+    # code 100 before anything is built. Retry each download a few times
+    # instead, for every apt and apt-get call below.
+    - echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+    - apt update
+    - apt install -y environment-modules
+    - echo "/apps/modules" >> /etc/environment-modules/modulespath
+    - apt-get update
+    - apt-get install -y ccache
+    - apt-get install -y cmake
+    - apt-get install -y gcc
+    - apt-get install -y gfortran
+    - apt-get install -y git
+    - apt-get install -y infiniband-diags ibverbs-utils
+    - apt-get install -y libibverbs-dev libfabric1 libfabric-dev libpsm2-dev
+    - apt-get install -y openmpi-bin openmpi-common libopenmpi-dev libgtk2.0-dev
+    - apt-get install -y librdmacm-dev libpsm2-dev
+    - . /etc/profile.d/modules.sh
+    - ccache -s && ccache -M 5G
+    - if [ "${EXTRA_MODULE}" != "" ]; then module load ${EXTRA_MODULE}; fi
+
+# muraka: RTX A4000 (cc86), LXD custom executor, one job at a time. Each job
+# runs in a fresh container whose image already has ADIOS2 and the host's
+# NVHPC 25.3, so it installs nothing. Set up by ci/muraka/setup.sh; see
+# ci/muraka/README.md.
+.muraka:
+  tags:
+    - muraka
 
 .check-formatting-template: &check-formatting-template
   image: python:3.9.19-bullseye
@@ -131,7 +150,7 @@ stages:
       - fprettify.log
 
 #build-and-test:
-#  <<: *build-and-test-template
+#  extends: [.build-and-test-template, .typhoon]
 #  needs: []
 #  variables:
 #    ADIOS2_VERSION: 2.10.2
@@ -144,7 +163,7 @@ stages:
 #    RUN_TEST: "ON"
 
 #build-and-test-no-mpi:
-#  <<: *build-and-test-template
+#  extends: [.build-and-test-template, .typhoon]
 #  needs: []
 #  variables:
 #    ADIOS2_VERSION: 2.10.2
@@ -157,7 +176,7 @@ stages:
 #    RUN_TEST: "ON"
 
 #build-and-test-single-prec:
-#  <<: *build-and-test-template
+#  extends: [.build-and-test-template, .typhoon]
 #  needs: []
 #  variables:
 #    ADIOS2_VERSION: 2.10.2
@@ -170,11 +189,9 @@ stages:
 #    RUN_TEST: "ON"
 
 build-and-test-cuda:
-  <<: *build-and-test-template
+  extends: [.build-and-test-template, .muraka]
   needs: []
   variables:
-    ADIOS2_VERSION: 2.10.2
-    EXTRA_MODULE: "adios2-nvfortran"
     SINGLE_PREC: "OFF"
     WITH_MPI: "ON"
     FORTRAN_COMPILER: "mpif90"
@@ -183,11 +200,9 @@ build-and-test-cuda:
     RUN_TEST: "ON"
 
 build-and-test-cuda-single-prec:
-  <<: *build-and-test-template
+  extends: [.build-and-test-template, .muraka]
   needs: []
   variables:
-    ADIOS2_VERSION: 2.10.2
-    EXTRA_MODULE: "adios2-nvfortran"
     SINGLE_PREC: "ON"
     WITH_MPI: "ON"
     FORTRAN_COMPILER: "mpif90"
@@ -196,11 +211,9 @@ build-and-test-cuda-single-prec:
     RUN_TEST: "ON"
 
 build-and-test-omp_tgt:
-  <<: *build-and-test-template
+  extends: [.build-and-test-template, .muraka]
   needs: []
   variables:
-    ADIOS2_VERSION: 2.10.2
-    EXTRA_MODULE: "adios2-nvfortran"
     SINGLE_PREC: "OFF"
     WITH_MPI: "ON"
     FORTRAN_COMPILER: "mpif90"
