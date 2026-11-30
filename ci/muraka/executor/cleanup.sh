@@ -4,3 +4,6 @@
 
 echo "Deleting $CONTAINER_ID"
 "$LXC" delete -f "$CONTAINER_ID" || true
+
+# Give the node back to Slurm, or withdraw a request still waiting for it.
+scancel --name="$CONTAINER_ID" || true

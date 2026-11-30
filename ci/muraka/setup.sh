@@ -3,10 +3,11 @@
 #
 #   sudo ci/muraka/setup.sh
 #
-# Installs GitLab Runner, creates the x3d2-ci LXD profile (GPU plus the
-# host's NVHPC, read-only), builds the job image, and registers a runner that
-# uses the custom executor in ci/muraka/executor. Safe to rerun: each step is
-# skipped when already done.
+# Sets up Slurm (setup-slurm.sh) if needed, installs GitLab Runner, creates
+# the x3d2-ci LXD profile (GPU plus the host's NVHPC, read-only), builds the
+# job image, and registers a runner that uses the custom executor in
+# ci/muraka/executor. Safe to rerun: each step is skipped when already done,
+# and the executor scripts are always copied again.
 #
 #   GITLAB_URL   GitLab instance (https://gitlab.ae.ic.ac.uk)
 #   RUNNER_NAME  name of the runner in config.toml (muraka-gpu)
@@ -35,6 +36,14 @@ if ! command -v gitlab-runner >/dev/null; then
   apt-get install -y --no-install-recommends gitlab-runner
 fi
 gitlab-runner --version | head -1
+
+echo "==> Slurm"
+# The executor takes the node from Slurm before every job.
+if [ -f /etc/slurm/slurm.conf ] && systemctl is-active --quiet slurmctld slurmd; then
+  sinfo
+else
+  "$here/setup-slurm.sh"
+fi
 
 echo "==> Executor scripts in $EXECUTOR_DIR"
 # A copy, so the runner never runs whatever branch is checked out here.
