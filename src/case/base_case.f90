@@ -116,6 +116,10 @@ contains
     !! Sum over j of weights(j) times the x-z mean of plane j, reduced over
     !! all ranks. The size and indexing of weights follow the local y planes
     !! of the rank, so each rank passes the weights of its own planes.
+    !!
+    !! f must be a DIR_X field with data_loc set. weights has one entry per
+    !! local y plane. The weights must already be normalised to sum to 1 over
+    !! the global y extent for the result to be a mean.
     implicit none
 
     class(base_backend_t), intent(inout) :: backend
@@ -127,8 +131,12 @@ contains
     real(dp), allocatable :: sums(:)
     integer :: j, dims(3), global_dims(3), ierr
 
-    dims = mesh%get_dims(VERT)
-    global_dims = mesh%get_global_dims(VERT)
+    dims = mesh%get_dims(f%data_loc)
+    global_dims = mesh%get_global_dims(f%data_loc)
+    if (size(weights) /= dims(2)) then
+      call abort_run('y_weighted_mean: weights size must match the local '// &
+                     'number of y planes')
+    end if
     allocate (sums(dims(2)))
     call backend%field_plane_sums(sums, f)
     sums = sums/real(global_dims(1)*global_dims(3), dp)
