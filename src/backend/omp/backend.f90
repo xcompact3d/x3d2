@@ -5,7 +5,7 @@ module m_omp_backend
   use m_allocator, only: allocator_t
   use m_base_backend, only: base_backend_t, source_index_boxes, &
                             check_point_fields, check_labelled_fields, &
-                            abl_wall_upper_plane, z_weight_line
+                            abl_wall_upper_plane, z_weight_line, transeq_slot
   use m_common, only: dp, MPI_X3D2_DP, get_dirs_from_rdr, move_data_loc, &
                       DIR_X, DIR_Y, DIR_Z, DIR_C, NULL_LOC, &
                       X_FACE, Y_FACE, Z_FACE, VERT, BC_DIRICHLET
@@ -39,6 +39,8 @@ module m_omp_backend
     procedure :: transeq_y => transeq_y_omp
     procedure :: transeq_z => transeq_z_omp
     procedure :: transeq_species => transeq_species_omp
+    procedure :: transeq_halo => transeq_halo_omp
+    procedure :: transeq_component => transeq_component_omp
     procedure :: tds_solve => tds_solve_omp
     procedure :: thom_solve => thom_solve_omp
     procedure :: stretch_correct_add => stretch_correct_add_omp
@@ -233,6 +235,88 @@ contains
     call self%transeq_omp_dist(dw, du, dv, w, u, v, nu, dirps)
 
   end subroutine transeq_z_omp
+
+  subroutine transeq_halo_omp(self, f, comp, dirps)
+    !! Halo exchange of one velocity component, see transeq_halo_base.
+    implicit none
+
+    class(omp_backend_t) :: self
+    class(field_t), intent(in) :: f
+    integer, intent(in) :: comp
+    type(dirps_t), intent(in) :: dirps
+
+    integer :: n, n_groups, dir
+
+    dir = dirps%dir
+    n_groups = self%allocator%get_n_groups(dir)
+    n = self%mesh%get_n(f)
+
+    select case (transeq_slot(comp, dir))
+    case (1)
+      call copy_into_buffers(self%u_send_s, self%u_send_e, f%data, &
+                             n, n_groups)
+      call sendrecv_fields(self%u_recv_s, self%u_recv_e, &
+                           self%u_send_s, self%u_send_e, &
+                           SZ*self%n_halo*n_groups, &
+                           self%mesh%par%nproc_dir(dir), &
+                           self%mesh%par%pprev(dir), &
+                           self%mesh%par%pnext(dir))
+    case (2)
+      call copy_into_buffers(self%v_send_s, self%v_send_e, f%data, &
+                             n, n_groups)
+      call sendrecv_fields(self%v_recv_s, self%v_recv_e, &
+                           self%v_send_s, self%v_send_e, &
+                           SZ*self%n_halo*n_groups, &
+                           self%mesh%par%nproc_dir(dir), &
+                           self%mesh%par%pprev(dir), &
+                           self%mesh%par%pnext(dir))
+    case (3)
+      call copy_into_buffers(self%w_send_s, self%w_send_e, f%data, &
+                             n, n_groups)
+      call sendrecv_fields(self%w_recv_s, self%w_recv_e, &
+                           self%w_send_s, self%w_send_e, &
+                           SZ*self%n_halo*n_groups, &
+                           self%mesh%par%nproc_dir(dir), &
+                           self%mesh%par%pprev(dir), &
+                           self%mesh%par%pnext(dir))
+    end select
+
+  end subroutine transeq_halo_omp
+
+  subroutine transeq_component_omp(self, df, f, conv, comp, nu, dirps)
+    !! One velocity component of the transport equation, see
+    !! transeq_component_base.
+    implicit none
+
+    class(omp_backend_t) :: self
+    class(field_t), intent(inout) :: df
+    class(field_t), intent(in) :: f, conv
+    integer, intent(in) :: comp
+    real(dp), intent(in) :: nu
+    type(dirps_t), intent(in) :: dirps
+
+    select case (transeq_slot(comp, dirps%dir))
+    case (1)
+      call transeq_dist_component(self, df, f, conv, nu, &
+                                  self%u_recv_s, self%u_recv_e, &
+                                  self%u_recv_s, self%u_recv_e, &
+                                  dirps%der1st, dirps%der1st_sym, &
+                                  dirps%der2nd, dirps%dir)
+    case (2)
+      call transeq_dist_component(self, df, f, conv, nu, &
+                                  self%v_recv_s, self%v_recv_e, &
+                                  self%u_recv_s, self%u_recv_e, &
+                                  dirps%der1st_sym, dirps%der1st, &
+                                  dirps%der2nd_sym, dirps%dir)
+    case (3)
+      call transeq_dist_component(self, df, f, conv, nu, &
+                                  self%w_recv_s, self%w_recv_e, &
+                                  self%u_recv_s, self%u_recv_e, &
+                                  dirps%der1st_sym, dirps%der1st, &
+                                  dirps%der2nd_sym, dirps%dir)
+    end select
+
+  end subroutine transeq_component_omp
 
   subroutine transeq_species_omp(self, dspec, uvw, spec, nu, dirps, sync)
     !! Compute the convection and diffusion for the given field

@@ -319,13 +319,14 @@ contains
 
     integer :: base, base_other, n_derived, nolds, n_extra
 
-    ! Two bases are kept. base is the count at the y and z passes of the
+    ! Two bases are kept. base is the count at the allocator peak of the
     ! regular (non-lowmem) transeq path, ibm_on=F, n_species=0, les_on=F, no
     ! derived-field output, WITHOUT the history blocks of the time integrator
-    ! (3*nolds, added below). That pass is the allocator peak of the TGV-like
-    ! cases. base_other is the count at points outside the transeq pass (the
-    ! LES strain rate and the derived fields output). It is the base before
-    ! the transeq y and z passes reused their dead blocks as scratch.
+    ! (3*nolds, added below). The y and z passes process one velocity
+    ! component at a time, and the pressure gradient has the same count as
+    ! them. base_other is the count at points outside that path (the LES
+    ! strain rate and the derived fields output). It is the base from before
+    ! the y and z passes were reduced.
     !
     ! The list below is the old base, measured 2026-09-09 with each example's
     ! own integrator, NVHPC 25.3, CUDA backend, one substep, then
@@ -349,42 +350,44 @@ contains
     ! 14 + 3*nolds; and on channel with AB3: 23 = 17 + 3*2.
     !
     ! Measured 2026-12-01 after the transeq y and z passes reuse dead blocks
-    ! as the scratch of the dist kernel (2 blocks less at that pass), with
-    ! x3d2-memcheck --build: tgv AB3 18, RK4 24, AB2 15, species 2 26,
-    ! generic 18, channel (RK3) 24, cylinder ibm_on=F 21, i.e. base 12 for
-    ! tgv/generic/abl and 15 for channel/cylinder. LES (tgv RK3 30, abl 27),
-    ! one derived field (21) and the foil fallback did not move, so they stay
-    ! on base_other.
+    ! as the scratch of the dist kernel (tgv AB3 18, so base 12), and again
+    ! after they process one velocity component at a time, with
+    ! x3d2-memcheck --build: tgv AB3 17, RK4 23, AB2 14, species 2 25,
+    ! generic 17, channel (RK3) 23, cylinder ibm_on=F 20, i.e. base 11 for
+    ! tgv/generic/abl and 14 for channel/cylinder. The y and z passes and
+    ! the pressure gradient (counted from the code) both reach that count.
+    ! LES (tgv RK3 30, abl 27) and one derived field (21) did not move, so
+    ! they stay on base_other.
     ! foil is TODO: not yet calibrated, and has no case module anywhere in
     ! this tree (no m_case_foil, no case ('foil') dispatch in xcompact.f90
     ! or in memcheck.f90's build_and_measure) - `x3d2-memcheck
     ! examples/foil/input.x3d --build` cannot measure a real number until
     ! one is added, and validate_build_inputs' flow_case_supported check
     ! skips the real build for it by name rather than attempting it. Falls
-    ! back here to channel's bases (15 and 17, the largest calibrated ones)
-    ! plus the history blocks of the selected integrator, 15 + 3*nolds: 24
-    ! with RK3 and 21 with AB3.  The static (Tier 1) estimate stays on the
+    ! back here to channel's bases (14 and 17, the largest calibrated ones)
+    ! plus the history blocks of the selected integrator, 14 + 3*nolds: 23
+    ! with RK3 and 20 with AB3.  The static (Tier 1) estimate stays on the
     ! high side in the meantime.
     select case (trim(flow_case_name))
     case ('tgv')
-      base = 12
+      base = 11
       base_other = 14
     case ('generic')
-      base = 12
+      base = 11
       base_other = 14
     case ('channel')
-      base = 15
+      base = 14
       base_other = 17
     case ('cylinder')
-      base = 15
+      base = 14
       base_other = 17
     case ('abl')
       ! examples/abl/input.x3d, AB3 + smagorinsky: 14 + 6 + 7 = 27, measured 27.
-      base = 12
+      base = 11
       base_other = 14
     case default
       ! Covers 'foil' and anything else: see TODO above.
-      base = 15
+      base = 14
       base_other = 17
     end select
 
@@ -406,7 +409,8 @@ contains
     ! Measured again 2026-12-01 after the transeq y and z passes reused dead
     ! blocks (tgv AB3 peak 18): one field 21, both fields 22. That is +1 per
     ! field on base_other, so the 24 of both fields was the transeq y and z
-    ! pass, which is lower now. Each field counts +1 on base_other.
+    ! pass, which is lower now. Each field counts +1 on base_other. The count
+    ! stayed 21 and 22 after the passes became per component (peak 17).
     n_derived = merge(1, 0, output_vorticity) + merge(1, 0, output_qcriterion)
 
     ! n_species: +(2 + nolds) per species - each species gets exactly one
