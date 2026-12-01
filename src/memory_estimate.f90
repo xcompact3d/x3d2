@@ -77,9 +77,11 @@ contains
   pure function predicted_fft_heap_bytes(plan_bytes, worksize_bytes) &
     result(nbytes8)
     !! The NVSHMEM heap of the forward and backward cuFFTMp plans with the
-    !! workspace allocated and without the xtdesc buffer: the plan memory plus
-    !! the workspace rounded up to 1 GiB. This is the definition of the
-    !! measured heap of the normal FFT workspace query.
+    !! shared workspace allocated and without the xtdesc buffer: the plan
+    !! memory plus the workspace rounded up to 1 GiB. The two plans share one
+    !! workspace, so worksize_bytes is the larger of the two plan sizes. This
+    !! is the definition of the measured heap of the normal FFT workspace
+    !! query.
     integer(i8), intent(in) :: plan_bytes, worksize_bytes
     integer(i8) :: nbytes8
 
