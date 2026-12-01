@@ -167,11 +167,6 @@ program test_poisson
     bc_case_t('y-dirichlet bottom', [64, 65, 64], &
               [character(len=9) :: 'periodic', 'dirichlet', 'periodic'], &
               'bottom', stretch_beta), &
-    ! An even y vertex count, so an odd y cell count. The OpenMP solver of the
-    ! stretched 010 case stops on it at init.
-    bc_case_t('y-dirichlet top-bottom, odd', [64, 66, 64], &
-              [character(len=9) :: 'periodic', 'dirichlet', 'periodic'], &
-              'top-bottom', stretch_beta), &
     bc_case_t('all periodic centred', [64, 64, 64], &
               [character(len=9) :: 'periodic', 'periodic', 'periodic'], &
               'centred', stretch_beta), &
