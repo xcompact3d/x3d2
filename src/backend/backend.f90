@@ -8,7 +8,8 @@ module m_base_backend
   use m_logger, only: abort_run
   use m_mesh, only: mesh_t
   use m_mpi, only: MPI_COMM_WORLD, MPI_STATUSES_IGNORE, MPI_Irecv, &
-                   MPI_Isend, MPI_Waitall
+                   MPI_Isend, MPI_Waitall, MPI_IN_PLACE, MPI_SUM, &
+                   MPI_Allreduce
   use m_poisson_fft, only: poisson_fft_t
   use m_tdsops, only: tdsops_t, dirps_t
 
@@ -722,6 +723,43 @@ contains
     call not_implemented('field_plane_sums')
 
   end subroutine field_plane_sums_base
+
+  function y_weighted_mean(backend, mesh, f, weights) result(mean)
+    !! Sum over j of weights(j) times the x-z mean of plane j, reduced over
+    !! all ranks. The size and indexing of weights follow the local y planes
+    !! of the rank, so each rank passes the weights of its own planes.
+    !!
+    !! f must be a DIR_X field with data_loc set. weights has one entry per
+    !! local y plane. The weights must already be normalised to sum to 1 over
+    !! the global y extent for the result to be a mean.
+    implicit none
+
+    class(base_backend_t), intent(inout) :: backend
+    type(mesh_t), intent(in) :: mesh
+    class(field_t), intent(in) :: f
+    real(dp), intent(in) :: weights(:)
+    real(dp) :: mean
+
+    real(dp), allocatable :: sums(:)
+    integer :: j, dims(3), global_dims(3), ierr
+
+    dims = mesh%get_dims(f%data_loc)
+    global_dims = mesh%get_global_dims(f%data_loc)
+    if (size(weights) /= dims(2)) then
+      call abort_run('y_weighted_mean: weights size must match the local '// &
+                     'number of y planes')
+    end if
+    allocate (sums(dims(2)))
+    call backend%field_plane_sums(sums, f)
+    sums = sums/real(global_dims(1)*global_dims(3), dp)
+    mean = 0._dp
+    do j = 1, dims(2)
+      mean = mean + weights(j)*sums(j)
+    end do
+    call MPI_Allreduce(MPI_IN_PLACE, mean, 1, MPI_X3D2_DP, MPI_SUM, &
+                       MPI_COMM_WORLD, ierr)
+
+  end function y_weighted_mean
 
   subroutine field_scale_base(self, f, a)
     !! Scales a field by a
