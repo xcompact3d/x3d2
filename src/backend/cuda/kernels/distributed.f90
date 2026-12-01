@@ -500,7 +500,8 @@ contains
               + du_coeffs_e(7, 1)*u(i, j + 2, b) &
               + du_coeffs_e(8, 1)*u(i, j + 3, b) &
               + du_coeffs_e(9, 1)*u_e(i, 1, b)
-    du(i, j, b) = du_fw(j)*(temp_du - du_af(j)*du(i, j - 1, b))
+    old_du = du_fw(j)*(temp_du - du_af(j)*old_du)
+    du(i, j, b) = old_du
     temp_dud = dud_coeffs_e(1, 1)*u(i, j - 4, b)*v(i, j - 4, b) &
                + dud_coeffs_e(2, 1)*u(i, j - 3, b)*v(i, j - 3, b) &
                + dud_coeffs_e(3, 1)*u(i, j - 2, b)*v(i, j - 2, b) &
@@ -510,7 +511,8 @@ contains
                + dud_coeffs_e(7, 1)*u(i, j + 2, b)*v(i, j + 2, b) &
                + dud_coeffs_e(8, 1)*u(i, j + 3, b)*v(i, j + 3, b) &
                + dud_coeffs_e(9, 1)*u_e(i, 1, b)*v_e(i, 1, b)
-    dud(i, j, b) = dud_fw(j)*(temp_dud - dud_af(j)*dud(i, j - 1, b))
+    old_dud = dud_fw(j)*(temp_dud - dud_af(j)*old_dud)
+    dud(i, j, b) = old_dud
     temp_d2u = d2u_coeffs_e(1, 1)*u(i, j - 4, b) &
                + d2u_coeffs_e(2, 1)*u(i, j - 3, b) &
                + d2u_coeffs_e(3, 1)*u(i, j - 2, b) &
@@ -520,7 +522,8 @@ contains
                + d2u_coeffs_e(7, 1)*u(i, j + 2, b) &
                + d2u_coeffs_e(8, 1)*u(i, j + 3, b) &
                + d2u_coeffs_e(9, 1)*u_e(i, 1, b)
-    d2u(i, j, b) = d2u_fw(j)*(temp_d2u - d2u_af(j)*d2u(i, j - 1, b))
+    old_d2u = d2u_fw(j)*(temp_d2u - d2u_af(j)*old_d2u)
+    d2u(i, j, b) = old_d2u
     j = n_rhs - 2
     temp_du = du_coeffs_e(1, 2)*u(i, j - 4, b) &
               + du_coeffs_e(2, 2)*u(i, j - 3, b) &
@@ -531,7 +534,8 @@ contains
               + du_coeffs_e(7, 2)*u(i, j + 2, b) &
               + du_coeffs_e(8, 2)*u_e(i, 1, b) &
               + du_coeffs_e(9, 2)*u_e(i, 2, b)
-    du(i, j, b) = du_fw(j)*(temp_du - du_af(j)*du(i, j - 1, b))
+    old_du = du_fw(j)*(temp_du - du_af(j)*old_du)
+    du(i, j, b) = old_du
     temp_dud = dud_coeffs_e(1, 2)*u(i, j - 4, b)*v(i, j - 4, b) &
                + dud_coeffs_e(2, 2)*u(i, j - 3, b)*v(i, j - 3, b) &
                + dud_coeffs_e(3, 2)*u(i, j - 2, b)*v(i, j - 2, b) &
@@ -541,7 +545,8 @@ contains
                + dud_coeffs_e(7, 2)*u(i, j + 2, b)*v(i, j + 2, b) &
                + dud_coeffs_e(8, 2)*u_e(i, 1, b)*v_e(i, 1, b) &
                + dud_coeffs_e(9, 2)*u_e(i, 2, b)*v_e(i, 2, b)
-    dud(i, j, b) = dud_fw(j)*(temp_dud - dud_af(j)*dud(i, j - 1, b))
+    old_dud = dud_fw(j)*(temp_dud - dud_af(j)*old_dud)
+    dud(i, j, b) = old_dud
     temp_d2u = d2u_coeffs_e(1, 2)*u(i, j - 4, b) &
                + d2u_coeffs_e(2, 2)*u(i, j - 3, b) &
                + d2u_coeffs_e(3, 2)*u(i, j - 2, b) &
@@ -551,7 +556,8 @@ contains
                + d2u_coeffs_e(7, 2)*u(i, j + 2, b) &
                + d2u_coeffs_e(8, 2)*u_e(i, 1, b) &
                + d2u_coeffs_e(9, 2)*u_e(i, 2, b)
-    d2u(i, j, b) = d2u_fw(j)*(temp_d2u - d2u_af(j)*d2u(i, j - 1, b))
+    old_d2u = d2u_fw(j)*(temp_d2u - d2u_af(j)*old_d2u)
+    d2u(i, j, b) = old_d2u
     j = n_rhs - 1
     temp_du = du_coeffs_e(1, 3)*u(i, j - 4, b) &
               + du_coeffs_e(2, 3)*u(i, j - 3, b) &
@@ -562,7 +568,8 @@ contains
               + du_coeffs_e(7, 3)*u_e(i, 1, b) &
               + du_coeffs_e(8, 3)*u_e(i, 2, b) &
               + du_coeffs_e(9, 3)*u_e(i, 3, b)
-    du(i, j, b) = du_fw(j)*(temp_du - du_af(j)*du(i, j - 1, b))
+    old_du = du_fw(j)*(temp_du - du_af(j)*old_du)
+    du(i, j, b) = old_du
     temp_dud = dud_coeffs_e(1, 3)*u(i, j - 4, b)*v(i, j - 4, b) &
                + dud_coeffs_e(2, 3)*u(i, j - 3, b)*v(i, j - 3, b) &
                + dud_coeffs_e(3, 3)*u(i, j - 2, b)*v(i, j - 2, b) &
@@ -572,7 +579,8 @@ contains
                + dud_coeffs_e(7, 3)*u_e(i, 1, b)*v_e(i, 1, b) &
                + dud_coeffs_e(8, 3)*u_e(i, 2, b)*v_e(i, 2, b) &
                + dud_coeffs_e(9, 3)*u_e(i, 3, b)*v_e(i, 3, b)
-    dud(i, j, b) = dud_fw(j)*(temp_dud - dud_af(j)*dud(i, j - 1, b))
+    old_dud = dud_fw(j)*(temp_dud - dud_af(j)*old_dud)
+    dud(i, j, b) = old_dud
     temp_d2u = d2u_coeffs_e(1, 3)*u(i, j - 4, b) &
                + d2u_coeffs_e(2, 3)*u(i, j - 3, b) &
                + d2u_coeffs_e(3, 3)*u(i, j - 2, b) &
@@ -582,7 +590,8 @@ contains
                + d2u_coeffs_e(7, 3)*u_e(i, 1, b) &
                + d2u_coeffs_e(8, 3)*u_e(i, 2, b) &
                + d2u_coeffs_e(9, 3)*u_e(i, 3, b)
-    d2u(i, j, b) = d2u_fw(j)*(temp_d2u - d2u_af(j)*d2u(i, j - 1, b))
+    old_d2u = d2u_fw(j)*(temp_d2u - d2u_af(j)*old_d2u)
+    d2u(i, j, b) = old_d2u
     j = n_rhs
     temp_du = du_coeffs_e(1, 4)*u(i, j - 4, b) &
               + du_coeffs_e(2, 4)*u(i, j - 3, b) &
@@ -593,7 +602,8 @@ contains
               + du_coeffs_e(7, 4)*u_e(i, 2, b) &
               + du_coeffs_e(8, 4)*u_e(i, 3, b) &
               + du_coeffs_e(9, 4)*u_e(i, 4, b)
-    du(i, j, b) = du_fw(j)*(temp_du - du_af(j)*du(i, j - 1, b))
+    old_du = du_fw(j)*(temp_du - du_af(j)*old_du)
+    du(i, j, b) = old_du
     temp_dud = dud_coeffs_e(1, 4)*u(i, j - 4, b)*v(i, j - 4, b) &
                + dud_coeffs_e(2, 4)*u(i, j - 3, b)*v(i, j - 3, b) &
                + dud_coeffs_e(3, 4)*u(i, j - 2, b)*v(i, j - 2, b) &
@@ -603,7 +613,8 @@ contains
                + dud_coeffs_e(7, 4)*u_e(i, 2, b)*v_e(i, 2, b) &
                + dud_coeffs_e(8, 4)*u_e(i, 3, b)*v_e(i, 3, b) &
                + dud_coeffs_e(9, 4)*u_e(i, 4, b)*v_e(i, 4, b)
-    dud(i, j, b) = dud_fw(j)*(temp_dud - dud_af(j)*dud(i, j - 1, b))
+    old_dud = dud_fw(j)*(temp_dud - dud_af(j)*old_dud)
+    dud(i, j, b) = old_dud
     temp_d2u = d2u_coeffs_e(1, 4)*u(i, j - 4, b) &
                + d2u_coeffs_e(2, 4)*u(i, j - 3, b) &
                + d2u_coeffs_e(3, 4)*u(i, j - 2, b) &
@@ -613,7 +624,8 @@ contains
                + d2u_coeffs_e(7, 4)*u_e(i, 2, b) &
                + d2u_coeffs_e(8, 4)*u_e(i, 3, b) &
                + d2u_coeffs_e(9, 4)*u_e(i, 4, b)
-    d2u(i, j, b) = d2u_fw(j)*(temp_d2u - d2u_af(j)*d2u(i, j - 1, b))
+    old_d2u = d2u_fw(j)*(temp_d2u - d2u_af(j)*old_d2u)
+    d2u(i, j, b) = old_d2u
 
     send_du_e(i, 1, b) = du(i, n_tds, b)
     send_dud_e(i, 1, b) = dud(i, n_tds, b)
