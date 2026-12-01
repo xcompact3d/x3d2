@@ -282,8 +282,11 @@ contains
 
   end subroutine transeq_x_base
 
-  subroutine transeq_y_base(self, du, dv, dw, u, v, w, nu, dirps)
+  subroutine transeq_y_base(self, du, dv, dw, u, v, w, nu, dirps, reuse_inputs)
        !! As transeq_x, for the y direction.
+       !! If reuse_inputs is present and true, the caller does not need u, v
+       !! and w again, and the backend may overwrite the blocks of the
+       !! non-convecting fields as scratch space.
     implicit none
 
     class(base_backend_t) :: self
@@ -291,13 +294,15 @@ contains
     class(field_t), intent(in) :: u, v, w
     real(dp), intent(in) :: nu
     type(dirps_t), intent(in) :: dirps
+    logical, optional, intent(in) :: reuse_inputs
 
     call not_implemented('transeq_y')
 
   end subroutine transeq_y_base
 
-  subroutine transeq_z_base(self, du, dv, dw, u, v, w, nu, dirps)
-       !! As transeq_x, for the z direction.
+  subroutine transeq_z_base(self, du, dv, dw, u, v, w, nu, dirps, reuse_inputs)
+       !! As transeq_x, for the z direction. reuse_inputs is as in the y
+       !! direction.
     implicit none
 
     class(base_backend_t) :: self
@@ -305,6 +310,7 @@ contains
     class(field_t), intent(in) :: u, v, w
     real(dp), intent(in) :: nu
     type(dirps_t), intent(in) :: dirps
+    logical, optional, intent(in) :: reuse_inputs
 
     call not_implemented('transeq_z')
 

@@ -283,7 +283,7 @@ contains
 
     ! similar to the x direction, obtain derivatives in y.
     call self%backend%transeq_y(du_y, dv_y, dw_y, u_y, v_y, w_y, &
-                                self%nu, self%ydirps)
+                                self%nu, self%ydirps, reuse_inputs=.true.)
 
     ! we don't need the velocities in y orientation any more, so release
     ! them to open up space.
@@ -316,7 +316,7 @@ contains
 
     ! get the derivatives in z
     call self%backend%transeq_z(du_z, dv_z, dw_z, u_z, v_z, w_z, &
-                                self%nu, self%zdirps)
+                                self%nu, self%zdirps, reuse_inputs=.true.)
 
     ! there is no need to keep velocities in z orientation around, so release
     call self%backend%allocator%release_block(u_z)

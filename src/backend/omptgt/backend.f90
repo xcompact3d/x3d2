@@ -272,7 +272,8 @@ contains
 
   end subroutine transeq_x_omptgt
 
-  subroutine transeq_y_omptgt(self, du, dv, dw, u, v, w, nu, dirps)
+  subroutine transeq_y_omptgt(self, du, dv, dw, u, v, w, nu, dirps, &
+                              reuse_inputs)
     implicit none
 
     class(omptgt_backend_t) :: self
@@ -280,13 +281,15 @@ contains
     class(field_t), intent(in) :: u, v, w
     real(dp), intent(in) :: nu
     type(dirps_t), intent(in) :: dirps
+    logical, optional, intent(in) :: reuse_inputs
 
     ! u, v, w is reordered so that we pass v, u, w
     call self%transeq_omptgt_dist(dv, du, dw, v, u, w, nu, dirps)
 
   end subroutine transeq_y_omptgt
 
-  subroutine transeq_z_omptgt(self, du, dv, dw, u, v, w, nu, dirps)
+  subroutine transeq_z_omptgt(self, du, dv, dw, u, v, w, nu, dirps, &
+                              reuse_inputs)
     implicit none
 
     class(omptgt_backend_t) :: self
@@ -294,6 +297,7 @@ contains
     class(field_t), intent(in) :: u, v, w
     real(dp), intent(in) :: nu
     type(dirps_t), intent(in) :: dirps
+    logical, optional, intent(in) :: reuse_inputs
 
     ! u, v, w is reordered so that we pass w, u, v
     call self%transeq_omptgt_dist(dw, du, dv, w, u, v, nu, dirps)
