@@ -357,8 +357,7 @@ contains
 
   end subroutine transeq_x_cuda
 
-  subroutine transeq_y_cuda(self, du, dv, dw, u, v, w, nu, dirps, &
-                            reuse_inputs)
+  subroutine transeq_y_cuda(self, du, dv, dw, u, v, w, nu, dirps)
     implicit none
 
     class(cuda_backend_t) :: self
@@ -366,17 +365,14 @@ contains
     class(field_t), intent(in) :: u, v, w
     real(dp), intent(in) :: nu
     type(dirps_t), intent(in) :: dirps
-    logical, optional, intent(in) :: reuse_inputs
 
     ! u, v, w is reordered so that we pass v, u, w
     call self%transeq_cuda_dist(dv, du, dw, v, u, w, nu, dirps, &
-                                self%yblocks, self%ythreads, &
-                                reuse_inputs)
+                                self%yblocks, self%ythreads)
 
   end subroutine transeq_y_cuda
 
-  subroutine transeq_z_cuda(self, du, dv, dw, u, v, w, nu, dirps, &
-                            reuse_inputs)
+  subroutine transeq_z_cuda(self, du, dv, dw, u, v, w, nu, dirps)
     implicit none
 
     class(cuda_backend_t) :: self
@@ -384,12 +380,10 @@ contains
     class(field_t), intent(in) :: u, v, w
     real(dp), intent(in) :: nu
     type(dirps_t), intent(in) :: dirps
-    logical, optional, intent(in) :: reuse_inputs
 
     ! u, v, w is reordered so that we pass w, u, v
     call self%transeq_cuda_dist(dw, du, dv, w, u, v, nu, dirps, &
-                                self%zblocks, self%zthreads, &
-                                reuse_inputs)
+                                self%zblocks, self%zthreads)
 
   end subroutine transeq_z_cuda
 
@@ -579,7 +573,7 @@ contains
   end subroutine transeq_species_cuda
 
   subroutine transeq_cuda_dist(self, du, dv, dw, u, v, w, nu, dirps, &
-                               blocks, threads, reuse_inputs)
+                               blocks, threads)
     implicit none
 
     class(cuda_backend_t) :: self
@@ -588,14 +582,9 @@ contains
     real(dp), intent(in) :: nu
     type(dirps_t), intent(in) :: dirps
     type(dim3), intent(in) :: blocks, threads
-    !> The caller does not need u, v and w after this call. The scratch
-    !> arrays of the dist kernel then come from blocks that are free at that
-    !> moment, and u is the convecting field, so it is never reused.
-    logical, optional, intent(in) :: reuse_inputs
 
     real(dp), device, pointer, dimension(:, :, :) :: u_dev, v_dev, w_dev, &
                                                      du_dev, dv_dev, dw_dev
-    logical :: reuse
 
     type(cuda_tdsops_t), pointer :: der1st, der1st_sym, der2nd, der2nd_sym
 
@@ -622,46 +611,21 @@ contains
 
     call transeq_halo_exchange(self, u_dev, v_dev, w_dev, dirps%dir)
 
-    reuse = .false.
-    if (present(reuse_inputs)) reuse = reuse_inputs
-
-    if (reuse) then
-      ! Components in the order v, w, u. The component of u goes last as u
-      ! is the convecting field. Each scratch array is a block whose
-      ! content is not needed any more: an output that is not written yet,
-      ! or an input that an earlier component has consumed.
-      call transeq_dist_component(self, dv_dev, v_dev, u_dev, nu, &
-                                  self%v_recv_s_dev, self%v_recv_e_dev, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  der1st_sym, der1st, der2nd_sym, dirps%dir, &
-                                  blocks, threads, du_dev, dw_dev)
-      call transeq_dist_component(self, dw_dev, w_dev, u_dev, nu, &
-                                  self%w_recv_s_dev, self%w_recv_e_dev, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  der1st_sym, der1st, der2nd_sym, dirps%dir, &
-                                  blocks, threads, du_dev, v_dev)
-      call transeq_dist_component(self, du_dev, u_dev, u_dev, nu, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  der1st, der1st_sym, der2nd, dirps%dir, &
-                                  blocks, threads, v_dev, w_dev)
-    else
-      call transeq_dist_component(self, du_dev, u_dev, u_dev, nu, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  der1st, der1st_sym, der2nd, dirps%dir, &
-                                  blocks, threads)
-      call transeq_dist_component(self, dv_dev, v_dev, u_dev, nu, &
-                                  self%v_recv_s_dev, self%v_recv_e_dev, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  der1st_sym, der1st, der2nd_sym, dirps%dir, &
-                                  blocks, threads)
-      call transeq_dist_component(self, dw_dev, w_dev, u_dev, nu, &
-                                  self%w_recv_s_dev, self%w_recv_e_dev, &
-                                  self%u_recv_s_dev, self%u_recv_e_dev, &
-                                  der1st_sym, der1st, der2nd_sym, dirps%dir, &
-                                  blocks, threads)
-    end if
+    call transeq_dist_component(self, du_dev, u_dev, u_dev, nu, &
+                                self%u_recv_s_dev, self%u_recv_e_dev, &
+                                self%u_recv_s_dev, self%u_recv_e_dev, &
+                                der1st, der1st_sym, der2nd, dirps%dir, &
+                                blocks, threads)
+    call transeq_dist_component(self, dv_dev, v_dev, u_dev, nu, &
+                                self%v_recv_s_dev, self%v_recv_e_dev, &
+                                self%u_recv_s_dev, self%u_recv_e_dev, &
+                                der1st_sym, der1st, der2nd_sym, dirps%dir, &
+                                blocks, threads)
+    call transeq_dist_component(self, dw_dev, w_dev, u_dev, nu, &
+                                self%w_recv_s_dev, self%w_recv_e_dev, &
+                                self%u_recv_s_dev, self%u_recv_e_dev, &
+                                der1st_sym, der1st, der2nd_sym, dirps%dir, &
+                                blocks, threads)
 
     call du%set_data_loc(u%data_loc)
     call dv%set_data_loc(v%data_loc)
@@ -703,8 +667,7 @@ contains
                                     u_recv_s_dev, u_recv_e_dev, &
                                     conv_recv_s_dev, conv_recv_e_dev, &
                                     tdsops_du, tdsops_dud, tdsops_d2u, &
-                                    dir, blocks, threads, &
-                                    dud_scratch_dev, d2u_scratch_dev)
+                                    dir, blocks, threads)
     !! Computes RHS_x^u following:
     !!
     !! rhs_x^u = -0.5*(conv*du/dx + d(u*conv)/dx) + nu*d2u/dx2
@@ -719,26 +682,17 @@ contains
     class(cuda_tdsops_t), intent(in) :: tdsops_du, tdsops_dud, tdsops_d2u
     integer, intent(in) :: dir
     type(dim3), intent(in) :: blocks, threads
-    !> Optional arrays for the intermediate results. They replace the two
-    !> blocks that this routine otherwise gets from the allocator.
-    real(dp), device, target, dimension(:, :, :), intent(inout), optional :: &
-      dud_scratch_dev, d2u_scratch_dev
 
     class(field_t), pointer :: dud, d2u
 
     real(dp), device, pointer, dimension(:, :, :) :: dud_dev, d2u_dev
 
-    if (present(dud_scratch_dev)) then
-      dud_dev => dud_scratch_dev
-      d2u_dev => d2u_scratch_dev
-    else
-      ! Get some fields for storing the intermediate results
-      dud => self%allocator%get_block(dir)
-      d2u => self%allocator%get_block(dir)
+    ! Get some fields for storing the intermediate results
+    dud => self%allocator%get_block(dir)
+    d2u => self%allocator%get_block(dir)
 
-      call resolve_field_t(dud_dev, dud)
-      call resolve_field_t(d2u_dev, d2u)
-    end if
+    call resolve_field_t(dud_dev, dud)
+    call resolve_field_t(d2u_dev, d2u)
 
     call exec_dist_transeq_3fused( &
       rhs_du_dev, &
@@ -757,10 +711,8 @@ contains
       )
 
     ! Release temporary blocks
-    if (.not. present(dud_scratch_dev)) then
-      call self%allocator%release_block(dud)
-      call self%allocator%release_block(d2u)
-    end if
+    call self%allocator%release_block(dud)
+    call self%allocator%release_block(d2u)
 
   end subroutine transeq_dist_component
 
