@@ -155,10 +155,12 @@ contains
     send_u_e(i, 1, b) = du(i, n_tds, b)
 
     ! Backward pass of the hybrid algorithm
+    old_du = du(i, n_tds - 1, b)
     do j = n_tds - 2, 2, -1
-      du(i, j, b) = du(i, j, b) - fbc(j)*du(i, j + 1, b)
+      old_du = du(i, j, b) - fbc(j)*old_du
+      du(i, j, b) = old_du
     end do
-    du(i, 1, b) = last_r*(du(i, 1, b) - fbc(1)*du(i, 2, b))
+    du(i, 1, b) = last_r*(du(i, 1, b) - fbc(1)*old_du)
     send_u_s(i, 1, b) = du(i, 1, b)
 
   end subroutine der_univ_dist
