@@ -551,6 +551,7 @@ contains
       ierr = cufftXtMalloc(plan_fw, xtdesc, CUFFT_XT_FORMAT_INPLACE)
       call check_status(ierr, 'cufftXtMalloc', stat)
       if (stat /= 0) then
+        call free_shared_fft_workspace(shared_ws)
         ierr = cufftDestroy(plan_fw)
         ierr = cufftDestroy(plan_bw)
         return
@@ -565,11 +566,13 @@ contains
       xtdesc_bytes = 0_i8
     end if
 
+    ! Destroying the last cuFFTMp plan shuts NVSHMEM down, so the shared
+    ! workspace has to go first.
+    call free_shared_fft_workspace(shared_ws)
     ierr = cufftDestroy(plan_fw)
     call check_status(ierr, 'cufftDestroy (fwd)')
     ierr = cufftDestroy(plan_bw)
     call check_status(ierr, 'cufftDestroy (bwd)')
-    call free_shared_fft_workspace(shared_ws)
   end subroutine fft_workspace_bytes_query
 
 end module m_cuda_memcheck_device
