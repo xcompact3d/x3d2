@@ -26,13 +26,13 @@ module m_memory_estimate
             predicted_fft_heap_bytes, round_up_bytes, &
             fft_xtdesc_step_bytes, fft_probe_margin_bytes
 
-  !> The NVSHMEM heap of a cuFFTMp plan grows in whole GiB for the workspace.
-  !> Measured on an A100 40 GB with 512^3, 640^3 and 1024^3 in double
-  !> precision and 704^3 and 1280^3 in single precision: the plan memory is
-  !> 2.775 GiB for all five grids, and plan memory plus workspace add up to
-  !> the memory of a plan with auto-allocation on to 0.001 GiB. Other cards
-  !> can differ.
-  integer(i8), parameter :: fft_workspace_step_bytes = 1024_i8**3
+  !> The NVSHMEM heap of a cuFFTMp plan pair grows in steps of about 0.5 GiB
+  !> for the shared workspace, which comes from nvshmem_malloc. Measured on
+  !> an A100 40 GB with 256^3, 384^3 and 512^3 in double precision: the plan
+  !> memory is 2.775 GiB, and the heap with the shared workspace is the plan
+  !> memory plus the larger workspace rounded up to 0.5 GiB. A workspace
+  !> below that fits into spare heap. Other cards can differ.
+  integer(i8), parameter :: fft_workspace_step_bytes = 512_i8*1024_i8**2
   !> The xtdesc buffer grows the heap in steps of about 0.5 GiB.
   integer(i8), parameter :: fft_xtdesc_step_bytes = 512_i8*1024_i8**2
   !> The free memory the full-grid FFT probe keeps beyond the predicted heap.
@@ -78,7 +78,7 @@ contains
     result(nbytes8)
     !! The NVSHMEM heap of the forward and backward cuFFTMp plans with the
     !! shared workspace allocated and without the xtdesc buffer: the plan
-    !! memory plus the workspace rounded up to 1 GiB. The two plans share one
+    !! memory plus the workspace rounded up to 0.5 GiB. The two plans share one
     !! workspace, so worksize_bytes is the larger of the two plan sizes. This
     !! is the definition of the measured heap of the normal FFT workspace
     !! query.
