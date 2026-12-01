@@ -458,8 +458,11 @@ contains
           kind=dp &
           )
 
-        ! zero the mean mode, tested on the global spectral indices
-        if (i + x_sp_st == nx/2 + 1 .and. k + z_sp_st == nz/2 + 1) then
+        ! zero the Nyquist line, tested on the global spectral indices. It
+        ! exists only for even nx and nz. The zero mode is handled in
+        ! fill_stretching_sym.
+        if (i + x_sp_st == nx/2 + 1 .and. k + z_sp_st == nz/2 + 1 &
+            .and. mod(nx, 2) == 0 .and. mod(nz, 2) == 0) then
           div_u(i, nm, k) = 0._dp
           div_u(i, nm - inc, k) = 0._dp
         end if
@@ -488,7 +491,8 @@ contains
                    - a_im(i, j, k, 5)*aimag(div_u(i, jm + 2*inc, k))), &
             kind=dp &
             )
-          if (i + x_sp_st == nx/2 + 1 .and. k + z_sp_st == nz/2 + 1) &
+          if (i + x_sp_st == nx/2 + 1 .and. k + z_sp_st == nz/2 + 1 &
+              .and. mod(nx, 2) == 0 .and. mod(nz, 2) == 0) &
             div_u(i, jm, k) = 0._dp
         end do
       end do
