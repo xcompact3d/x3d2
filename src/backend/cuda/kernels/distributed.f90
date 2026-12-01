@@ -632,14 +632,20 @@ contains
     send_d2u_e(i, 1, b) = d2u(i, n_tds, b)
 
     ! Backward pass of the hybrid algorithm
+    old_du = du(i, n_tds - 1, b)
+    old_dud = dud(i, n_tds - 1, b)
+    old_d2u = d2u(i, n_tds - 1, b)
     do j = n_tds - 2, 2, -1
-      du(i, j, b) = du(i, j, b) - du_bw(j)*du(i, j + 1, b)
-      dud(i, j, b) = dud(i, j, b) - dud_bw(j)*dud(i, j + 1, b)
-      d2u(i, j, b) = d2u(i, j, b) - d2u_bw(j)*d2u(i, j + 1, b)
+      old_du = du(i, j, b) - du_bw(j)*old_du
+      old_dud = dud(i, j, b) - dud_bw(j)*old_dud
+      old_d2u = d2u(i, j, b) - d2u_bw(j)*old_d2u
+      du(i, j, b) = old_du
+      dud(i, j, b) = old_dud
+      d2u(i, j, b) = old_d2u
     end do
-    du(i, 1, b) = du_last_r*(du(i, 1, b) - du_bw(1)*du(i, 2, b))
-    dud(i, 1, b) = dud_last_r*(dud(i, 1, b) - dud_bw(1)*dud(i, 2, b))
-    d2u(i, 1, b) = d2u_last_r*(d2u(i, 1, b) - d2u_bw(1)*d2u(i, 2, b))
+    du(i, 1, b) = du_last_r*(du(i, 1, b) - du_bw(1)*old_du)
+    dud(i, 1, b) = dud_last_r*(dud(i, 1, b) - dud_bw(1)*old_dud)
+    d2u(i, 1, b) = d2u_last_r*(d2u(i, 1, b) - d2u_bw(1)*old_d2u)
 
     send_du_s(i, 1, b) = du(i, 1, b)
     send_dud_s(i, 1, b) = dud(i, 1, b)
