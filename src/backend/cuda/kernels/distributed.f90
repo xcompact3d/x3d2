@@ -28,6 +28,7 @@ contains
 
     real(dp) :: c_m4, c_m3, c_m2, c_m1, c_j, c_p1, c_p2, c_p3, c_p4, &
                 temp_du, alpha, last_r, old_du
+    real(dp) :: u_m4, u_m3, u_m2, u_m1, u_j, u_p1, u_p2, u_p3, u_p4
 
     i = threadIdx%x
     b = blockIdx%x
@@ -82,14 +83,24 @@ contains
     alpha = faf(5)
     old_du = du(i, 4, b)
 
+    ! Populate registers with the u stencil
+    u_m4 = u(i, 1, b); u_m3 = u(i, 2, b)
+    u_m2 = u(i, 3, b); u_m1 = u(i, 4, b)
+    u_j = u(i, 5, b); u_p1 = u(i, 6, b)
+    u_p2 = u(i, 7, b); u_p3 = u(i, 8, b)
+
     do j = 5, n_rhs - 4
-      temp_du = c_m4*u(i, j - 4, b) + c_m3*u(i, j - 3, b) &
-                + c_m2*u(i, j - 2, b) + c_m1*u(i, j - 1, b) &
-                + c_j*u(i, j, b) &
-                + c_p1*u(i, j + 1, b) + c_p2*u(i, j + 2, b) &
-                + c_p3*u(i, j + 3, b) + c_p4*u(i, j + 4, b)
+      u_p4 = u(i, j + 4, b)
+
+      temp_du = c_m4*u_m4 + c_m3*u_m3 + c_m2*u_m2 + c_m1*u_m1 &
+                + c_j*u_j &
+                + c_p1*u_p1 + c_p2*u_p2 + c_p3*u_p3 + c_p4*u_p4
       old_du = ffr(j)*(temp_du - alpha*old_du)
       du(i, j, b) = old_du
+
+      ! Prepare registers for the next step
+      u_m4 = u_m3; u_m3 = u_m2; u_m2 = u_m1; u_m1 = u_j
+      u_j = u_p1; u_p1 = u_p2; u_p2 = u_p3; u_p3 = u_p4
     end do
 
     j = n_rhs - 3
