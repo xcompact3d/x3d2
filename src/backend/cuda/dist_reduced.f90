@@ -24,7 +24,9 @@ module m_cuda_dist_reduced
   public :: solve_reduced_exact_cuda
 
   !> This rank's packed rows and the gathered rows of every rank, kept
-  !! between calls so that the solve every step does not allocate
+  !! between calls so that the solve every step does not allocate. They only
+  !! grow: the number of lines differs between the decomposed directions,
+  !! and the kernels and the gather use only the first 2*nl and 2*nl*np
   real(dp), device, allocatable, save :: send_rows(:), all_rows(:)
 
 contains
@@ -57,7 +59,7 @@ contains
                      'not factorised for this rank layout.')
 
     if (allocated(send_rows)) then
-      if (size(send_rows) /= 2*nl .or. size(all_rows) /= 2*nl*np) &
+      if (size(send_rows) < 2*nl .or. size(all_rows) < 2*nl*np) &
         deallocate (send_rows, all_rows)
     end if
     if (.not. allocated(send_rows)) &

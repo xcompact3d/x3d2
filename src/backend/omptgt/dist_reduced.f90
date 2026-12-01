@@ -29,7 +29,9 @@ module m_omptgt_dist_reduced
   public :: solve_reduced_exact_omptgt
 
   !> This rank's packed rows and the gathered rows of every rank, kept
-  !! between calls so that the solve every step does not allocate
+  !! between calls so that the solve every step does not allocate. They only
+  !! grow: the number of lines differs between the decomposed directions,
+  !! and the kernels and the gather use only the first 2*nl and 2*nl*np
   real(dp), pointer, contiguous, save :: send_rows(:) => null(), &
                                          all_rows(:) => null()
 
@@ -61,7 +63,10 @@ contains
                      'not factorised for this rank layout.')
 
     if (associated(send_rows)) then
-      if (size(send_rows) /= 2*nl .or. size(all_rows) /= 2*nl*np) then
+      if (size(send_rows) < 2*nl .or. size(all_rows) < 2*nl*np) then
+        ! The previous solve_reduced_lines may still be reading all_rows
+        ! (see device_sync), and omp_target_free need not wait for it
+        call device_sync()
         call dev_free(send_rows)
         call dev_free(all_rows)
       end if
