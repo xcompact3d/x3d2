@@ -549,7 +549,6 @@ function(define_backend_tests backend)
     elseif(is_omp)
       set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
       define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch top-bottom)
-      set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
       define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom)
     endif()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart

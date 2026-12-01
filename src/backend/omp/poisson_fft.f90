@@ -220,8 +220,7 @@ contains
                           self%sp%zsz, self%sp%zst - 1)
     end if
 
-    ! Only the top-bottom stretching is solved. A y decomposition stops in
-    ! init_buffers_010.
+    ! Only the top-bottom stretching is solved.
     if (mesh%geo%stretched(2) .and. &
         trim(mesh%geo%stretching(2)) /= 'top-bottom') then
       call abort_run('OpenMP backends FFT based Poisson solver supports only &
@@ -285,10 +284,7 @@ contains
     ! dimension whole, which the y-pencil of sp provides.
     if (self%p_col > 1) call self%init_pair_buffers(with_waves=.true.)
 
-    ! The top-bottom stretching matrices are symmetric, odd and even alike.
-    ! Factor them once, in place. The solves only substitute, so the raw
-    ! matrices exist only until this point. A caller that needs them, such as
-    ! the --dump-matrix test, rebuilds them with fill_stretching_sym.
+    ! Factor the odd and even matrices once, in place
     if (self%stretched_y) then
       call factor_spectral_010_poisson( &
         a_re=self%a_odd_re, a_im=self%a_odd_im, &
@@ -762,21 +758,21 @@ contains
       div_u=c, a_re=a_odd_re, a_im=a_odd_im, &
       off=0, inc=2, nx_spec=nx_b, n=ny_b/2, nz_spec=nz_b, &
       x_sp_st=st(1), z_sp_st=st(3), &
-      nx=nx, ny=ny, nz=nz &
+      nx=nx, nz=nz &
       )
 
     call process_spectral_010_poisson( &
       div_u=c, a_re=a_even_re, a_im=a_even_im, &
       off=1, inc=2, nx_spec=nx_b, n=ny_b/2, nz_spec=nz_b, &
       x_sp_st=st(1), z_sp_st=st(3), &
-      nx=nx, ny=ny, nz=nz &
+      nx=nx, nz=nz &
       )
 
     call process_spectral_010_bw( &
       div_u=c, &
       nx_spec=nx_b, ny_spec=ny_b, nz_spec=nz_b, &
       x_sp_st=st(1), y_sp_st=st(2), z_sp_st=st(3), &
-      nx=nx, ny=ny, nz=nz, &
+      nx=nx, nz=nz, &
       ax=ax, bx=bx, ay=ay, by=by, az=az, bz=bz &
       )
 

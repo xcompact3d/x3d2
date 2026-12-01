@@ -187,7 +187,7 @@ contains
     ! post-process backward
     call process_spectral_010_bw( &
       div_u, nx_spec, ny_spec, nz_spec, x_sp_st, y_sp_st, z_sp_st, &
-      nx, ny, nz, ax, bx, ay, by, az, bz)
+      nx, nz, ax, bx, ay, by, az, bz)
 
   end subroutine process_spectral_010
 
@@ -195,7 +195,7 @@ contains
     div_u, nx_spec, ny_spec, nz_spec, x_sp_st, y_sp_st, z_sp_st, &
     nx, ny, nz, ax, bx, ay, by, az, bz &
     )
-    !! Forward third of the spectral post-process for the stretched 010 case:
+    !! Forward third of the spectral post-process for the 010 case:
     !! normalise, post-process in z and x, then pair the y modes.
     !!
     !! Ref. JCP 228 (2009), 5989–6015, Sec 4
@@ -359,7 +359,7 @@ contains
 
   subroutine process_spectral_010_poisson( &
     div_u, a_re, a_im, off, inc, nx_spec, n, nz_spec, x_sp_st, z_sp_st, &
-    nx, ny, nz &
+    nx, nz &
     )
     !! Solve the Poisson equation with the pentadiagonal matrices of the
     !! stretched 010 case, along y.
@@ -381,7 +381,7 @@ contains
     !> Offsets in the permuted pencils in spectral space
     integer, intent(in) :: x_sp_st, z_sp_st
     !> Global cell size
-    integer, intent(in) :: nx, ny, nz
+    integer, intent(in) :: nx, nz
 
     integer :: i, j, k, jm, nm
     real(dp) :: tmp_r, tmp_c, div_r, div_c
@@ -503,9 +503,9 @@ contains
 
   subroutine process_spectral_010_bw( &
     div_u, nx_spec, ny_spec, nz_spec, x_sp_st, y_sp_st, z_sp_st, &
-    nx, ny, nz, ax, bx, ay, by, az, bz &
+    nx, nz, ax, bx, ay, by, az, bz &
     )
-    !! Backward third of the spectral post-process for the stretched 010 case:
+    !! Backward third of the spectral post-process for the 010 case:
     !! unpair the y modes, then post-process in x and z.
     !!
     !! Ref. JCP 228 (2009), 5989–6015, Sec 4
@@ -520,7 +520,7 @@ contains
     !> Offsets in the permuted pencils in spectral space
     integer, intent(in) :: x_sp_st, y_sp_st, z_sp_st
     !> Global cell size
-    integer, intent(in) :: nx, ny, nz
+    integer, intent(in) :: nx, nz
 
     integer :: i, j, k, ix, iy, iz, iy_r
     real(dp) :: tmp_r, tmp_c, div_r, div_c, l_r, l_c, r_r, r_c
