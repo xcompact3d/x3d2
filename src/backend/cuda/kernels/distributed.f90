@@ -241,7 +241,8 @@ contains
 
   end subroutine der_univ_subs_exact
 
-  attributes(global) subroutine transeq_3fused_dist( &
+  ! launch_bounds caps the registers so 12 blocks of one warp fit on an SM.
+  attributes(global) launch_bounds(32, 12) subroutine transeq_3fused_dist( &
     du, dud, d2u, &
     send_du_s, send_du_e, send_dud_s, send_dud_e, send_d2u_s, send_d2u_e, &
     u, u_s, u_e, v, v_s, v_e, n_tds, n_rhs, &
