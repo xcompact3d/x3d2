@@ -26,13 +26,13 @@ module m_memory_estimate
             predicted_fft_heap_bytes, round_up_bytes, &
             fft_xtdesc_step_bytes, fft_probe_margin_bytes
 
-  !> The NVSHMEM heap of a cuFFTMp plan grows in whole GiB for the workspace.
-  !> Measured on an A100 40 GB with 512^3, 640^3 and 1024^3 in double
-  !> precision and 704^3 and 1280^3 in single precision: the plan memory is
-  !> 2.775 GiB for all five grids, and plan memory plus workspace add up to
-  !> the memory of a plan with auto-allocation on to 0.001 GiB. Other cards
-  !> can differ.
-  integer(i8), parameter :: fft_workspace_step_bytes = 1024_i8**3
+  !> The NVSHMEM heap of a cuFFTMp plan pair grows in steps of about 0.5 GiB
+  !> for the shared workspace, which comes from nvshmem_malloc. Measured on
+  !> an A100 40 GB with 256^3, 384^3 and 512^3 in double precision: the plan
+  !> memory is 2.775 GiB, and the heap with the shared workspace is the plan
+  !> memory plus the larger workspace rounded up to 0.5 GiB. A workspace
+  !> below that fits into spare heap. Other cards can differ.
+  integer(i8), parameter :: fft_workspace_step_bytes = 512_i8*1024_i8**2
   !> The xtdesc buffer grows the heap in steps of about 0.5 GiB.
   integer(i8), parameter :: fft_xtdesc_step_bytes = 512_i8*1024_i8**2
   !> The free memory the full-grid FFT probe keeps beyond the predicted heap.
@@ -77,9 +77,11 @@ contains
   pure function predicted_fft_heap_bytes(plan_bytes, worksize_bytes) &
     result(nbytes8)
     !! The NVSHMEM heap of the forward and backward cuFFTMp plans with the
-    !! workspace allocated and without the xtdesc buffer: the plan memory plus
-    !! the workspace rounded up to 1 GiB. This is the definition of the
-    !! measured heap of the normal FFT workspace query.
+    !! shared workspace allocated and without the xtdesc buffer: the plan
+    !! memory plus the workspace rounded up to 0.5 GiB. The two plans share one
+    !! workspace, so worksize_bytes is the larger of the two plan sizes. This
+    !! is the definition of the measured heap of the normal FFT workspace
+    !! query.
     integer(i8), intent(in) :: plan_bytes, worksize_bytes
     integer(i8) :: nbytes8
 
@@ -315,14 +317,21 @@ contains
     logical, intent(in) :: output_vorticity, output_qcriterion
     logical, intent(in) :: lowmem_transeq
 
-    integer :: base, derived_fields_delta, nolds
+    integer :: base, base_other, n_derived, nolds, n_extra
 
-    ! Base count for the regular (non-lowmem) transeq path, ibm_on=F,
-    ! n_species=0, les_on=F, no derived-field output, WITHOUT the history
-    ! blocks of the time integrator (3*nolds, added below). Measured
-    ! 2026-09-09 with each example's own integrator, NVHPC 25.3, CUDA
-    ! backend, one substep, then re-expressed on 2026-10-13 by taking the
-    ! history blocks out (nolds = 2 for AB3, 3 for RK3):
+    ! Two bases are kept. base is the count at the allocator peak of the
+    ! regular (non-lowmem) transeq path, ibm_on=F, n_species=0, les_on=F, no
+    ! derived-field output, WITHOUT the history blocks of the time integrator
+    ! (3*nolds, added below). The y and z passes process one velocity
+    ! component at a time, and the pressure gradient has the same count as
+    ! them. base_other is the count at points outside that path (the LES
+    ! strain rate and the derived fields output). It is the base from before
+    ! the y and z passes were reduced.
+    !
+    ! The list below is the old base, measured 2026-09-09 with each example's
+    ! own integrator, NVHPC 25.3, CUDA backend, one substep, then
+    ! re-expressed on 2026-10-13 by taking the history blocks out (nolds = 2
+    ! for AB3, 3 for RK3). It is base_other now:
     !   tgv      examples/TGV/input.x3d (256^3, num_gpus=1, AB3) -> 20, base 14
     !   generic  examples/generic/input.x3d (AB3)            -> 20, base 14
     !   channel  examples/channel/input.x3d  (128x65x64, RK3) -> 26, base 17
@@ -339,31 +348,47 @@ contains
     ! Measured 2026-10-13 (PR 326 review, S1a-S1d, S1g) on the tgv input
     ! with the integrator changed: AB3 20, RK3 23, RK4 26, AB2 17, i.e.
     ! 14 + 3*nolds; and on channel with AB3: 23 = 17 + 3*2.
+    !
+    ! Measured 2026-12-01 after the transeq y and z passes reuse dead blocks
+    ! as the scratch of the dist kernel (tgv AB3 18, so base 12), and again
+    ! after they process one velocity component at a time, with
+    ! x3d2-memcheck --build: tgv AB3 17, RK4 23, AB2 14, species 2 25,
+    ! generic 17, channel (RK3) 23, cylinder ibm_on=F 20, i.e. base 11 for
+    ! tgv/generic/abl and 14 for channel/cylinder. The y and z passes and
+    ! the pressure gradient (counted from the code) both reach that count.
+    ! LES (tgv RK3 30, abl 27) and one derived field (21) did not move, so
+    ! they stay on base_other.
     ! foil is TODO: not yet calibrated, and has no case module anywhere in
     ! this tree (no m_case_foil, no case ('foil') dispatch in xcompact.f90
     ! or in memcheck.f90's build_and_measure) - `x3d2-memcheck
     ! examples/foil/input.x3d --build` cannot measure a real number until
     ! one is added, and validate_build_inputs' flow_case_supported check
     ! skips the real build for it by name rather than attempting it. Falls
-    ! back here to channel's base (17, the largest calibrated base) plus the
-    ! history blocks of the selected integrator, 17 + 3*nolds: 26 with RK3
-    ! and 23 with AB3.  The static (Tier 1) estimate stays on the high side
-    ! in the meantime.
+    ! back here to channel's bases (14 and 17, the largest calibrated ones)
+    ! plus the history blocks of the selected integrator, 14 + 3*nolds: 23
+    ! with RK3 and 20 with AB3.  The static (Tier 1) estimate stays on the
+    ! high side in the meantime.
     select case (trim(flow_case_name))
     case ('tgv')
-      base = 14
+      base = 11
+      base_other = 14
     case ('generic')
-      base = 14
+      base = 11
+      base_other = 14
     case ('channel')
-      base = 17
+      base = 14
+      base_other = 17
     case ('cylinder')
-      base = 17
+      base = 14
+      base_other = 17
     case ('abl')
       ! examples/abl/input.x3d, AB3 + smagorinsky: 14 + 6 + 7 = 27, measured 27.
-      base = 14
+      base = 11
+      base_other = 14
     case default
       ! Covers 'foil' and anything else: see TODO above.
-      base = 17
+      base = 14
+      base_other = 17
     end select
 
     ! time_intg: time_intg_t%init allocates nolds history blocks for each of
@@ -376,23 +401,17 @@ contains
     ! above. base is not adjusted for it (unverified placeholder: assumes
     ! the regular-path base, which may over- or under-count).
 
-    ! output_vorticity/output_qcriterion are NOT simply additive: measured
-    ! 2026-09-09 on examples/TGV/input.x3d (256^3, num_gpus=1, base case=20):
+    ! output_vorticity/output_qcriterion: measured 2026-09-09 on
+    ! examples/TGV/input.x3d (256^3, num_gpus=1, base case=20):
     !   vorticity only            -> 21 (+1)
     !   qcriterion only           -> 21 (+1)
     !   vorticity AND qcriterion  -> 24 (+4, not +2)
-    ! compute_derived_fields (src/postprocess/postprocess.f90) evidently
-    ! holds extra shared gradient temporaries concurrently when computing
-    ! both in the same call that it does not need for either alone, so the
-    ! combination is looked up directly rather than summed from the two
-    ! individual deltas.
-    if (output_vorticity .and. output_qcriterion) then
-      derived_fields_delta = 4
-    else if (output_vorticity .or. output_qcriterion) then
-      derived_fields_delta = 1
-    else
-      derived_fields_delta = 0
-    end if
+    ! Measured again 2026-12-01 after the transeq y and z passes reused dead
+    ! blocks (tgv AB3 peak 18): one field 21, both fields 22. That is +1 per
+    ! field on base_other, so the 24 of both fields was the transeq y and z
+    ! pass, which is lower now. Each field counts +1 on base_other. The count
+    ! stayed 21 and 22 after the passes became per component (peak 17).
+    n_derived = merge(1, 0, output_vorticity) + merge(1, 0, output_qcriterion)
 
     ! n_species: +(2 + nolds) per species - each species gets exactly one
     ! persistent block, same pattern as u/v/w (src/solver.f90:159-165:
@@ -427,8 +446,15 @@ contains
     ! output_fields='pressure', snapshot_freq=1 -> still 20) - the pressure
     ! block persisting rather than being released does not raise the
     ! high-water mark for this case, so no term is added for it.
-    n = base + 3*nolds + derived_fields_delta + n_species*(2 + nolds) + &
-        merge(1, 0, ibm_on) + merge(7, 0, les_on)
+    ! The terms that hold at every point: the history blocks, the species
+    ! and the IBM block.
+    n_extra = 3*nolds + n_species*(2 + nolds) + merge(1, 0, ibm_on)
+
+    ! The transeq pass is the peak, unless LES or a derived field output has
+    ! a higher count outside it, counted from base_other.
+    n = base + n_extra
+    if (les_on .or. n_derived > 0) &
+      n = max(n, base_other + n_extra + n_derived + merge(7, 0, les_on))
   end function peak_fields_lookup
 
 end module m_memory_estimate

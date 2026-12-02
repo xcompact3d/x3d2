@@ -51,6 +51,8 @@ module m_base_backend
     procedure :: transeq_y => transeq_y_base
     procedure :: transeq_z => transeq_z_base
     procedure :: transeq_species => transeq_species_base
+    procedure :: transeq_halo => transeq_halo_base
+    procedure :: transeq_component => transeq_component_base
     procedure :: tds_solve => tds_solve_base
     procedure :: tds_solve_der2nd
     procedure :: stretch_correct_add => stretch_correct_add_base
@@ -309,6 +311,55 @@ contains
     call not_implemented('transeq_z')
 
   end subroutine transeq_z_base
+
+  pure integer function transeq_slot(comp, dir) result(slot)
+    !! The halo buffer slot of velocity component comp (1, 2, 3 for u, v, w)
+    !! in the transport equation of direction dir. The convecting component,
+    !! which is the one that has the index dir, has slot 1. The other two
+    !! components have slots 2 and 3 in increasing order.
+    integer, intent(in) :: comp, dir
+
+    if (comp == dir) then
+      slot = 1
+    else if (comp < dir) then
+      slot = comp + 1
+    else
+      slot = comp
+    end if
+  end function transeq_slot
+
+  subroutine transeq_halo_base(self, f, comp, dirps)
+       !! Exchanges the halos of the velocity component comp, stored in f in
+       !! the orientation of dirps. The halos stay in the buffers of the
+       !! backend until the next exchange of the same transeq_slot.
+    implicit none
+
+    class(base_backend_t) :: self
+    class(field_t), intent(in) :: f
+    integer, intent(in) :: comp
+    type(dirps_t), intent(in) :: dirps
+
+    call not_implemented('transeq_halo')
+
+  end subroutine transeq_halo_base
+
+  subroutine transeq_component_base(self, df, f, conv, comp, nu, dirps)
+       !! Computes the contribution of one velocity component comp to the
+       !! transport equation in the direction of dirps, with the same
+       !! operations as transeq_y and transeq_z. f holds the component and
+       !! conv the convecting component. Call transeq_halo for both before.
+    implicit none
+
+    class(base_backend_t) :: self
+    class(field_t), intent(inout) :: df
+    class(field_t), intent(in) :: f, conv
+    integer, intent(in) :: comp
+    real(dp), intent(in) :: nu
+    type(dirps_t), intent(in) :: dirps
+
+    call not_implemented('transeq_component')
+
+  end subroutine transeq_component_base
 
   subroutine transeq_species_base(self, dspec, uvw, spec, nu, dirps, sync)
        !! As transeq_x, for a scalar species transported by uvw.

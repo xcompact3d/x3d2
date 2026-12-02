@@ -1,6 +1,7 @@
 module m_cuda_poisson_fft
   use iso_c_binding, only: c_loc, c_ptr, c_f_pointer, c_int, c_float, &
-                           c_double_complex, c_float_complex
+                           c_double_complex, c_float_complex, c_size_t, &
+                           c_null_ptr, c_associated
   use cudafor
   use cufftXt
   use cufft
@@ -60,6 +61,8 @@ module m_cuda_poisson_fft
                                                    az_dev, bz_dev
     !> Forward and backward FFT transform plans
     integer :: plan3D_fw, plan3D_bw
+    !> The cuFFTMp workspace both plans share, in the NVSHMEM heap
+    type(c_ptr) :: fft_workspace = c_null_ptr
 
     !> Flag to indicate whether cuFFTMp is used
     logical :: use_cufftmp = .true.
@@ -196,6 +199,27 @@ module m_cuda_poisson_fft
       type(c_ptr), value :: idata
       type(c_ptr), value :: odata
     end function cufftExecC2R_C
+
+    ! The user workspace of a cuFFTMp plan lives in the NVSHMEM symmetric
+    ! heap, so it comes from nvshmem_malloc. workArea is the address of the
+    ! pointer (void **).
+    integer(c_int) function cufftXtSetWorkArea_C(plan, workArea) &
+      bind(C, name='cufftXtSetWorkArea')
+      use iso_c_binding
+      integer(c_int), value :: plan
+      type(c_ptr), intent(in) :: workArea
+    end function cufftXtSetWorkArea_C
+
+    type(c_ptr) function nvshmem_malloc_C(nbytes) &
+      bind(C, name='nvshmem_malloc')
+      use iso_c_binding
+      integer(c_size_t), value :: nbytes
+    end function nvshmem_malloc_C
+
+    subroutine nvshmem_free_C(ptr) bind(C, name='nvshmem_free')
+      use iso_c_binding
+      type(c_ptr), value :: ptr
+    end subroutine nvshmem_free_C
   end interface
 
   private :: sync_or_abort, yslab_view_110, &
@@ -313,7 +337,8 @@ contains
 
   subroutine create_fft_plan_pair(plan_fw, plan_bw, use_cufftmp, fft_n, &
                                   fw_type, bw_type, label, worksize_fw, &
-                                  worksize_bw, stat, no_auto_alloc)
+                                  worksize_bw, stat, no_auto_alloc, &
+                                  share_workspace, workspace)
     !! Creates the forward and the backward FFT plan the way the solver does.
     !! A backward plan that forces the fallback to plain cuFFT makes the
     !! forward plan, built on cuFFTMp, get rebuilt on plain cuFFT, so both
@@ -331,13 +356,27 @@ contains
     integer(int_ptr_kind()), optional, intent(out) :: worksize_fw, worksize_bw
     integer, optional, intent(out) :: stat
     logical, optional, intent(in) :: no_auto_alloc
+    !> When present and true, a cuFFTMp plan pair gets one shared workspace
+    !! in place of one workspace per plan. The forward and the backward
+    !! transform never run at the same time, so the larger of the two sizes
+    !! serves both. Not used together with no_auto_alloc.
+    logical, optional, intent(in) :: share_workspace
+    !> The shared workspace, null when the plans do not share one. The
+    !! caller frees it with free_shared_fft_workspace after the plans.
+    type(c_ptr), optional, intent(out) :: workspace
 
     integer :: ierr
-    logical :: fw_was_cufftmp
+    logical :: fw_was_cufftmp, share, auto_off
+    integer(int_ptr_kind()) :: ws_fw, ws_bw
+
+    share = .false.
+    if (present(share_workspace)) share = share_workspace
+    auto_off = share
+    if (present(no_auto_alloc)) auto_off = auto_off .or. no_auto_alloc
+    if (present(workspace)) workspace = c_null_ptr
 
     call create_fft_plan(plan_fw, use_cufftmp, fft_n(1), fft_n(2), fft_n(3), &
-                         fw_type, 'Forward'//label, worksize_fw, stat, &
-                         no_auto_alloc)
+                         fw_type, 'Forward'//label, ws_fw, stat, auto_off)
     if (present(stat)) then
       if (stat /= 0) return
     end if
@@ -345,8 +384,7 @@ contains
 
     ! Create the backward plan with automatic cuFFTMp detection/fallback
     call create_fft_plan(plan_bw, use_cufftmp, fft_n(1), fft_n(2), fft_n(3), &
-                         bw_type, 'Backward'//label, worksize_bw, stat, &
-                         no_auto_alloc)
+                         bw_type, 'Backward'//label, ws_bw, stat, auto_off)
     if (present(stat)) then
       if (stat /= 0) then
         ierr = cufftDestroy(plan_fw)
@@ -359,7 +397,7 @@ contains
       ierr = cufftDestroy(plan_fw)
       call check_cufft(ierr, 'cufftDestroy (fwd, cuFFTMp fallback rebuild)')
       call create_fft_plan(plan_fw, use_cufftmp, fft_n(1), fft_n(2), &
-                           fft_n(3), fw_type, 'Forward'//label, worksize_fw, &
+                           fft_n(3), fw_type, 'Forward'//label, ws_fw, &
                            stat)
       if (present(stat)) then
         if (stat /= 0) then
@@ -369,7 +407,62 @@ contains
       end if
     end if
 
+    if (present(worksize_fw)) worksize_fw = ws_fw
+    if (present(worksize_bw)) worksize_bw = ws_bw
+
+    ! Both cuFFTMp plans were made without a workspace, so give them one
+    if (share .and. use_cufftmp) then
+      call set_shared_workspace(plan_fw, plan_bw, ws_fw, ws_bw, workspace, &
+                                stat)
+    end if
+
   end subroutine create_fft_plan_pair
+
+  subroutine set_shared_workspace(plan_fw, plan_bw, ws_fw, ws_bw, workspace, &
+                                  stat)
+    !! Allocates one NVSHMEM workspace of the larger of the two plan sizes
+    !! and sets it as the work area of both plans. With stat present a
+    !! failure destroys both plans and returns the code in stat, as in
+    !! create_fft_plan_pair.
+    implicit none
+
+    integer, intent(in) :: plan_fw, plan_bw
+    integer(int_ptr_kind()), intent(in) :: ws_fw, ws_bw
+    type(c_ptr), optional, intent(out) :: workspace
+    integer, optional, intent(inout) :: stat
+
+    type(c_ptr) :: work
+    integer :: ierr
+
+    work = nvshmem_malloc_C(int(max(ws_fw, ws_bw), c_size_t))
+    if (.not. c_associated(work)) &
+      call abort_run('nvshmem_malloc failed for the shared cuFFTMp workspace')
+
+    ierr = cufftXtSetWorkArea_C(plan_fw, work)
+    if (ierr == 0) ierr = cufftXtSetWorkArea_C(plan_bw, work)
+    if (present(stat) .and. ierr /= 0) then
+      stat = ierr
+      call nvshmem_free_C(work)
+      ierr = cufftDestroy(plan_fw)
+      ierr = cufftDestroy(plan_bw)
+      return
+    end if
+    call check_cufft(ierr, 'cufftXtSetWorkArea (shared workspace)')
+
+    if (present(workspace)) workspace = work
+
+  end subroutine set_shared_workspace
+
+  subroutine free_shared_fft_workspace(workspace)
+    !! Frees the workspace create_fft_plan_pair returned, after both plans
+    !! are destroyed. A null pointer is ignored.
+    implicit none
+
+    type(c_ptr), intent(in) :: workspace
+
+    if (c_associated(workspace)) call nvshmem_free_C(workspace)
+
+  end subroutine free_shared_fft_workspace
 
   pure function cuda_fft_decomp_reason(bc_code, cdims, nproc_dir) &
     result(reason)
@@ -786,7 +879,9 @@ contains
 
     call create_fft_plan_pair(self%plan3D_fw, self%plan3D_bw, &
                               self%use_cufftmp, fft_n, &
-                              fw_plan_type, bw_plan_type, '')
+                              fw_plan_type, bw_plan_type, '', &
+                              share_workspace=.true., &
+                              workspace=self%fft_workspace)
 
     ! Allocate storage - cuFFTMp uses xtdesc, cuFFT uses c_dev
     if (self%use_cufftmp) then
@@ -830,7 +925,9 @@ contains
 
     call create_fft_plan_pair(self%plan3D_fw, self%plan3D_bw, &
                               self%use_cufftmp, fft_n, &
-                              fw_plan_type, bw_plan_type, ' 110')
+                              fw_plan_type, bw_plan_type, ' 110', &
+                              share_workspace=.true., &
+                              workspace=self%fft_workspace)
 
     if (self%use_cufftmp) then
       ierr = cufftXtMalloc(self%plan3D_fw, self%xtdesc, &

@@ -8,13 +8,14 @@ module m_cuda_memcheck_device
                      cudaLibXtDesc
   use m_common, only: dp, i8
   use m_logger, only: abort_run
-  use iso_c_binding, only: c_int, c_long_long, c_ptr, c_char
+  use iso_c_binding, only: c_int, c_long_long, c_ptr, c_char, c_null_ptr
   use m_memory_estimate, only: predicted_fft_heap_bytes, round_up_bytes, &
                                fft_xtdesc_step_bytes
   use m_cuda_common, only: SZ
   use m_mesh, only: FFT_BC_000, FFT_BC_100, FFT_BC_110
   use m_base_case, only: base_case_t
   use m_cuda_poisson_fft, only: cuda_poisson_fft_t, create_fft_plan_pair, &
+                                free_shared_fft_workspace, &
                                 cuda_fft_plan_setup
   implicit none
 
@@ -486,8 +487,9 @@ contains
     !! then not valid. A plan that aborts inside the library never returns.
     !! With query_only set, a cuFFTMp plan is made with auto-allocation off.
     !! heap_bytes is then the plan memory without the workspace, worksize_bytes
-    !! the workspace of both plans (not allocated), xtdesc_bytes is zero and no
-    !! xtdesc buffer is allocated. A plain cuFFT plan is not changed by it.
+    !! the shared workspace of the two plans, the larger of their sizes (not
+    !! allocated), xtdesc_bytes is zero and no xtdesc buffer is allocated. A
+    !! plain cuFFT plan is not changed by it.
     logical, intent(in) :: bc_is_100, bc_is_110
     integer, intent(in) :: cdims(3)
     logical, intent(in) :: try_cufftmp
@@ -502,6 +504,7 @@ contains
     integer(int_ptr_kind()) :: worksize_fw, worksize_bw
     integer(kind=cuda_count_kind) :: free_before, free_after, total_b
     type(cudaLibXtDesc), pointer :: xtdesc
+    type(c_ptr) :: shared_ws
     logical :: no_auto_alloc
 
     ! The plan dimensions and types are the solver's, one rank.
@@ -523,14 +526,22 @@ contains
     ierr = cudaMemGetInfo(free_before, total_b)
     call check_status(ierr, 'cudaMemGetInfo (before plans)')
     call foreign_note()
+    shared_ws = c_null_ptr
     call create_fft_plan_pair(plan_fw, plan_bw, used_cufftmp, fft_n, &
                               fw_plan_type, bw_plan_type, ' memcheck probe', &
-                              worksize_fw, worksize_bw, stat, no_auto_alloc)
+                              worksize_fw, worksize_bw, stat, no_auto_alloc, &
+                              share_workspace=.not. no_auto_alloc, &
+                              workspace=shared_ws)
     if (stat /= 0) return
     ierr = cudaMemGetInfo(free_after, total_b)
     call check_status(ierr, 'cudaMemGetInfo (after plans)')
     call foreign_note()
-    worksize_bytes = int(worksize_fw, i8) + int(worksize_bw, i8)
+    ! The cuFFTMp plans share one workspace, a plain cuFFT plan has its own
+    if (used_cufftmp) then
+      worksize_bytes = max(int(worksize_fw, i8), int(worksize_bw, i8))
+    else
+      worksize_bytes = int(worksize_fw, i8) + int(worksize_bw, i8)
+    end if
     heap_bytes = int(free_before, i8) - int(free_after, i8)
 
     if (used_cufftmp .and. (.not. no_auto_alloc)) then
@@ -540,6 +551,7 @@ contains
       ierr = cufftXtMalloc(plan_fw, xtdesc, CUFFT_XT_FORMAT_INPLACE)
       call check_status(ierr, 'cufftXtMalloc', stat)
       if (stat /= 0) then
+        call free_shared_fft_workspace(shared_ws)
         ierr = cufftDestroy(plan_fw)
         ierr = cufftDestroy(plan_bw)
         return
@@ -554,6 +566,9 @@ contains
       xtdesc_bytes = 0_i8
     end if
 
+    ! Destroying the last cuFFTMp plan shuts NVSHMEM down, so the shared
+    ! workspace has to go first.
+    call free_shared_fft_workspace(shared_ws)
     ierr = cufftDestroy(plan_fw)
     call check_status(ierr, 'cufftDestroy (fwd)')
     ierr = cufftDestroy(plan_bw)
