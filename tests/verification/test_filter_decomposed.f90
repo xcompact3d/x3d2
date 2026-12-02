@@ -13,6 +13,11 @@ program test_filter_decomposed
   !!
   !! Argument 1 selects the boundary conditions of x and z: 'periodic' (the
   !! ABL's spanwise direction) or 'walls' (Dirichlet start, Neumann end).
+  !! Argument 2, if 'window', gives each rank 256 z points instead of 16.
+  !! Beyond its nearest neighbours, a rank's influence is then below
+  !! round-off, so each rank solves only the window of the reduced system
+  !! from one rank on each side, which the test checks with four or more
+  !! ranks. With 16 points every rank needs every other.
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
   use m_mpi, only: MPI_COMM_WORLD, MPI_Comm_size, MPI_Init, MPI_Finalize, &
                    MPI_Allreduce, MPI_IN_PLACE, MPI_MAX
@@ -42,10 +47,10 @@ program test_filter_decomposed
   character(len=9), parameter :: bc_walls(2) = ['dirichlet', 'neumann  ']
 
   real(dp), allocatable :: d(:, :, :), ref(:)
-  character(len=16) :: mode
+  character(len=16) :: mode, size_mode
   character(len=9) :: bc_xz(2)
   integer :: dims_global(3), dims(3), dpad(3), vert_global(3), nproc, ierr
-  integer :: z_off, n
+  integer :: z_off, n, n_rank
   logical :: all_pass
 
   call MPI_Init(ierr)
@@ -62,8 +67,18 @@ program test_filter_decomposed
     error stop 'argument 1 must be periodic or walls'
   end select
 
-  ! 16 z points per rank, where the truncation was 1.6e-2
-  dims_global = [16*nproc, 4, 16*nproc]
+  call get_command_argument(2, size_mode)
+  select case (trim(size_mode))
+  case ('')
+    ! 16 z points per rank, where the truncation was 1.6e-2
+    n_rank = 16
+  case ('window')
+    n_rank = 256
+  case default
+    error stop 'argument 2 must be window or absent'
+  end select
+
+  dims_global = [n_rank*nproc, 4, n_rank*nproc]
   mesh = mesh_t(dims_global, [1, 1, nproc], lengths, bc_xz, bc_per, bc_xz)
   dims = mesh%get_dims(VERT)
   vert_global = mesh%get_global_dims(VERT)
@@ -81,6 +96,17 @@ program test_filter_decomposed
                        'classic', 'compact6', filter_alpha=filter_alpha)
   call allocate_tdsops(zdirps, backend, mesh, 'compact6', 'compact6', &
                        'classic', 'compact6', filter_alpha=filter_alpha)
+
+  ! Each slot of the reduced system is one rank, of the window or of all
+  if (trim(size_mode) == 'window' .and. nproc >= 4) then
+    if (zdirps%lowpass%reduced%m >= 2*nproc &
+        .or. zdirps%lowpass_sym%reduced%m >= 2*nproc) then
+      if (mesh%par%is_root()) print *, 'FAIL: the reduced system holds ', &
+        zdirps%lowpass%reduced%m/2, ' and ', &
+        zdirps%lowpass_sym%reduced%m/2, ' of ', nproc, ' ranks'
+      all_pass = .false.
+    end if
+  end if
 
   f => allocator%get_block(DIR_X, VERT)
   filtered => allocator%get_block(DIR_X, VERT)

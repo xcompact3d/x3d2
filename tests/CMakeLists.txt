@@ -497,6 +497,10 @@ function(define_backend_tests backend)
     set(X3D2_TEST_NAME_SUFFIX _${mode})
     define_verification_test(verification/test_filter_decomposed.f90 ${np}
                              ${backend} ${mode})
+    # Enough points per rank that each solves only a window of ranks
+    set(X3D2_TEST_NAME_SUFFIX _${mode}_window)
+    define_verification_test(verification/test_filter_decomposed.f90 ${np}
+                             ${backend} ${mode} window)
   endforeach()
   unset(X3D2_TEST_NAME_SUFFIX)
 
