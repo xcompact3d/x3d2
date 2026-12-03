@@ -1,0 +1,1193 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="x3d2 is the current codename for what is to become Xcompact3d version 2.0.">
+    <meta name="author" content="Xcompact3d Team" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>nvtx.f90 &ndash; x3d2</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">x3d2 </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/namelists.html">Namelists</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/programs.html">Programs</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>nvtx.f90
+      <small>Source File</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.2% of total for source files.">60 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/nvtx.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+            <li class="breadcrumb-item active" aria-current="page">nvtx.f90</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#mods-0"
+         aria-expanded="false" aria-controls="mods-0">
+         <h4 class="card-header bg-primary text-white">Modules</h4>
+      </a>
+      <div id="mods-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/m_nvtx.html">m_nvtx</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../sourcefile/nvtx.f90.html#src">nvtx.f90</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    <div class="col-md-9" id='text'>
+      
+      <br>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Files dependent on this one</h3>
+          </div>
+          <div class="card-body">
+            <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: sourcefile~~nvtx.f90~~AfferentGraph Pages: 1 -->
+<svg id="sourcefilenvtxf90AfferentGraph" width="641pt" height="257pt"
+ viewBox="0.00 0.00 641.00 257.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="sourcefile~~nvtx.f90~~AfferentGraph" class="graph" transform="scale(0.342093 0.342093) rotate(0) translate(4 748.33)">
+<title>sourcefile~~nvtx.f90~~AfferentGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-748.33 1869.76,-748.33 1869.76,4 -4,4"/>
+<!-- sourcefile~nvtx.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node1" class="node">
+<title>sourcefile~nvtx.f90</title>
+<polygon fill="none" stroke="black" points="54.27,-507.57 0,-507.57 0,-483.3 54.27,-483.3 54.27,-507.57"/>
+<text xml:space="preserve" text-anchor="middle" x="27.13" y="-491.83" font-family="Helvetica,sans-Serif" font-size="10.50">nvtx.f90</text>
+</g>
+<!-- sourcefile~io.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node2" class="node">
+<title>sourcefile~io.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node2"><a xlink:href="../sourcefile/io.f90.html" xlink:title="io.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="144.27,-527.57 90.27,-527.57 90.27,-503.3 144.27,-503.3 144.27,-527.57"/>
+<text xml:space="preserve" text-anchor="middle" x="117.27" y="-511.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">io.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~io.f90&#45;&gt;sourcefile~nvtx.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge1" class="edge">
+<title>sourcefile~io.f90&#45;&gt;sourcefile~nvtx.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M89.83,-509.43C82.24,-507.71 73.83,-505.8 65.71,-503.96"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="66.56,-500.56 56.04,-501.76 65.01,-507.39 66.56,-500.56"/>
+</g>
+<!-- sourcefile~io_field_utils.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node3" class="node">
+<title>sourcefile~io_field_utils.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node3"><a xlink:href="../sourcefile/io_field_utils.f90.html" xlink:title="io_field_utils.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="641.2,-487.57 544.18,-487.57 544.18,-463.3 641.2,-463.3 641.2,-487.57"/>
+<text xml:space="preserve" text-anchor="middle" x="592.69" y="-471.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">io_field_utils.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~io_field_utils.f90&#45;&gt;sourcefile~nvtx.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge2" class="edge">
+<title>sourcefile~io_field_utils.f90&#45;&gt;sourcefile~nvtx.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M543.95,-475.43C491.5,-475.43 404.77,-475.43 330.04,-475.43 330.04,-475.43 330.04,-475.43 222.15,-475.43 167.68,-475.43 105.06,-483.33 66.04,-489.2"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="65.57,-485.73 56.22,-490.71 66.63,-492.65 65.57,-485.73"/>
+</g>
+<!-- sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node22" class="node">
+<title>sourcefile~solver.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node22"><a xlink:href="../sourcefile/solver.f90.html" xlink:title="solver.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="475.18,-565.57 412.66,-565.57 412.66,-541.3 475.18,-541.3 475.18,-565.57"/>
+<text xml:space="preserve" text-anchor="middle" x="443.92" y="-549.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">solver.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~io_field_utils.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge59" class="edge">
+<title>sourcefile~io_field_utils.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M560.57,-488.04C551.2,-492.07 540.98,-496.72 531.81,-501.43 512,-511.61 490.51,-524.45 473.87,-534.82"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="472.06,-531.82 465.46,-540.11 475.79,-537.75 472.06,-531.82"/>
+</g>
+<!-- sourcefile~checkpoint_manager.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node4" class="node">
+<title>sourcefile~checkpoint_manager.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node4"><a xlink:href="../sourcefile/checkpoint_manager.f90.html" xlink:title="checkpoint_manager.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="832.35,-376.57 689.58,-376.57 689.58,-352.3 832.35,-352.3 832.35,-376.57"/>
+<text xml:space="preserve" text-anchor="middle" x="760.96" y="-360.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">checkpoint_manager.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~io.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge3" class="edge">
+<title>sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~io.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M689.11,-360.68C643.58,-359.95 583.49,-362.11 531.81,-374.43 385.86,-409.23 373.43,-498.22 224.15,-513.43"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M222.15,-513.43C200.28,-512.1 175.78,-512.48 156.06,-513.25"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="156.11,-509.75 146.28,-513.69 156.43,-516.74 156.11,-509.75"/>
+</g>
+<!-- sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~io_field_utils.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge7" class="edge">
+<title>sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~io_field_utils.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M741.21,-376.95C712.07,-396.4 655.74,-434.01 621.74,-456.71"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="620.01,-453.66 613.64,-462.12 623.9,-459.48 620.01,-453.66"/>
+</g>
+<!-- sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node6" class="node">
+<title>sourcefile~io_session.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node6"><a xlink:href="../sourcefile/io_session.f90.html" xlink:title="io_session.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="266.04,-447.57 180.27,-447.57 180.27,-423.3 266.04,-423.3 266.04,-447.57"/>
+<text xml:space="preserve" text-anchor="middle" x="223.15" y="-431.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">io_session.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge16" class="edge">
+<title>sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M728.25,-351.86C659.8,-325.38 499.96,-267.27 444.92,-279.43"/>
+</g>
+<!-- sourcefile~checkpoint_state.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node11" class="node">
+<title>sourcefile~checkpoint_state.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node11"><a xlink:href="../sourcefile/checkpoint_state.f90.html" xlink:title="checkpoint_state.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="653.58,-251.57 531.81,-251.57 531.81,-227.3 653.58,-227.3 653.58,-251.57"/>
+<text xml:space="preserve" text-anchor="middle" x="592.69" y="-235.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">checkpoint_state.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~checkpoint_state.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge27" class="edge">
+<title>sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~checkpoint_state.f90</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M711.03,-351.91C703.27,-348.43 695.77,-344.01 689.58,-338.43 662.7,-314.22 679.77,-290.38 653.58,-265.43 650.53,-262.52 647.1,-259.91 643.47,-257.57"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="645.26,-254.56 634.82,-252.73 641.84,-260.67 645.26,-254.56"/>
+</g>
+<!-- sourcefile~stats.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node18" class="node">
+<title>sourcefile~stats.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node18"><a xlink:href="../sourcefile/stats.f90.html" xlink:title="stats.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="620.95,-407.57 564.43,-407.57 564.43,-383.3 620.95,-383.3 620.95,-407.57"/>
+<text xml:space="preserve" text-anchor="middle" x="592.69" y="-391.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">stats.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~stats.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge39" class="edge">
+<title>sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~stats.f90</title>
+<path fill="none" stroke="#ff00ff" stroke-dasharray="5,2" d="M692.34,-377.04C671.98,-380.84 650.34,-384.87 632.53,-388.19"/>
+<polygon fill="#ff00ff" stroke="#ff00ff" points="632.11,-384.71 622.92,-389.98 633.39,-391.59 632.11,-384.71"/>
+</g>
+<!-- sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge56" class="edge">
+<title>sourcefile~checkpoint_manager.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M741.05,-376.94C725.69,-387.82 704.25,-404.75 689.58,-423.43 667.24,-451.88 681.49,-473.41 653.58,-496.43 628.21,-517.36 539.88,-536.33 486.62,-546.23"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="486.2,-542.75 476.99,-547.98 487.46,-549.63 486.2,-542.75"/>
+</g>
+<!-- sourcefile~context.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node5" class="node">
+<title>sourcefile~context.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node5"><a xlink:href="../sourcefile/context.f90.html" xlink:title="context.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1410.93,-714.57 1340.16,-714.57 1340.16,-690.3 1410.93,-690.3 1410.93,-714.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1375.54" y="-698.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">context.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~context.f90&#45;&gt;sourcefile~io.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge4" class="edge">
+<title>sourcefile~context.f90&#45;&gt;sourcefile~io.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1339.79,-704.28C1297.16,-706.17 1222.72,-708.19 1159.14,-703.43 774.99,-674.68 655.81,-726.89 302.04,-574.43 261.66,-557.03 268.04,-516.1 224.15,-513.43"/>
+</g>
+<!-- sourcefile~memcheck_device.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node29" class="node">
+<title>sourcefile~memcheck_device.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node29"><a xlink:href="../sourcefile/memcheck_device.f90.html" xlink:title="memcheck_device.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1290.66,-694.57 1159.14,-694.57 1159.14,-670.3 1290.66,-670.3 1290.66,-694.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1224.9" y="-678.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">memcheck_device.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~context.f90&#45;&gt;sourcefile~memcheck_device.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge81" class="edge">
+<title>sourcefile~context.f90&#45;&gt;sourcefile~memcheck_device.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1339.69,-697.74C1328.48,-696.23 1315.57,-694.5 1302.57,-692.75"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="1303.04,-689.28 1292.66,-691.41 1302.1,-696.22 1303.04,-689.28"/>
+</g>
+<!-- sourcefile~io_session.f90&#45;&gt;sourcefile~io.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge5" class="edge">
+<title>sourcefile~io_session.f90&#45;&gt;sourcefile~io.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M205.92,-447.93C189.15,-460.85 162.75,-481.18 143.3,-496.15"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="141.37,-493.22 135.59,-502.1 145.65,-498.77 141.37,-493.22"/>
+</g>
+<!-- sourcefile~snapshot_manager.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node7" class="node">
+<title>sourcefile~snapshot_manager.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node7"><a xlink:href="../sourcefile/snapshot_manager.f90.html" xlink:title="snapshot_manager.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="827.1,-456.57 694.83,-456.57 694.83,-432.3 827.1,-432.3 827.1,-456.57"/>
+<text xml:space="preserve" text-anchor="middle" x="760.96" y="-440.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">snapshot_manager.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~io.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge6" class="edge">
+<title>sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~io.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M712.51,-456.91C704.32,-460.43 696.3,-464.86 689.58,-470.43 665.64,-490.28 677.39,-510.43 653.58,-530.43 631.75,-548.77 621.52,-547.19 593.69,-553.43"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M591.69,-553.43C549.13,-562.98 538.99,-538.64 495.81,-532.43 376.01,-515.22 344.62,-501.75 224.15,-513.43"/>
+</g>
+<!-- sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~io_field_utils.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge8" class="edge">
+<title>sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~io_field_utils.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M694.73,-456.59C680.87,-459.18 666.31,-461.89 652.7,-464.43"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="652.2,-460.96 643.01,-466.24 653.48,-467.84 652.2,-460.96"/>
+</g>
+<!-- sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge20" class="edge">
+<title>sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M694.53,-443.33C587.49,-441.53 376.99,-438 278,-436.34"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="278.07,-432.84 268.01,-436.17 277.95,-439.84 278.07,-432.84"/>
+</g>
+<!-- sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge63" class="edge">
+<title>sourcefile~snapshot_manager.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M591.69,-553.43C556.9,-561.23 516.3,-560.51 486.63,-558.24"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="487.2,-554.78 476.94,-557.41 486.6,-561.75 487.2,-554.78"/>
+</g>
+<!-- sourcefile~adm.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node8" class="node">
+<title>sourcefile~adm.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node8"><a xlink:href="../sourcefile/adm.f90.html" xlink:title="adm.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="953.37,-131.57 897.6,-131.57 897.6,-107.3 953.37,-107.3 953.37,-131.57"/>
+<text xml:space="preserve" text-anchor="middle" x="925.48" y="-115.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">adm.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~adm.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge14" class="edge">
+<title>sourcefile~adm.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M897.38,-114.05C864.34,-108.68 807.3,-103.34 761.96,-119.43"/>
+</g>
+<!-- sourcefile~turbine_model.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node23" class="node">
+<title>sourcefile~turbine_model.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node23"><a xlink:href="../sourcefile/turbine_model.f90.html" xlink:title="turbine_model.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="815.47,-171.57 706.45,-171.57 706.45,-147.3 815.47,-147.3 815.47,-171.57"/>
+<text xml:space="preserve" text-anchor="middle" x="760.96" y="-155.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">turbine_model.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~adm.f90&#45;&gt;sourcefile~turbine_model.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge69" class="edge">
+<title>sourcefile~adm.f90&#45;&gt;sourcefile~turbine_model.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M897.28,-126.13C877.37,-131.03 849.53,-137.88 824.27,-144.1"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="823.61,-140.66 814.73,-146.44 825.28,-147.45 823.61,-140.66"/>
+</g>
+<!-- sourcefile~alm.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node9" class="node">
+<title>sourcefile~alm.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node9"><a xlink:href="../sourcefile/alm.f90.html" xlink:title="alm.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="952.48,-51.57 898.48,-51.57 898.48,-27.3 952.48,-27.3 952.48,-51.57"/>
+<text xml:space="preserve" text-anchor="middle" x="925.48" y="-35.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">alm.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~alm.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge15" class="edge">
+<title>sourcefile~alm.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M898.18,-51.99C888.75,-56.52 878.06,-61.68 868.35,-66.43 820.91,-89.66 811.75,-101.76 761.96,-119.43"/>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M759.96,-119.43C729.43,-130.27 719.23,-125.36 689.58,-138.43 643.36,-158.8 640.81,-181.24 593.69,-199.43"/>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M591.69,-199.43C565.65,-209.49 556.83,-206.04 531.81,-218.43 489.53,-239.36 491.26,-270.51 444.92,-279.43"/>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M442.92,-279.43C392.89,-289.06 369.22,-266.85 330.04,-299.43"/>
+</g>
+<!-- sourcefile~alm.f90&#45;&gt;sourcefile~turbine_model.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge70" class="edge">
+<title>sourcefile~alm.f90&#45;&gt;sourcefile~turbine_model.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M898.05,-47.57C887.86,-51.68 876.69,-57.52 868.35,-65.43 843.54,-88.96 858.08,-110.91 832.35,-133.43 828.77,-136.57 824.77,-139.34 820.55,-141.78"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="819.09,-138.6 811.75,-146.24 822.25,-144.85 819.09,-138.6"/>
+</g>
+<!-- sourcefile~build.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node10" class="node">
+<title>sourcefile~build.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node10"><a xlink:href="../sourcefile/build.f90.html" xlink:title="build.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1738.74,-694.57 1680.72,-694.57 1680.72,-670.3 1738.74,-670.3 1738.74,-694.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1709.73" y="-678.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">build.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~context.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge10" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~context.f90</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M1611.71,-586.43C1559.76,-559.01 1559.35,-644.03 1503.56,-662.43"/>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M1501.56,-662.43C1475.32,-671.09 1445.88,-680.52 1422.16,-688.05"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="1421.28,-684.66 1412.8,-691.02 1423.39,-691.33 1421.28,-684.66"/>
+</g>
+<!-- sourcefile~estimate.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node12" class="node">
+<title>sourcefile~estimate.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node12"><a xlink:href="../sourcefile/estimate.f90.html" xlink:title="estimate.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1541.7,-714.57 1463.43,-714.57 1463.43,-690.3 1541.7,-690.3 1541.7,-714.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1502.56" y="-698.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">estimate.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~estimate.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge30" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~estimate.f90</title>
+<path fill="none" stroke="#00ff00" stroke-dasharray="5,2" d="M1680.63,-685.17C1647.97,-688.35 1593.45,-693.67 1553.52,-697.56"/>
+<polygon fill="#00ff00" stroke="#00ff00" points="1553.28,-694.07 1543.66,-698.52 1553.95,-701.04 1553.28,-694.07"/>
+</g>
+<!-- sourcefile~report.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node17" class="node">
+<title>sourcefile~report.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node17"><a xlink:href="../sourcefile/report.f90.html" xlink:title="report.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1644.72,-674.57 1580.7,-674.57 1580.7,-650.3 1644.72,-650.3 1644.72,-674.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1612.71" y="-658.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">report.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~report.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge37" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~report.f90</title>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M1680.22,-676.43C1672.72,-674.85 1664.45,-673.11 1656.38,-671.41"/>
+<polygon fill="#7f00ff" stroke="#7f00ff" points="1657.17,-668 1646.67,-669.37 1655.73,-674.85 1657.17,-668"/>
+</g>
+<!-- sourcefile~abl.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node20" class="node">
+<title>sourcefile~abl.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node20"><a xlink:href="../sourcefile/abl.f90.html" xlink:title="abl.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1251.9,-366.57 1197.9,-366.57 1197.9,-342.3 1251.9,-342.3 1251.9,-366.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1224.9" y="-350.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">abl.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~abl.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge42" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~abl.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1700.43,-670.07C1685.67,-649.14 1652.7,-607.01 1613.71,-586.43"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1611.71,-586.43C1560.41,-559.35 1591.68,-508.46 1544.7,-474.43 1482.65,-429.48 1452.03,-449.56 1376.54,-436.43"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1374.54,-436.43C1329.56,-426.36 1331.73,-396.36 1290.66,-375.43 1282.05,-371.04 1272.33,-367.32 1263.1,-364.28"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="1264.21,-360.96 1253.62,-361.36 1262.15,-367.65 1264.21,-360.96"/>
+</g>
+<!-- sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node21" class="node">
+<title>sourcefile~base_case.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node21"><a xlink:href="../sourcefile/base_case.f90.html" xlink:title="base_case.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1114.51,-490.57 1027.24,-490.57 1027.24,-466.3 1114.51,-466.3 1114.51,-490.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1070.88" y="-474.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">base_case.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge45" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1374.54,-436.43C1310.08,-422 1291.95,-435.17 1225.9,-436.43"/>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1223.9,-436.43C1184.52,-437.18 1141.4,-450.35 1111.18,-461.74"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1110.12,-458.4 1102.07,-465.28 1112.66,-464.92 1110.12,-458.4"/>
+</g>
+<!-- sourcefile~case_factory.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node25" class="node">
+<title>sourcefile~case_factory.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node25"><a xlink:href="../sourcefile/case_factory.f90.html" xlink:title="case_factory.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1424.43,-526.57 1326.66,-526.57 1326.66,-502.3 1424.43,-502.3 1424.43,-526.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1375.54" y="-510.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">case_factory.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~case_factory.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge76" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~case_factory.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1611.71,-586.43C1569.2,-563.99 1551.17,-593.05 1503.56,-586.43"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1501.56,-586.43C1461.27,-580.83 1421.77,-553.35 1398.29,-534.01"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="1400.86,-531.6 1390.97,-527.79 1396.32,-536.93 1400.86,-531.6"/>
+</g>
+<!-- sourcefile~monitoring.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node30" class="node">
+<title>sourcefile~monitoring.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node30"><a xlink:href="../sourcefile/monitoring.f90.html" xlink:title="monitoring.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="970.62,-574.57 880.35,-574.57 880.35,-550.3 970.62,-550.3 970.62,-574.57"/>
+<text xml:space="preserve" text-anchor="middle" x="925.48" y="-558.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">monitoring.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~monitoring.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge84" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~monitoring.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M1501.56,-586.43C1349.95,-565.36 1300.97,-681.01 1159.14,-623.43 1138.46,-615.04 1143.22,-598.17 1123.14,-588.43 1079.05,-567.06 1023.21,-561.41 982.32,-560.61"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="982.48,-557.11 972.45,-560.52 982.41,-564.11 982.48,-557.11"/>
+</g>
+<!-- sourcefile~checkpoint_state.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge17" class="edge">
+<title>sourcefile~checkpoint_state.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M549.89,-251.99C520.67,-260.48 480.64,-271.54 444.92,-279.43"/>
+</g>
+<!-- sourcefile~estimate.f90&#45;&gt;sourcefile~context.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge11" class="edge">
+<title>sourcefile~estimate.f90&#45;&gt;sourcefile~context.f90</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M1463.03,-702.43C1450.27,-702.43 1435.94,-702.43 1422.66,-702.43"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="1422.85,-698.93 1412.85,-702.43 1422.85,-705.93 1422.85,-698.93"/>
+</g>
+<!-- sourcefile~ibm.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node13" class="node">
+<title>sourcefile~ibm.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node13"><a xlink:href="../sourcefile/ibm.f90.html" xlink:title="ibm.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="356.04,-565.57 302.04,-565.57 302.04,-541.3 356.04,-541.3 356.04,-565.57"/>
+<text xml:space="preserve" text-anchor="middle" x="329.04" y="-549.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ibm.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~ibm.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge18" class="edge">
+<title>sourcefile~ibm.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M316.92,-540.8C299.19,-520.66 264.32,-481.05 242.75,-456.55"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="245.43,-454.3 236.19,-449.1 240.17,-458.92 245.43,-454.3"/>
+</g>
+<!-- sourcefile~inflow_planes.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node14" class="node">
+<title>sourcefile~inflow_planes.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node14"><a xlink:href="../sourcefile/inflow_planes.f90.html" xlink:title="inflow_planes.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="495.81,-131.57 392.04,-131.57 392.04,-107.3 495.81,-107.3 495.81,-131.57"/>
+<text xml:space="preserve" text-anchor="middle" x="443.92" y="-115.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">inflow_planes.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~inflow_planes.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge19" class="edge">
+<title>sourcefile~inflow_planes.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M439.01,-131.93C427.91,-165.15 392.89,-256.08 330.04,-299.43"/>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M328.04,-299.43C284.69,-329.33 251.57,-383.02 235.3,-413.22"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="232.31,-411.38 230.78,-421.86 238.51,-414.62 232.31,-411.38"/>
+</g>
+<!-- sourcefile~io_manager.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node15" class="node">
+<title>sourcefile~io_manager.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node15"><a xlink:href="../sourcefile/io_manager.f90.html" xlink:title="io_manager.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="972.49,-416.57 878.47,-416.57 878.47,-392.3 972.49,-392.3 972.49,-416.57"/>
+<text xml:space="preserve" text-anchor="middle" x="925.48" y="-400.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">io_manager.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~io_manager.f90&#45;&gt;sourcefile~checkpoint_manager.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge9" class="edge">
+<title>sourcefile~io_manager.f90&#45;&gt;sourcefile~checkpoint_manager.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M878.35,-393.08C861.48,-388.93 842.12,-384.16 824.09,-379.72"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="825.09,-376.36 814.54,-377.37 823.41,-383.16 825.09,-376.36"/>
+</g>
+<!-- sourcefile~io_manager.f90&#45;&gt;sourcefile~snapshot_manager.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge23" class="edge">
+<title>sourcefile~io_manager.f90&#45;&gt;sourcefile~snapshot_manager.f90</title>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M878.35,-415.79C861.48,-419.94 842.12,-424.7 824.09,-429.14"/>
+<polygon fill="#7f00ff" stroke="#7f00ff" points="823.41,-425.7 814.54,-431.49 825.09,-432.5 823.41,-425.7"/>
+</g>
+<!-- sourcefile~io_manager.f90&#45;&gt;sourcefile~checkpoint_state.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge28" class="edge">
+<title>sourcefile~io_manager.f90&#45;&gt;sourcefile~checkpoint_state.f90</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M907.38,-391.8C889.29,-378.76 859.65,-358.28 832.35,-343.43 756.2,-302.01 733.06,-300.03 653.58,-265.43 646.96,-262.55 639.94,-259.5 633.11,-256.53"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="634.59,-253.36 624.02,-252.59 631.8,-259.78 634.59,-253.36"/>
+</g>
+<!-- sourcefile~io_manager.f90&#45;&gt;sourcefile~stats.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge40" class="edge">
+<title>sourcefile~io_manager.f90&#45;&gt;sourcefile~stats.f90</title>
+<path fill="none" stroke="#ff00ff" stroke-dasharray="5,2" d="M878.14,-403.17C812.63,-401.39 694.11,-398.16 632.79,-396.49"/>
+<polygon fill="#ff00ff" stroke="#ff00ff" points="632.93,-393 622.84,-396.22 632.74,-399.99 632.93,-393"/>
+</g>
+<!-- sourcefile~io_manager.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge60" class="edge">
+<title>sourcefile~io_manager.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M895.34,-417.05C886.39,-421.43 876.7,-426.69 868.35,-432.43 850.46,-444.73 851.37,-454.97 832.35,-465.43 803.96,-481.05 791.8,-471.8 761.96,-484.43"/>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M759.96,-484.43C727.42,-498.21 716.72,-498.79 689.58,-521.43 669.65,-538.06 674.34,-551.85 653.58,-567.43 630.65,-584.65 622.36,-590.72 593.69,-591.43"/>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M591.69,-591.43C554.48,-592.35 513.59,-580.66 484.44,-570.01"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="485.88,-566.81 475.29,-566.54 483.4,-573.36 485.88,-566.81"/>
+</g>
+<!-- sourcefile~memcheck.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node16" class="node">
+<title>sourcefile~memcheck.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node16"><a xlink:href="../sourcefile/memcheck.f90.html" xlink:title="memcheck.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1865.76,-714.57 1774.74,-714.57 1774.74,-690.3 1865.76,-690.3 1865.76,-714.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1820.25" y="-698.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">memcheck.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~memcheck.f90&#45;&gt;sourcefile~context.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge12" class="edge">
+<title>sourcefile~memcheck.f90&#45;&gt;sourcefile~context.f90</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M1611.71,-742.43C1544.22,-736.35 1527.04,-735.9 1460.43,-723.43 1447.89,-721.08 1434.43,-717.98 1422.05,-714.88"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="1423.05,-711.53 1412.5,-712.43 1421.31,-718.31 1423.05,-711.53"/>
+</g>
+<!-- sourcefile~memcheck.f90&#45;&gt;sourcefile~build.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge26" class="edge">
+<title>sourcefile~memcheck.f90&#45;&gt;sourcefile~build.f90</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M1774.48,-694.18C1766.4,-692.69 1758.03,-691.15 1750.12,-689.69"/>
+<polygon fill="#ffff00" stroke="#ffff00" points="1750.9,-686.27 1740.43,-687.9 1749.63,-693.16 1750.9,-686.27"/>
+</g>
+<!-- sourcefile~memcheck.f90&#45;&gt;sourcefile~estimate.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge31" class="edge">
+<title>sourcefile~memcheck.f90&#45;&gt;sourcefile~estimate.f90</title>
+<path fill="none" stroke="#00ff00" stroke-dasharray="5,2" d="M1708.73,-742.43C1666.51,-741.51 1655.77,-746.22 1613.71,-742.43"/>
+<path fill="none" stroke="#00ff00" stroke-dasharray="5,2" d="M1611.71,-742.43C1585.39,-740.06 1557.47,-729.5 1536.58,-719.83"/>
+<polygon fill="#00ff00" stroke="#00ff00" points="1538.24,-716.74 1527.72,-715.55 1535.2,-723.05 1538.24,-716.74"/>
+</g>
+<!-- sourcefile~memcheck.f90&#45;&gt;sourcefile~report.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge38" class="edge">
+<title>sourcefile~memcheck.f90&#45;&gt;sourcefile~report.f90</title>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M1799.25,-714.94C1778.07,-726.94 1743.25,-743.14 1710.73,-742.43"/>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M1708.73,-742.43C1672.67,-741.64 1643.17,-707.74 1627.05,-684.32"/>
+<polygon fill="#7f00ff" stroke="#7f00ff" points="1630.03,-682.48 1621.62,-676.03 1624.17,-686.31 1630.03,-682.48"/>
+</g>
+<!-- sourcefile~report.f90&#45;&gt;sourcefile~context.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge13" class="edge">
+<title>sourcefile~report.f90&#45;&gt;sourcefile~context.f90</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M1580.59,-657.36C1558.53,-654.97 1528.53,-654.2 1503.56,-662.43"/>
+</g>
+<!-- sourcefile~report.f90&#45;&gt;sourcefile~estimate.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge32" class="edge">
+<title>sourcefile~report.f90&#45;&gt;sourcefile~estimate.f90</title>
+<path fill="none" stroke="#00ff00" stroke-dasharray="5,2" d="M1580.43,-674C1570.32,-677.74 1558.92,-681.96 1548.05,-685.98"/>
+<polygon fill="#00ff00" stroke="#00ff00" points="1547.01,-682.63 1538.84,-689.38 1549.43,-689.2 1547.01,-682.63"/>
+</g>
+<!-- sourcefile~report.f90&#45;&gt;sourcefile~memcheck_device.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge82" class="edge">
+<title>sourcefile~report.f90&#45;&gt;sourcefile~memcheck_device.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1580.22,-654.46C1569.08,-652.01 1556.4,-649.64 1544.7,-648.43 1456.69,-639.34 1355.06,-654.64 1290.66,-667.56"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="1290.05,-664.11 1280.96,-669.55 1291.46,-670.97 1290.05,-664.11"/>
+</g>
+<!-- sourcefile~stats.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge21" class="edge">
+<title>sourcefile~stats.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M570.74,-382.87C516.19,-350.93 371.17,-271.06 330.04,-299.43"/>
+</g>
+<!-- sourcefile~stats.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge64" class="edge">
+<title>sourcefile~stats.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M578.57,-407.83C566.26,-419.59 547.44,-437.87 531.81,-454.43 507.15,-480.56 480.03,-511.91 462.76,-532.22"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="460.11,-529.93 456.32,-539.83 465.46,-534.46 460.11,-529.93"/>
+</g>
+<!-- sourcefile~turbine_dummy.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node19" class="node">
+<title>sourcefile~turbine_dummy.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node19"><a xlink:href="../sourcefile/turbine_dummy.f90.html" xlink:title="turbine_dummy.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="982.62,-258.57 868.35,-258.57 868.35,-234.3 982.62,-234.3 982.62,-258.57"/>
+<text xml:space="preserve" text-anchor="middle" x="925.48" y="-242.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">turbine_dummy.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~turbine_dummy.f90&#45;&gt;sourcefile~io_session.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge22" class="edge">
+<title>sourcefile~turbine_dummy.f90&#45;&gt;sourcefile~io_session.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M897.33,-233.81C839.52,-208.79 700.78,-158.71 593.69,-199.43"/>
+</g>
+<!-- sourcefile~turbine_dummy.f90&#45;&gt;sourcefile~turbine_model.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge71" class="edge">
+<title>sourcefile~turbine_dummy.f90&#45;&gt;sourcefile~turbine_model.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M892.58,-233.92C884.38,-230.1 875.78,-225.54 868.35,-220.43 849.96,-207.78 851.23,-197.33 832.35,-185.43 826.91,-182 820.96,-178.93 814.89,-176.21"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="816.61,-173.13 806.03,-172.52 813.92,-179.59 816.61,-173.13"/>
+</g>
+<!-- sourcefile~abl.f90&#45;&gt;sourcefile~inflow_planes.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge34" class="edge">
+<title>sourcefile~abl.f90&#45;&gt;sourcefile~inflow_planes.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M1220.84,-341.96C1209.48,-298.36 1165.43,-151.52 1071.88,-79.43"/>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M1069.88,-79.43C1032.4,-50.55 1027.75,-32.64 982.62,-18.43 797.35,39.91 564.95,-59.41 478.95,-101.73"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="477.48,-98.56 470.09,-106.16 480.6,-104.82 477.48,-98.56"/>
+</g>
+<!-- sourcefile~abl.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge44" class="edge">
+<title>sourcefile~abl.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1197.51,-359.47C1185.14,-362.68 1170.63,-367.73 1159.14,-375.43 1142.24,-386.77 1108.11,-430.13 1087.91,-456.84"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1085.26,-454.53 1082.06,-464.63 1090.86,-458.73 1085.26,-454.53"/>
+</g>
+<!-- sourcefile~abl.f90&#45;&gt;sourcefile~turbine_model.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge68" class="edge">
+<title>sourcefile~abl.f90&#45;&gt;sourcefile~turbine_model.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M1069.88,-79.43C1034.46,-51.7 909.19,-79.57 868.35,-98.43 848.09,-107.79 851.23,-121.53 832.35,-133.43 826.91,-136.86 820.96,-139.93 814.89,-142.66"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="813.92,-139.27 806.03,-146.34 816.61,-145.73 813.92,-139.27"/>
+</g>
+<!-- sourcefile~turbine_setup.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node24" class="node">
+<title>sourcefile~turbine_setup.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node24"><a xlink:href="../sourcefile/turbine_setup.f90.html" xlink:title="turbine_setup.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1123.14,-278.57 1018.62,-278.57 1018.62,-254.3 1123.14,-254.3 1123.14,-278.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1070.88" y="-262.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">turbine_setup.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~abl.f90&#45;&gt;sourcefile~turbine_setup.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge74" class="edge">
+<title>sourcefile~abl.f90&#45;&gt;sourcefile~turbine_setup.f90</title>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M1202.12,-341.82C1176.27,-326.86 1132.96,-301.79 1103.44,-284.7"/>
+<polygon fill="#cc00ff" stroke="#cc00ff" points="1105.34,-281.76 1094.93,-279.77 1101.83,-287.81 1105.34,-281.76"/>
+</g>
+<!-- sourcefile~base_case.f90&#45;&gt;sourcefile~io_manager.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge35" class="edge">
+<title>sourcefile~base_case.f90&#45;&gt;sourcefile~io_manager.f90</title>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M1045.55,-465.88C1022.38,-453.92 987.25,-435.79 961.15,-422.32"/>
+<polygon fill="#007fff" stroke="#007fff" points="962.77,-419.22 952.27,-417.74 959.56,-425.44 962.77,-419.22"/>
+</g>
+<!-- sourcefile~base_case.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge54" class="edge">
+<title>sourcefile~base_case.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1026.79,-478.75C998.26,-479.33 960.05,-480.8 926.48,-484.43"/>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M924.48,-484.43C852.67,-492.21 828.48,-456.27 761.96,-484.43"/>
+</g>
+<!-- sourcefile~base_case.f90&#45;&gt;sourcefile~monitoring.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge83" class="edge">
+<title>sourcefile~base_case.f90&#45;&gt;sourcefile~monitoring.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M1048.41,-491.01C1024.3,-505.13 984.97,-528.17 957.51,-544.25"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="955.8,-541.2 948.94,-549.28 959.33,-547.24 955.8,-541.2"/>
+</g>
+<!-- sourcefile~postprocess.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node31" class="node">
+<title>sourcefile~postprocess.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node31"><a xlink:href="../sourcefile/postprocess.f90.html" xlink:title="postprocess.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="808.35,-554.57 713.58,-554.57 713.58,-530.3 808.35,-530.3 808.35,-554.57"/>
+<text xml:space="preserve" text-anchor="middle" x="760.96" y="-538.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">postprocess.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~base_case.f90&#45;&gt;sourcefile~postprocess.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge85" class="edge">
+<title>sourcefile~base_case.f90&#45;&gt;sourcefile~postprocess.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M924.48,-484.43C878.19,-489.44 828.2,-509.75 796.07,-524.93"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="794.73,-521.69 787.25,-529.19 797.78,-527.99 794.73,-521.69"/>
+</g>
+<!-- sourcefile~solver.f90&#45;&gt;sourcefile~ibm.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge33" class="edge">
+<title>sourcefile~solver.f90&#45;&gt;sourcefile~ibm.f90</title>
+<path fill="none" stroke="#00ff7f" stroke-dasharray="5,2" d="M412.38,-553.43C398.57,-553.43 382.12,-553.43 367.57,-553.43"/>
+<polygon fill="#00ff7f" stroke="#00ff7f" points="367.91,-549.93 357.91,-553.43 367.91,-556.93 367.91,-549.93"/>
+</g>
+<!-- sourcefile~turbine_model.f90&#45;&gt;sourcefile~checkpoint_state.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge29" class="edge">
+<title>sourcefile~turbine_model.f90&#45;&gt;sourcefile~checkpoint_state.f90</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M736.5,-171.85C715.08,-183.07 682.44,-199.85 653.58,-213.43 647.25,-216.41 640.5,-219.46 633.89,-222.38"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="632.86,-219.01 625.09,-226.22 635.66,-225.42 632.86,-219.01"/>
+</g>
+<!-- sourcefile~turbine_setup.f90&#45;&gt;sourcefile~adm.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge24" class="edge">
+<title>sourcefile~turbine_setup.f90&#45;&gt;sourcefile~adm.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1057.65,-253.9C1032.89,-228.51 976.6,-170.81 946.45,-139.89"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="949.22,-137.73 939.74,-133.02 944.21,-142.62 949.22,-137.73"/>
+</g>
+<!-- sourcefile~turbine_setup.f90&#45;&gt;sourcefile~alm.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge25" class="edge">
+<title>sourcefile~turbine_setup.f90&#45;&gt;sourcefile~alm.f90</title>
+<path fill="none" stroke="#ff7f00" stroke-dasharray="5,2" d="M1064.84,-253.95C1052.9,-225.1 1020.99,-152.21 982.62,-98.43 972.54,-84.31 959.23,-70.17 948.09,-59.27"/>
+<polygon fill="#ff7f00" stroke="#ff7f00" points="950.84,-57.05 941.19,-52.67 946,-62.11 950.84,-57.05"/>
+</g>
+<!-- sourcefile~turbine_setup.f90&#45;&gt;sourcefile~io_manager.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge36" class="edge">
+<title>sourcefile~turbine_setup.f90&#45;&gt;sourcefile~io_manager.f90</title>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M1057.15,-278.68C1032.45,-302.45 977.77,-355.07 947.57,-384.14"/>
+<polygon fill="#007fff" stroke="#007fff" points="945.26,-381.51 940.48,-390.96 950.11,-386.55 945.26,-381.51"/>
+</g>
+<!-- sourcefile~turbine_setup.f90&#45;&gt;sourcefile~turbine_dummy.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge41" class="edge">
+<title>sourcefile~turbine_setup.f90&#45;&gt;sourcefile~turbine_dummy.f90</title>
+<path fill="none" stroke="#ff007f" stroke-dasharray="5,2" d="M1018.52,-259.27C1010.56,-258.16 1002.24,-257 993.99,-255.85"/>
+<polygon fill="#ff007f" stroke="#ff007f" points="994.72,-252.41 984.34,-254.5 993.76,-259.35 994.72,-252.41"/>
+</g>
+<!-- sourcefile~turbine_setup.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge66" class="edge">
+<title>sourcefile~turbine_setup.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1018.32,-270.96C898.93,-282.35 607.92,-315.54 531.81,-374.43 480.78,-413.91 457.96,-491.07 449.35,-529.91"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="445.95,-529.09 447.35,-539.6 452.8,-530.51 445.95,-529.09"/>
+</g>
+<!-- sourcefile~turbine_setup.f90&#45;&gt;sourcefile~turbine_model.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge72" class="edge">
+<title>sourcefile~turbine_setup.f90&#45;&gt;sourcefile~turbine_model.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M1045.01,-253.83C1027.73,-245.3 1004.05,-234.06 982.62,-225.43 958.19,-215.59 949.67,-218.92 926.48,-206.43"/>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M924.48,-206.43C894.2,-190.12 857.61,-178.89 826.82,-171.51"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="827.77,-168.14 817.24,-169.31 826.2,-174.96 827.77,-168.14"/>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~abl.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge43" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~abl.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1364.25,-502.19C1354,-489.67 1338.17,-469.42 1326.66,-450.43 1307.49,-418.81 1318.5,-399.77 1290.66,-375.43 1282.9,-368.65 1272.92,-364.05 1263.12,-360.93"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="1264.3,-357.63 1253.73,-358.4 1262.48,-364.39 1264.3,-357.63"/>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge46" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1349,-502.05C1341.57,-498.06 1333.59,-493.38 1326.66,-488.43 1308.99,-475.83 1309.56,-466.1 1290.66,-455.43 1264.54,-440.69 1255.89,-436.21 1225.9,-436.43"/>
+</g>
+<!-- sourcefile~channel.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node26" class="node">
+<title>sourcefile~channel.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node26"><a xlink:href="../sourcefile/channel.f90.html" xlink:title="channel.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1262.16,-572.57 1187.64,-572.57 1187.64,-548.3 1262.16,-548.3 1262.16,-572.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1224.9" y="-556.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">channel.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~channel.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge78" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~channel.f90</title>
+<path fill="none" stroke="#ff9900" stroke-dasharray="5,2" d="M1333.93,-527C1315.23,-532.79 1292.92,-539.69 1273.44,-545.72"/>
+<polygon fill="#ff9900" stroke="#ff9900" points="1272.62,-542.31 1264.1,-548.61 1274.69,-549 1272.62,-542.31"/>
+</g>
+<!-- sourcefile~cylinder.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node27" class="node">
+<title>sourcefile~cylinder.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node27"><a xlink:href="../sourcefile/cylinder.f90.html" xlink:title="cylinder.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1261.41,-530.57 1188.39,-530.57 1188.39,-506.3 1261.41,-506.3 1261.41,-530.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1224.9" y="-514.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">cylinder.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~cylinder.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge79" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~cylinder.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1326.28,-515.73C1309.2,-516.19 1290.02,-516.71 1273.03,-517.16"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1273.09,-513.66 1263.19,-517.43 1273.28,-520.66 1273.09,-513.66"/>
+</g>
+<!-- sourcefile~generic.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node28" class="node">
+<title>sourcefile~generic.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node28"><a xlink:href="../sourcefile/generic.f90.html" xlink:title="generic.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1261.03,-488.57 1188.76,-488.57 1188.76,-464.3 1261.03,-464.3 1261.03,-488.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1224.9" y="-472.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">generic.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~generic.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge80" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~generic.f90</title>
+<path fill="none" stroke="#33ff00" stroke-dasharray="5,2" d="M1326.28,-502.09C1308.9,-497.65 1289.34,-492.65 1272.13,-488.25"/>
+<polygon fill="#33ff00" stroke="#33ff00" points="1273.23,-484.92 1262.67,-485.83 1271.5,-491.7 1273.23,-484.92"/>
+</g>
+<!-- sourcefile~tgv.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node32" class="node">
+<title>sourcefile~tgv.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node32"><a xlink:href="../sourcefile/tgv.f90.html" xlink:title="tgv.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1251.9,-614.57 1197.9,-614.57 1197.9,-590.3 1251.9,-590.3 1251.9,-614.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1224.9" y="-598.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">tgv.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~tgv.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge86" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~tgv.f90</title>
+<path fill="none" stroke="#3200ff" stroke-dasharray="5,2" d="M1361.95,-526.95C1346.4,-541.8 1318.56,-566.41 1290.66,-581.43 1282.15,-586.01 1272.47,-589.81 1263.24,-592.85"/>
+<polygon fill="#3200ff" stroke="#3200ff" points="1262.29,-589.48 1253.75,-595.76 1264.34,-596.18 1262.29,-589.48"/>
+</g>
+<!-- sourcefile~wind_turbine.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node33" class="node">
+<title>sourcefile~wind_turbine.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node33"><a xlink:href="../sourcefile/wind_turbine.f90.html" xlink:title="wind_turbine.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1274.91,-408.57 1174.89,-408.57 1174.89,-384.3 1274.91,-384.3 1274.91,-408.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1224.9" y="-392.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">wind_turbine.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~wind_turbine.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge87" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~wind_turbine.f90</title>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M1366.13,-502.07C1352.37,-482.71 1323.33,-445.11 1290.66,-422.43 1285.99,-419.19 1280.86,-416.26 1275.59,-413.65"/>
+<polygon fill="#cc00ff" stroke="#cc00ff" points="1277.3,-410.58 1266.74,-409.62 1274.39,-416.95 1277.3,-410.58"/>
+</g>
+<!-- sourcefile~channel.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge47" class="edge">
+<title>sourcefile~channel.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1187.33,-551.78C1177.77,-548.67 1167.74,-544.62 1159.14,-539.43 1140.03,-527.91 1141.3,-517.4 1123.14,-504.43 1119.1,-501.55 1114.7,-498.8 1110.23,-496.25"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1112.24,-493.36 1101.77,-491.72 1108.93,-499.53 1112.24,-493.36"/>
+</g>
+<!-- sourcefile~channel.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge55" class="edge">
+<title>sourcefile~channel.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1187.45,-572.33C1150.03,-584.2 1094.21,-600.92 1071.88,-602.43"/>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1069.88,-602.43C933.26,-611.7 898.38,-579.5 761.96,-591.43"/>
+</g>
+<!-- sourcefile~cylinder.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge48" class="edge">
+<title>sourcefile~cylinder.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1188.26,-509.05C1169.66,-504.16 1146.52,-498.07 1125.79,-492.62"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1126.9,-489.29 1116.34,-490.13 1125.12,-496.06 1126.9,-489.29"/>
+</g>
+<!-- sourcefile~cylinder.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge57" class="edge">
+<title>sourcefile~cylinder.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1187.9,-516.78C1157.05,-515.77 1111.47,-515.2 1071.88,-518.43"/>
+</g>
+<!-- sourcefile~generic.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge49" class="edge">
+<title>sourcefile~generic.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1188.64,-476.9C1170.07,-477.14 1146.88,-477.44 1126.08,-477.72"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1126.27,-474.22 1116.32,-477.85 1126.37,-481.21 1126.27,-474.22"/>
+</g>
+<!-- sourcefile~generic.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge58" class="edge">
+<title>sourcefile~generic.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1188.46,-487.88C1151.04,-499.68 1094.39,-516.59 1071.88,-518.43"/>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1069.88,-518.43C980.03,-525.77 953.6,-512.13 868.35,-541.43 850.62,-547.53 849.12,-555.05 832.35,-563.43 802.24,-578.49 795.49,-588.31 761.96,-591.43"/>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M759.96,-591.43C686.33,-597.63 667.57,-589.6 593.69,-591.43"/>
+</g>
+<!-- sourcefile~memcheck_device.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge50" class="edge">
+<title>sourcefile~memcheck_device.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1205.46,-669.95C1190.92,-659.21 1171.15,-642.47 1159.14,-623.43 1129.66,-576.7 1158.63,-546.78 1123.14,-504.43 1121.01,-501.89 1118.56,-499.56 1115.92,-497.45"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1117.88,-494.55 1107.62,-491.88 1113.98,-500.36 1117.88,-494.55"/>
+</g>
+<!-- sourcefile~monitoring.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge61" class="edge">
+<title>sourcefile~monitoring.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M879.93,-572.6C847.44,-579.47 802.22,-587.91 761.96,-591.43"/>
+</g>
+<!-- sourcefile~postprocess.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge62" class="edge">
+<title>sourcefile~postprocess.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M733.31,-555C701.05,-569.09 644.69,-590.17 593.69,-591.43"/>
+</g>
+<!-- sourcefile~tgv.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge51" class="edge">
+<title>sourcefile~tgv.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1197.49,-598.9C1184.66,-596.02 1169.77,-590.82 1159.14,-581.43 1130.83,-556.42 1149.42,-531.57 1123.14,-504.43 1120.54,-501.74 1117.6,-499.28 1114.47,-497.05"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1116.34,-494.08 1106,-491.78 1112.64,-500.03 1116.34,-494.08"/>
+</g>
+<!-- sourcefile~tgv.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge65" class="edge">
+<title>sourcefile~tgv.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1197.52,-601.66C1167.18,-600.95 1115.9,-600.31 1071.88,-602.43"/>
+</g>
+<!-- sourcefile~wind_turbine.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge52" class="edge">
+<title>sourcefile~wind_turbine.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1189.08,-409.01C1179.23,-412.94 1168.62,-417.54 1159.14,-422.43 1138.01,-433.33 1115.46,-447.89 1098.57,-459.43"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="1096.81,-456.39 1090.58,-464.96 1100.8,-462.15 1096.81,-456.39"/>
+</g>
+<!-- sourcefile~wind_turbine.f90&#45;&gt;sourcefile~solver.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge67" class="edge">
+<title>sourcefile~wind_turbine.f90&#45;&gt;sourcefile~solver.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M1069.88,-396.43C1030.04,-387.34 1021.77,-413.7 982.62,-425.43 979.58,-426.34 764.89,-483.19 761.96,-484.43"/>
+</g>
+<!-- sourcefile~wind_turbine.f90&#45;&gt;sourcefile~turbine_model.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge73" class="edge">
+<title>sourcefile~wind_turbine.f90&#45;&gt;sourcefile~turbine_model.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M1174.67,-401.93C1144.6,-403.94 1105.59,-404.12 1071.88,-396.43"/>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M1069.88,-396.43C986.69,-377.45 1047.18,-281.22 982.62,-225.43 962.69,-208.21 949.67,-218.92 926.48,-206.43"/>
+</g>
+<!-- sourcefile~wind_turbine.f90&#45;&gt;sourcefile~turbine_setup.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge75" class="edge">
+<title>sourcefile~wind_turbine.f90&#45;&gt;sourcefile~turbine_setup.f90</title>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M1174.7,-383.9C1169.22,-381.52 1163.9,-378.72 1159.14,-375.43 1125.96,-352.5 1099.05,-313.34 1084.28,-288.72"/>
+<polygon fill="#cc00ff" stroke="#cc00ff" points="1087.35,-287.05 1079.29,-280.16 1081.3,-290.57 1087.35,-287.05"/>
+</g>
+<!-- sourcefile~xcompact.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_node34" class="node">
+<title>sourcefile~xcompact.f90</title>
+<g id="a_sourcefile~~nvtx.f90~~AfferentGraph_node34"><a xlink:href="../sourcefile/xcompact.f90.html" xlink:title="xcompact.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1544.7,-507.57 1460.43,-507.57 1460.43,-483.3 1544.7,-483.3 1544.7,-507.57"/>
+<text xml:space="preserve" text-anchor="middle" x="1502.56" y="-491.83" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">xcompact.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~xcompact.f90&#45;&gt;sourcefile~base_case.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge53" class="edge">
+<title>sourcefile~xcompact.f90&#45;&gt;sourcefile~base_case.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M1460.16,-484.26C1394.97,-467.05 1271.17,-436.09 1225.9,-436.43"/>
+</g>
+<!-- sourcefile~xcompact.f90&#45;&gt;sourcefile~case_factory.f90 -->
+<g id="sourcefile~~nvtx.f90~~AfferentGraph_edge77" class="edge">
+<title>sourcefile~xcompact.f90&#45;&gt;sourcefile~case_factory.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1459.94,-501.76C1452.31,-502.92 1444.21,-504.15 1436.18,-505.37"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="1435.77,-501.89 1426.41,-506.85 1436.83,-508.81 1435.77,-501.89"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pansourcefilenvtxf90AfferentGraph = svgPanZoom('#sourcefilenvtxf90AfferentGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#AfferentGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="AfferentGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="200pt" height="32pt"
+ viewBox="0.00 0.00 200.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 195.52,-28.27 195.52,4 -4,4"/>
+<!-- Source File -->
+<g id="node1" class="node">
+<title>Source File</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Source File</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="191.52,-24.27 87.75,-24.27 87.75,0 191.52,0 191.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="139.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a file to a file which it depends on. A file
+is dependent upon another if the latter must be compiled before the former
+can be.
+</p>
+ Where possible, edges connecting nodes are
+given different colours to make them easier to distinguish in
+large graphs.</div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+<br>
+      <section>
+        <h2><span class="anchor" id="src"></span>Source Code</h2>
+        <div class="hl codehilite"><pre><span></span><a id="ln-1" name="ln-1" href="#ln-1"></a><span class="k">module </span><span class="n">m_nvtx</span>
+<a id="ln-2" name="ln-2" href="#ln-2"></a><span class="c">!! NVTX ranges for profiling I/O with Nsight Systems.</span>
+<a id="ln-3" name="ln-3" href="#ln-3"></a><span class="c">!!</span>
+<a id="ln-4" name="ln-4" href="#ln-4"></a><span class="c">!! Compiled in for CUDA builds with ADIOS2 (X3D2_NVTX), where they label both</span>
+<a id="ln-5" name="ln-5" href="#ln-5"></a><span class="c">!! the GPU-aware and the host-staged write paths; a no-op otherwise. Set</span>
+<a id="ln-6" name="ln-6" href="#ln-6"></a><span class="c">!! X3D2_NVTX=0 at runtime to turn them off.</span>
+<a id="ln-7" name="ln-7" href="#ln-7"></a><span class="w">  </span><span class="k">use </span><span class="nb">iso_c_binding</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="kt">c_char</span><span class="p">,</span><span class="w"> </span><span class="nb">c_null_char</span><span class="p">,</span><span class="w"> </span><span class="kt">c_ptr</span><span class="p">,</span><span class="w"> </span><span class="nb">c_loc</span><span class="p">,</span><span class="w"> </span><span class="kt">c_int</span>
+<a id="ln-8" name="ln-8" href="#ln-8"></a>
+<a id="ln-9" name="ln-9" href="#ln-9"></a><span class="kt">  </span><span class="k">implicit none</span>
+<a id="ln-10" name="ln-10" href="#ln-10"></a>
+<a id="ln-11" name="ln-11" href="#ln-11"></a><span class="k">  private</span>
+<a id="ln-12" name="ln-12" href="#ln-12"></a><span class="k">  public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nvtx_push</span><span class="p">,</span><span class="w"> </span><span class="n">nvtx_pop</span><span class="p">,</span><span class="w"> </span><span class="n">nvtx_enabled</span>
+<a id="ln-13" name="ln-13" href="#ln-13"></a>
+<a id="ln-14" name="ln-14" href="#ln-14"></a><span class="w">  </span><span class="kt">logical</span><span class="p">,</span><span class="w"> </span><span class="k">save</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span>
+<a id="ln-15" name="ln-15" href="#ln-15"></a><span class="w">  </span><span class="kt">logical</span><span class="p">,</span><span class="w"> </span><span class="k">save</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">initialised</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span>
+<a id="ln-16" name="ln-16" href="#ln-16"></a>
+<a id="ln-17" name="ln-17" href="#ln-17"></a><span class="cp">#ifdef X3D2_NVTX</span>
+<a id="ln-18" name="ln-18" href="#ln-18"></a><span class="w">  </span><span class="k">interface</span>
+<a id="ln-19" name="ln-19" href="#ln-19"></a><span class="k">    function </span><span class="n">nvtx_range_push_a</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">bind</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="o">=</span><span class="s1">'nvtxRangePushA'</span><span class="p">)</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-20" name="ln-20" href="#ln-20"></a><span class="w">      </span><span class="k">result</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+<a id="ln-21" name="ln-21" href="#ln-21"></a><span class="w">      </span><span class="k">import</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="kt">c_ptr</span><span class="p">,</span><span class="w"> </span><span class="kt">c_int</span>
+<a id="ln-22" name="ln-22" href="#ln-22"></a><span class="kt">      </span><span class="k">type</span><span class="p">(</span><span class="kt">c_ptr</span><span class="p">),</span><span class="w"> </span><span class="k">value</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">name</span>
+<a id="ln-23" name="ln-23" href="#ln-23"></a><span class="w">      </span><span class="kt">integer</span><span class="p">(</span><span class="kt">c_int</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">status</span>
+<a id="ln-24" name="ln-24" href="#ln-24"></a><span class="w">    </span><span class="k">end function </span><span class="n">nvtx_range_push_a</span>
+<a id="ln-25" name="ln-25" href="#ln-25"></a>
+<a id="ln-26" name="ln-26" href="#ln-26"></a><span class="w">    </span><span class="k">function </span><span class="n">nvtx_range_pop</span><span class="p">()</span><span class="w"> </span><span class="k">bind</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="o">=</span><span class="s1">'nvtxRangePop'</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+<a id="ln-27" name="ln-27" href="#ln-27"></a><span class="w">      </span><span class="k">import</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="kt">c_int</span>
+<a id="ln-28" name="ln-28" href="#ln-28"></a><span class="kt">      integer</span><span class="p">(</span><span class="kt">c_int</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">status</span>
+<a id="ln-29" name="ln-29" href="#ln-29"></a><span class="w">    </span><span class="k">end function </span><span class="n">nvtx_range_pop</span>
+<a id="ln-30" name="ln-30" href="#ln-30"></a><span class="w">  </span><span class="k">end interface</span>
+<a id="ln-31" name="ln-31" href="#ln-31"></a><span class="cp">#endif</span>
+<a id="ln-32" name="ln-32" href="#ln-32"></a>
+<a id="ln-33" name="ln-33" href="#ln-33"></a><span class="k">contains</span>
+<a id="ln-34" name="ln-34" href="#ln-34"></a>
+<a id="ln-35" name="ln-35" href="#ln-35"></a><span class="k">  </span><span class="kt">logical </span><span class="k">function </span><span class="n">nvtx_enabled</span><span class="p">()</span>
+<a id="ln-36" name="ln-36" href="#ln-36"></a><span class="w">    </span><span class="c">!! Whether ranges are emitted: X3D2_NVTX (default on), read on first use.</span>
+<a id="ln-37" name="ln-37" href="#ln-37"></a><span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">raw_value</span>
+<a id="ln-38" name="ln-38" href="#ln-38"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">i</span>
+<a id="ln-39" name="ln-39" href="#ln-39"></a>
+<a id="ln-40" name="ln-40" href="#ln-40"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">initialised</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<a id="ln-41" name="ln-41" href="#ln-41"></a><span class="k">      </span><span class="n">initialised</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">true</span><span class="p">.</span>
+<a id="ln-42" name="ln-42" href="#ln-42"></a><span class="w">      </span><span class="k">call </span><span class="nb">get_environment_variable</span><span class="p">(</span><span class="s2">"X3D2_NVTX"</span><span class="p">,</span><span class="w"> </span><span class="n">raw_value</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">)</span>
+<a id="ln-43" name="ln-43" href="#ln-43"></a><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<a id="ln-44" name="ln-44" href="#ln-44"></a><span class="k">        do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">raw_value</span><span class="p">)</span>
+<a id="ln-45" name="ln-45" href="#ln-45"></a><span class="w">          </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">raw_value</span><span class="p">(</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="s2">"A"</span><span class="w"> </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">raw_value</span><span class="p">(</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="s2">"Z"</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<a id="ln-46" name="ln-46" href="#ln-46"></a><span class="k">            </span><span class="n">raw_value</span><span class="p">(</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">achar</span><span class="p">(</span><span class="nb">iachar</span><span class="p">(</span><span class="n">raw_value</span><span class="p">(</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="p">))</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span>
+<a id="ln-47" name="ln-47" href="#ln-47"></a><span class="w">          </span><span class="k">end if</span>
+<a id="ln-48" name="ln-48" href="#ln-48"></a><span class="k">        end do</span>
+<a id="ln-49" name="ln-49" href="#ln-49"></a><span class="k">        select case</span><span class="w"> </span><span class="p">(</span><span class="nb">trim</span><span class="p">(</span><span class="nb">adjustl</span><span class="p">(</span><span class="n">raw_value</span><span class="p">)))</span>
+<a id="ln-50" name="ln-50" href="#ln-50"></a><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="s2">"0"</span><span class="p">,</span><span class="w"> </span><span class="s2">"false"</span><span class="p">,</span><span class="w"> </span><span class="s2">"no"</span><span class="p">,</span><span class="w"> </span><span class="s2">"off"</span><span class="p">)</span>
+<a id="ln-51" name="ln-51" href="#ln-51"></a><span class="w">          </span><span class="n">enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span>
+<a id="ln-52" name="ln-52" href="#ln-52"></a><span class="w">        </span><span class="k">end select</span>
+<a id="ln-53" name="ln-53" href="#ln-53"></a><span class="k">      end if</span>
+<a id="ln-54" name="ln-54" href="#ln-54"></a><span class="k">    end if</span>
+<a id="ln-55" name="ln-55" href="#ln-55"></a><span class="cp">#ifdef X3D2_NVTX</span>
+<a id="ln-56" name="ln-56" href="#ln-56"></a><span class="w">    </span><span class="n">nvtx_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enabled</span>
+<a id="ln-57" name="ln-57" href="#ln-57"></a><span class="cp">#else</span>
+<a id="ln-58" name="ln-58" href="#ln-58"></a><span class="w">    </span><span class="n">nvtx_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span>
+<a id="ln-59" name="ln-59" href="#ln-59"></a><span class="cp">#endif</span>
+<a id="ln-60" name="ln-60" href="#ln-60"></a><span class="w">  </span><span class="k">end function </span><span class="n">nvtx_enabled</span>
+<a id="ln-61" name="ln-61" href="#ln-61"></a>
+<a id="ln-62" name="ln-62" href="#ln-62"></a><span class="w">  </span><span class="k">subroutine </span><span class="n">nvtx_push</span><span class="p">(</span><span class="n">range_name</span><span class="p">)</span>
+<a id="ln-63" name="ln-63" href="#ln-63"></a><span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">range_name</span>
+<a id="ln-64" name="ln-64" href="#ln-64"></a><span class="cp">#ifdef X3D2_NVTX</span>
+<a id="ln-65" name="ln-65" href="#ln-65"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nvtx_status</span>
+<a id="ln-66" name="ln-66" href="#ln-66"></a><span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">kind</span><span class="o">=</span><span class="kt">c_char</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="p">,</span><span class="w"> </span><span class="k">target</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">c_name</span><span class="p">(:)</span>
+<a id="ln-67" name="ln-67" href="#ln-67"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">n</span>
+<a id="ln-68" name="ln-68" href="#ln-68"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">nvtx_enabled</span><span class="p">())</span><span class="w"> </span><span class="k">then</span>
+<a id="ln-69" name="ln-69" href="#ln-69"></a><span class="k">      </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">len_trim</span><span class="p">(</span><span class="n">range_name</span><span class="p">)</span>
+<a id="ln-70" name="ln-70" href="#ln-70"></a><span class="w">      </span><span class="k">allocate</span><span class="w"> </span><span class="p">(</span><span class="n">c_name</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+<a id="ln-71" name="ln-71" href="#ln-71"></a><span class="w">      </span><span class="k">do </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span>
+<a id="ln-72" name="ln-72" href="#ln-72"></a><span class="w">        </span><span class="n">c_name</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">achar</span><span class="p">(</span><span class="nb">iachar</span><span class="p">(</span><span class="n">range_name</span><span class="p">(</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="p">)),</span><span class="w"> </span><span class="nb">kind</span><span class="o">=</span><span class="kt">c_char</span><span class="p">)</span>
+<a id="ln-73" name="ln-73" href="#ln-73"></a><span class="w">      </span><span class="k">end do</span>
+<a id="ln-74" name="ln-74" href="#ln-74"></a><span class="k">      </span><span class="n">c_name</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">c_null_char</span>
+<a id="ln-75" name="ln-75" href="#ln-75"></a><span class="nb">      </span><span class="n">nvtx_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nvtx_range_push_a</span><span class="p">(</span><span class="nb">c_loc</span><span class="p">(</span><span class="n">c_name</span><span class="p">(</span><span class="mi">1</span><span class="p">)))</span>
+<a id="ln-76" name="ln-76" href="#ln-76"></a><span class="w">    </span><span class="k">end if</span>
+<a id="ln-77" name="ln-77" href="#ln-77"></a><span class="cp">#endif</span>
+<a id="ln-78" name="ln-78" href="#ln-78"></a><span class="w">  </span><span class="k">end subroutine </span><span class="n">nvtx_push</span>
+<a id="ln-79" name="ln-79" href="#ln-79"></a>
+<a id="ln-80" name="ln-80" href="#ln-80"></a><span class="w">  </span><span class="k">subroutine </span><span class="n">nvtx_pop</span><span class="p">()</span>
+<a id="ln-81" name="ln-81" href="#ln-81"></a><span class="cp">#ifdef X3D2_NVTX</span>
+<a id="ln-82" name="ln-82" href="#ln-82"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nvtx_status</span>
+<a id="ln-83" name="ln-83" href="#ln-83"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">nvtx_enabled</span><span class="p">())</span><span class="w"> </span><span class="n">nvtx_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nvtx_range_pop</span><span class="p">()</span>
+<a id="ln-84" name="ln-84" href="#ln-84"></a><span class="cp">#endif</span>
+<a id="ln-85" name="ln-85" href="#ln-85"></a><span class="w">  </span><span class="k">end subroutine </span><span class="n">nvtx_pop</span>
+<a id="ln-86" name="ln-86" href="#ln-86"></a>
+<a id="ln-87" name="ln-87" href="#ln-87"></a><span class="k">end module </span><span class="n">m_nvtx</span>
+</pre></div>
+
+      </section>
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              x3d2
+ was developed by Xcompact3d Team<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

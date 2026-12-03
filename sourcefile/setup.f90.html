@@ -1,0 +1,2053 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="x3d2 is the current codename for what is to become Xcompact3d version 2.0.">
+    <meta name="author" content="Xcompact3d Team" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>setup.f90 &ndash; x3d2</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">x3d2 </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/namelists.html">Namelists</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/programs.html">Programs</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>setup.f90
+      <small>Source File</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.3% of total for source files.">87 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/setup.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+            <li class="breadcrumb-item active" aria-current="page">setup.f90</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#mods-0"
+         aria-expanded="false" aria-controls="mods-0">
+         <h4 class="card-header bg-primary text-white">Modules</h4>
+      </a>
+      <div id="mods-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/m_backend_setup.html">m_backend_setup</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../sourcefile/setup.f90.html#src">setup.f90</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    <div class="col-md-9" id='text'>
+      
+      <br>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">This file depends on</h3>
+          </div>
+          <div class="card-body">
+            <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: sourcefile~~setup.f90~~EfferentGraph Pages: 1 -->
+<svg id="sourcefilesetupf90EfferentGraph" width="641pt" height="1210pt"
+ viewBox="0.00 0.00 641.00 1210.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="sourcefile~~setup.f90~~EfferentGraph" class="graph" transform="scale(0.579865 0.579865) rotate(0) translate(4 2082)">
+<title>sourcefile~~setup.f90~~EfferentGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-2082 1101.43,-2082 1101.43,4 -4,4"/>
+<!-- sourcefile~setup.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node1" class="node">
+<title>sourcefile~setup.f90</title>
+<polygon fill="none" stroke="black" points="1097.43,-1197.15 1036.41,-1197.15 1036.41,-1172.88 1097.43,-1172.88 1097.43,-1197.15"/>
+<text xml:space="preserve" text-anchor="middle" x="1066.92" y="-1181.42" font-family="Helvetica,sans-Serif" font-size="10.50">setup.f90</text>
+</g>
+<!-- sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node2" class="node">
+<title>sourcefile~allocator.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node2"><a xlink:href="../sourcefile/allocator.f90.html" xlink:title="allocator.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="627.6,-1079.15 550.08,-1079.15 550.08,-1054.88 627.6,-1054.88 627.6,-1079.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-1063.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">allocator.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge1" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-1225.02C908.35,-1231.78 887.59,-1251.52 842,-1225.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M840,-1225.02C763.28,-1180.41 801.39,-1090.79 715.36,-1069.02"/>
+</g>
+<!-- sourcefile~allocator.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node3" class="node">
+<title>sourcefile~allocator.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node3"><a xlink:href="../sourcefile/allocator.f90~2.html" xlink:title="allocator.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="753.12,-889.15 675.6,-889.15 675.6,-864.88 753.12,-864.88 753.12,-889.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-873.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">allocator.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~allocator.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge2" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~allocator.f90~2</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1042.98,-1197.55C1022.6,-1207.79 991.62,-1221.17 962.65,-1225.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-1225.02C905.73,-1232.31 867.6,-1198.24 795.12,-1092.02 752.73,-1029.89 729.47,-942.38 720.19,-900.78"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="723.64,-900.17 718.12,-891.12 716.79,-901.64 723.64,-900.17"/>
+</g>
+<!-- sourcefile~allocator.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node4" class="node">
+<title>sourcefile~allocator.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node4"><a xlink:href="../sourcefile/allocator.f90~3.html" xlink:title="allocator.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="753.12,-1581.15 675.6,-1581.15 675.6,-1556.88 753.12,-1556.88 753.12,-1581.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-1565.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">allocator.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~allocator.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge3" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~allocator.f90~3</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1065.4,-1197.52C1061.18,-1296.05 1030.84,-1944.63 962.65,-1993.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-1993.02C899.5,-2036.41 825.9,-1767.38 795.12,-1699.02 775.04,-1654.42 790.03,-1632.93 759.12,-1595.02 757.08,-1592.51 754.73,-1590.19 752.2,-1588.06"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="754.48,-1585.39 744.32,-1582.38 750.39,-1591.07 754.48,-1585.39"/>
+</g>
+<!-- sourcefile~backend.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node5" class="node">
+<title>sourcefile~backend.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node5"><a xlink:href="../sourcefile/backend.f90.html" xlink:title="backend.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1000.41,-1277.15 922.89,-1277.15 922.89,-1252.88 1000.41,-1252.88 1000.41,-1277.15"/>
+<text xml:space="preserve" text-anchor="middle" x="961.65" y="-1261.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">backend.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge4" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1051.38,-1197.61C1038.3,-1208.8 1018.41,-1225.44 1000.41,-1239.02 997.26,-1241.39 993.92,-1243.82 990.58,-1246.19"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="988.77,-1243.19 982.56,-1251.77 992.76,-1248.93 988.77,-1243.19"/>
+</g>
+<!-- sourcefile~backend.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node6" class="node">
+<title>sourcefile~backend.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node6"><a xlink:href="../sourcefile/backend.f90~2.html" xlink:title="backend.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1000.41,-533.15 922.89,-533.15 922.89,-508.88 1000.41,-508.88 1000.41,-533.15"/>
+<text xml:space="preserve" text-anchor="middle" x="961.65" y="-517.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">backend.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge5" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90~2</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1066.04,-1172.43C1066.56,-1092.77 1066.34,-658.25 1000.41,-547.02 999.12,-544.85 997.58,-542.82 995.86,-540.92"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="998.39,-538.49 988.57,-534.5 993.76,-543.74 998.39,-538.49"/>
+</g>
+<!-- sourcefile~backend.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node7" class="node">
+<title>sourcefile~backend.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node7"><a xlink:href="../sourcefile/backend.f90~3.html" xlink:title="backend.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="1000.41,-1197.15 922.89,-1197.15 922.89,-1172.88 1000.41,-1172.88 1000.41,-1197.15"/>
+<text xml:space="preserve" text-anchor="middle" x="961.65" y="-1181.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">backend.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge6" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90~3</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1036.05,-1185.02C1028.52,-1185.02 1020.23,-1185.02 1012.02,-1185.02"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="1012.07,-1181.52 1002.07,-1185.02 1012.07,-1188.52 1012.07,-1181.52"/>
+</g>
+<!-- sourcefile~backend.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node8" class="node">
+<title>sourcefile~backend.f90~4</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node8"><a xlink:href="../sourcefile/backend.f90~4.html" xlink:title="backend.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="879.76,-1277.15 802.25,-1277.15 802.25,-1252.88 879.76,-1252.88 879.76,-1277.15"/>
+<text xml:space="preserve" text-anchor="middle" x="841" y="-1261.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">backend.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge7" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~backend.f90~4</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-1225.02C932.69,-1228.73 902.59,-1238.96 879.7,-1248.14"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="878.39,-1244.89 870.49,-1251.95 881.07,-1251.36 878.39,-1244.89"/>
+</g>
+<!-- sourcefile~common.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node9" class="node">
+<title>sourcefile~common.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node9"><a xlink:href="../sourcefile/common.f90.html" xlink:title="common.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="323.69,-1697.15 244.67,-1697.15 244.67,-1672.88 323.69,-1672.88 323.69,-1697.15"/>
+<text xml:space="preserve" text-anchor="middle" x="284.18" y="-1681.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">common.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~common.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge8" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~common.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-1993.02C925.87,-2012.99 924.6,-2031.36 886.89,-2045.02 762.35,-2090.1 721.99,-2077.91 589.84,-2069.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M587.84,-2069.02C445.02,-2055.2 465.66,-1936.03 388.56,-1815.02 369.55,-1785.18 374.26,-1771.96 352.56,-1744.02 340.93,-1729.05 325.11,-1714.96 311.71,-1704.31"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="314.16,-1701.78 304.11,-1698.44 309.88,-1707.32 314.16,-1701.78"/>
+</g>
+<!-- sourcefile~common.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node10" class="node">
+<title>sourcefile~common.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node10"><a xlink:href="../sourcefile/common.f90~2.html" xlink:title="common.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="753.87,-137.15 674.85,-137.15 674.85,-112.88 753.87,-112.88 753.87,-137.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-121.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">common.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~common.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge9" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~common.f90~2</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-85.02C908.6,-20.72 796.94,-75.16 744.14,-106.56"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="742.42,-103.51 735.7,-111.7 746.06,-109.49 742.42,-103.51"/>
+</g>
+<!-- sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node11" class="node">
+<title>sourcefile~common.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node11"><a xlink:href="../sourcefile/common.f90~3.html" xlink:title="common.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="179.79,-563.15 100.77,-563.15 100.77,-538.88 179.79,-538.88 179.79,-563.15"/>
+<text xml:space="preserve" text-anchor="middle" x="140.28" y="-547.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">common.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge10" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1065.54,-1172.68C1061.89,-1057.76 1031.78,-176.58 962.65,-85.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-85.02C922.92,-35.04 902.17,-26.39 842,-9.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M840,-9.02C766.52,12.2 742.48,-9.83 669.6,-33.02 615.54,-50.22 249.11,-221.1 215.79,-267.02 157.08,-347.92 214.84,-395.41 179.79,-489.02 174.43,-503.33 165.57,-517.93 157.69,-529.36"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="155,-527.1 152.03,-537.27 160.7,-531.18 155,-527.1"/>
+</g>
+<!-- sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node12" class="node">
+<title>sourcefile~common.f90~4</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node12"><a xlink:href="../sourcefile/common.f90~4.html" xlink:title="common.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="487.83,-584.15 408.81,-584.15 408.81,-559.88 487.83,-559.88 487.83,-584.15"/>
+<text xml:space="preserve" text-anchor="middle" x="448.32" y="-568.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">common.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge11" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1065.39,-1172.78C1062,-1108.19 1038.22,-803.33 886.89,-628.02 816.55,-546.53 759.39,-580.39 669.6,-521.02 634.7,-497.94 631.65,-472.55 589.84,-471.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M587.84,-471.02C566.64,-470.68 562.03,-478.73 544.08,-490.02 515.91,-507.74 487.57,-533.56 469.32,-551.47"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="466.9,-548.95 462.29,-558.49 471.84,-553.9 466.9,-548.95"/>
+</g>
+<!-- sourcefile~errors.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node13" class="node">
+<title>sourcefile~errors.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node13"><a xlink:href="../sourcefile/errors.f90.html" xlink:title="errors.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="620.48,-139.15 557.21,-139.15 557.21,-114.88 620.48,-114.88 620.48,-139.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-123.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">errors.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~errors.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge12" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~errors.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M840,-9.02C784.36,7.05 769.6,-26.71 715.36,-47.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M713.36,-47.02C675.3,-61.27 636.84,-88.7 613.18,-107.43"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="611.04,-104.66 605.46,-113.66 615.44,-110.1 611.04,-104.66"/>
+</g>
+<!-- sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node14" class="node">
+<title>sourcefile~logger.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node14"><a xlink:href="../sourcefile/logger.f90.html" xlink:title="logger.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="64.77,-563.15 0,-563.15 0,-538.88 64.77,-538.88 64.77,-563.15"/>
+<text xml:space="preserve" text-anchor="middle" x="32.38" y="-547.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">logger.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge13" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M587.84,-2069.02C528.4,-2052.99 509.79,-2080.59 449.32,-2069.02"/>
+</g>
+<!-- sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node15" class="node">
+<title>sourcefile~mesh.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node15"><a xlink:href="../sourcefile/mesh.f90.html" xlink:title="mesh.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="619.35,-1657.15 558.33,-1657.15 558.33,-1632.88 619.35,-1632.88 619.35,-1657.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-1641.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">mesh.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~setup.f90&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge14" class="edge">
+<title>sourcefile~setup.f90&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M960.65,-1993.02C888.82,-2040.22 850.28,-1958.94 795.12,-1893.02 731.58,-1817.08 811.09,-1710.28 715.36,-1685.02"/>
+</g>
+<!-- sourcefile~allocator.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge15" class="edge">
+<title>sourcefile~allocator.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M581.73,-1054.44C562.78,-1017.09 503.02,-911.8 449.32,-951.02"/>
+</g>
+<!-- sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node25" class="node">
+<title>sourcefile~field.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node25"><a xlink:href="../sourcefile/field.f90.html" xlink:title="field.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="475.83,-1079.15 420.81,-1079.15 420.81,-1054.88 475.83,-1054.88 475.83,-1079.15"/>
+<text xml:space="preserve" text-anchor="middle" x="448.32" y="-1063.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">field.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~allocator.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge16" class="edge">
+<title>sourcefile~allocator.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M549.62,-1067.02C530.26,-1067.02 506.81,-1067.02 487.46,-1067.02"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="487.52,-1063.52 477.52,-1067.02 487.52,-1070.52 487.52,-1063.52"/>
+</g>
+<!-- sourcefile~allocator.f90~2&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge17" class="edge">
+<title>sourcefile~allocator.f90~2&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#ff6d00" stroke-dasharray="5,2" d="M705.58,-889.63C691.48,-912.42 660.64,-961.93 633.6,-1003.02 624.24,-1017.25 613.43,-1033.05 604.91,-1045.39"/>
+<polygon fill="#ff6d00" stroke="#ff6d00" points="602.04,-1043.38 599.22,-1053.59 607.8,-1047.37 602.04,-1043.38"/>
+</g>
+<!-- sourcefile~allocator.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge18" class="edge">
+<title>sourcefile~allocator.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff6d00" stroke-dasharray="5,2" d="M691.86,-889.49C684.73,-893.71 676.78,-898.5 669.6,-903.02 653.33,-913.26 650.05,-917.05 633.6,-927.02 614.63,-938.51 609.7,-941.13 589.84,-951.02"/>
+<path fill="none" stroke="#ff6d00" stroke-dasharray="5,2" d="M587.84,-951.02C532.73,-978.46 499.08,-914.77 449.32,-951.02"/>
+</g>
+<!-- sourcefile~allocator.f90~2&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge20" class="edge">
+<title>sourcefile~allocator.f90~2&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#ff6d00" stroke-dasharray="5,2" d="M711.36,-889.52C704.91,-929.91 684.27,-1060.56 669.6,-1169.02 651.71,-1301.22 657.57,-1335.78 633.6,-1467.02 623.37,-1523.06 606.05,-1587.76 596.56,-1621.61"/>
+<polygon fill="#ff6d00" stroke="#ff6d00" points="593.21,-1620.58 593.85,-1631.16 599.94,-1622.49 593.21,-1620.58"/>
+</g>
+<!-- sourcefile~allocator.f90~2&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge19" class="edge">
+<title>sourcefile~allocator.f90~2&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ff6d00" stroke-dasharray="5,2" d="M587.84,-951.02C567.98,-960.91 561.92,-961.84 544.08,-975.02 514.97,-996.52 485.74,-1026.47 467.6,-1046.29"/>
+<polygon fill="#ff6d00" stroke="#ff6d00" points="465.2,-1043.72 461.1,-1053.49 470.39,-1048.41 465.2,-1043.72"/>
+</g>
+<!-- sourcefile~allocator.f90~3&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge21" class="edge">
+<title>sourcefile~allocator.f90~3&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#ffda00" stroke-dasharray="5,2" d="M710.8,-1556.73C699.3,-1501.59 652.12,-1276.67 633.6,-1207.02 622.6,-1165.64 607.17,-1118.23 597.88,-1090.56"/>
+<polygon fill="#ffda00" stroke="#ffda00" points="601.2,-1089.44 594.68,-1081.08 594.56,-1091.68 601.2,-1089.44"/>
+</g>
+<!-- sourcefile~allocator.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge22" class="edge">
+<title>sourcefile~allocator.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ffda00" stroke-dasharray="5,2" d="M675.18,-1566.18C582.16,-1558.61 346.91,-1535.26 285.18,-1489.02"/>
+</g>
+<!-- sourcefile~allocator.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge24" class="edge">
+<title>sourcefile~allocator.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ffda00" stroke-dasharray="5,2" d="M711.9,-1581.57C705.91,-1627.69 679.11,-1789.67 589.84,-1879.02"/>
+<path fill="none" stroke="#ffda00" stroke-dasharray="5,2" d="M587.84,-1879.02C486.24,-1980.7 408.6,-2066.7 285.18,-1993.02"/>
+</g>
+<!-- sourcefile~allocator.f90~3&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge25" class="edge">
+<title>sourcefile~allocator.f90~3&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#ffda00" stroke-dasharray="5,2" d="M691.86,-1581.49C684.73,-1585.71 676.78,-1590.5 669.6,-1595.02 653.33,-1605.26 649.87,-1608.77 633.6,-1619.02 629.56,-1621.56 625.28,-1624.19 621.04,-1626.75"/>
+<polygon fill="#ffda00" stroke="#ffda00" points="619.43,-1623.63 612.64,-1631.77 623.02,-1629.64 619.43,-1623.63"/>
+</g>
+<!-- sourcefile~allocator.f90~3&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge23" class="edge">
+<title>sourcefile~allocator.f90~3&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ffda00" stroke-dasharray="5,2" d="M711.44,-1556.49C704.86,-1515.57 680.91,-1382.67 633.6,-1283.02 619.13,-1252.55 614.45,-1244.08 589.84,-1221.02"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge26" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M922.54,-1253.98C893.39,-1245.21 855.91,-1233.1 842,-1225.02"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~backend.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge27" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~backend.f90~4</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M922.46,-1265.02C912.61,-1265.02 901.88,-1265.02 891.55,-1265.02"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="891.64,-1261.52 881.64,-1265.02 891.64,-1268.52 891.64,-1261.52"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~common.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge28" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~common.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M840,-1879.02C811.21,-1903.8 705.54,-1905.35 669.6,-1893.02 650.43,-1886.44 651.4,-1874.72 633.6,-1865.02 532.27,-1809.75 486.69,-1839.78 388.56,-1779.02 369.59,-1767.27 368.96,-1759.15 352.56,-1744.02 338.08,-1730.65 321.42,-1716.06 308.28,-1704.73"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="310.84,-1702.31 300.98,-1698.45 306.28,-1707.62 310.84,-1702.31"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge29" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M587.84,-1335.02C453.85,-1273.41 407.65,-1281.17 285.18,-1199.02"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge33" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M960.8,-1277.54C961.58,-1359.75 962.54,-1822.36 886.89,-1936.02 838.6,-2008.56 787.54,-1982.18 715.36,-2031.02"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge34" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M840,-1685.02C788.35,-1705.02 768.92,-1699.15 715.36,-1685.02"/>
+</g>
+<!-- sourcefile~exec_dist.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node19" class="node">
+<title>sourcefile~exec_dist.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node19"><a xlink:href="../sourcefile/exec_dist.f90.html" xlink:title="exec_dist.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="629.1,-1699.15 548.58,-1699.15 548.58,-1674.88 629.1,-1674.88 629.1,-1699.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-1683.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">exec_dist.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~exec_dist.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge30" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~exec_dist.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M960.3,-1277.56C957.76,-1357.85 939.47,-1798.84 842,-1879.02"/>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M840,-1879.02C750.69,-1952.49 638.44,-1773.98 601.92,-1709.31"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="605.19,-1708 597.27,-1700.95 599.07,-1711.4 605.19,-1708"/>
+</g>
+<!-- sourcefile~exec_thom.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node22" class="node">
+<title>sourcefile~exec_thom.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node22"><a xlink:href="../sourcefile/exec_thom.f90.html" xlink:title="exec_thom.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="633.6,-1425.15 544.08,-1425.15 544.08,-1400.88 633.6,-1400.88 633.6,-1425.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-1409.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">exec_thom.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~exec_thom.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge31" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~exec_thom.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M840,-1377.02C774.35,-1395.21 696.32,-1404.58 645.07,-1409.13"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="645.09,-1405.62 635.43,-1409.96 645.69,-1412.59 645.09,-1405.62"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge32" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M953.85,-1277.56C938.32,-1304.43 897.29,-1366 842,-1377.02"/>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M840,-1377.02C777.65,-1389.44 811.76,-1294.67 759.12,-1259.02 695.28,-1215.77 646.3,-1273.54 589.84,-1221.02"/>
+</g>
+<!-- sourcefile~ordering.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node29" class="node">
+<title>sourcefile~ordering.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node29"><a xlink:href="../sourcefile/ordering.f90.html" xlink:title="ordering.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="322.94,-1318.15 245.42,-1318.15 245.42,-1293.88 322.94,-1293.88 322.94,-1318.15"/>
+<text xml:space="preserve" text-anchor="middle" x="284.18" y="-1302.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">ordering.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~ordering.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge35" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~ordering.f90</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M959.63,-1277.43C953.87,-1343.69 922.73,-1653.75 842,-1685.02"/>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M840,-1685.02C774.07,-1710.55 816.77,-1588.95 759.12,-1548.02 679.65,-1491.59 618.33,-1568.15 544.08,-1505.02 509.37,-1475.5 539.09,-1442.41 508.08,-1409.02 494.81,-1394.72 386.59,-1348.23 325.96,-1322.87"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="327.56,-1319.75 316.99,-1319.13 324.87,-1326.21 327.56,-1319.75"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node31" class="node">
+<title>sourcefile~poisson_fft.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node31"><a xlink:href="../sourcefile/poisson_fft.f90~2.html" xlink:title="poisson_fft.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="885.39,-1429.15 796.62,-1429.15 796.62,-1404.88 885.39,-1404.88 885.39,-1429.15"/>
+<text xml:space="preserve" text-anchor="middle" x="841" y="-1413.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">poisson_fft.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~poisson_fft.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge36" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~poisson_fft.f90~2</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M955.9,-1277.5C946.13,-1301.85 921.74,-1356.33 886.89,-1391.02 884.27,-1393.62 881.34,-1396.06 878.27,-1398.32"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="876.49,-1395.3 870.04,-1403.7 880.32,-1401.15 876.49,-1395.3"/>
+</g>
+<!-- sourcefile~sendrecv.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node36" class="node">
+<title>sourcefile~sendrecv.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node36"><a xlink:href="../sourcefile/sendrecv.f90~3.html" xlink:title="sendrecv.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="323.69,-1857.15 244.67,-1857.15 244.67,-1832.88 323.69,-1832.88 323.69,-1857.15"/>
+<text xml:space="preserve" text-anchor="middle" x="284.18" y="-1841.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">sendrecv.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~sendrecv.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge37" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~sendrecv.f90~3</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M960.91,-1277.65C962.3,-1357.6 966.1,-1793.13 886.89,-1893.02 836.52,-1956.53 796.42,-1955.02 715.36,-1955.02 715.36,-1955.02 715.36,-1955.02 587.84,-1955.02 481.96,-1955.02 367.1,-1894.82 314.49,-1863.49"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="316.48,-1860.6 306.11,-1858.42 312.86,-1866.59 316.48,-1860.6"/>
+</g>
+<!-- sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node38" class="node">
+<title>sourcefile~tdsops.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node38"><a xlink:href="../sourcefile/tdsops.f90~2.html" xlink:title="tdsops.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="481.46,-1231.15 415.19,-1231.15 415.19,-1206.88 481.46,-1206.88 481.46,-1231.15"/>
+<text xml:space="preserve" text-anchor="middle" x="448.32" y="-1215.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">tdsops.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge38" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M840,-1377.02C765.42,-1392.63 744.35,-1372.85 669.6,-1358.02 660.55,-1356.22 598.1,-1339.12 589.84,-1335.02"/>
+<path fill="none" stroke="#b6ff00" stroke-dasharray="5,2" d="M587.84,-1335.02C567.69,-1325.75 559.75,-1326.72 544.08,-1311.02 520.48,-1287.36 532.66,-1267.65 508.08,-1245.02 503.3,-1240.61 497.64,-1236.87 491.77,-1233.71"/>
+<polygon fill="#b6ff00" stroke="#b6ff00" points="493.67,-1230.74 483.14,-1229.58 490.65,-1237.05 493.67,-1230.74"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge39" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M959.94,-533.52C956.2,-595.15 937.09,-866.3 886.89,-931.02 825.19,-1010.56 706.27,-1045.18 639.12,-1058.93"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="638.63,-1055.46 629.49,-1060.82 639.98,-1062.33 638.63,-1055.46"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~allocator.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge40" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~allocator.f90~2</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-719.02C795.65,-763.84 751.89,-823.98 729.93,-855.58"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="727.24,-853.31 724.45,-863.53 733,-857.28 727.24,-853.31"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~backend.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge41" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~backend.f90~4</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M960.88,-533.56C962.21,-619.02 966.42,-1116.04 886.89,-1239.02 885.35,-1241.4 883.51,-1243.59 881.46,-1245.6"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="879.64,-1242.58 873.97,-1251.53 883.98,-1248.07 879.64,-1242.58"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~common.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge42" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~common.f90~2</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M959.54,-508.52C954.41,-453.57 931.4,-234 886.89,-184.02 878.44,-174.53 812.44,-153.54 764.83,-139.34"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="766.11,-136.07 755.53,-136.58 764.12,-142.78 766.11,-136.07"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge43" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-443.02C783.44,-430.58 771.8,-493.99 715.36,-481.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M713.36,-481.02C692.7,-476.27 688.81,-470.98 669.6,-462.02 653.39,-454.45 650.77,-449.05 633.6,-444.02 513.05,-408.7 478,-420.69 352.56,-414.02 291.86,-410.79 267.24,-381.64 215.79,-414.02 184.5,-433.71 197.57,-456.6 179.79,-489.02 172.34,-502.59 163.23,-517.34 155.74,-529.04"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="152.98,-526.87 150.48,-537.16 158.85,-530.67 152.98,-526.87"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~errors.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge45" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~errors.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-47.02C798.92,-9.86 767.24,-27.6 715.36,-47.02"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge50" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M960.62,-508.44C960.05,-456.25 953.45,-252.64 886.89,-104.02 873.71,-74.59 865.92,-68.65 842,-47.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-47.02C811.82,-21.53 707.06,-26.67 669.6,-33.02 491.2,-63.22 422.83,-49.58 285.18,-167.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M283.18,-167.02C258.91,-187.55 237.29,-167.6 215.79,-191.02 127.55,-287.15 245.9,-397.02 141.28,-475.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M139.28,-475.02C112.69,-494.84 81.84,-516.87 60.32,-532.09"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="58.53,-529.07 52.38,-537.7 62.56,-534.79 58.53,-529.07"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge51" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M960.02,-533.41C954.55,-640.02 914.7,-1399.49 886.89,-1438.02 874.21,-1455.58 849.48,-1436.68 842,-1457.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-1457.02C800.18,-1565.42 827.02,-1714.48 715.36,-1685.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M713.36,-1685.02C685.33,-1677.62 654.28,-1667.56 630.33,-1659.38"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="631.54,-1656.09 620.95,-1656.14 629.26,-1662.71 631.54,-1656.09"/>
+</g>
+<!-- sourcefile~distributed.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node18" class="node">
+<title>sourcefile~distributed.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node18"><a xlink:href="../sourcefile/distributed.f90~2.html" xlink:title="distributed.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="758.75,-217.15 669.98,-217.15 669.98,-192.88 758.75,-192.88 758.75,-217.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-201.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">distributed.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~distributed.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge44" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~distributed.f90~2</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M958.04,-508.62C949.19,-469.59 916.58,-348.1 842,-285.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-285.02C811.23,-260.68 774.56,-237.99 748.45,-223.04"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="750.41,-220.12 739.98,-218.25 746.96,-226.22 750.41,-220.12"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node20" class="node">
+<title>sourcefile~exec_dist.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node20"><a xlink:href="../sourcefile/exec_dist.f90~2.html" xlink:title="exec_dist.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="881.26,-375.15 800.75,-375.15 800.75,-350.88 881.26,-350.88 881.26,-375.15"/>
+<text xml:space="preserve" text-anchor="middle" x="841" y="-359.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">exec_dist.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~exec_dist.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge46" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~exec_dist.f90~2</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M951.34,-508.62C931.15,-481.74 883.15,-417.82 858,-384.32"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="860.98,-382.46 852.18,-376.57 855.39,-386.67 860.98,-382.46"/>
+</g>
+<!-- sourcefile~exec_thom.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node23" class="node">
+<title>sourcefile~exec_thom.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node23"><a xlink:href="../sourcefile/exec_thom.f90~2.html" xlink:title="exec_thom.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="759.12,-453.15 669.6,-453.15 669.6,-428.88 759.12,-428.88 759.12,-453.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-437.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">exec_thom.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~exec_thom.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge47" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~exec_thom.f90~2</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M948.61,-508.6C928.67,-489.18 886.55,-452.81 842,-443.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-443.02C817.7,-438.11 792.6,-436.91 770.8,-437.2"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="770.83,-433.69 760.92,-437.44 771,-440.69 770.83,-433.69"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge48" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M957.8,-533.55C949.84,-567.26 925.34,-662.1 886.89,-733.02 864.78,-773.78 795.18,-868.86 759.12,-898.02 724.79,-925.77 707.95,-919.17 669.6,-941.02 652.89,-950.54 650.05,-955.05 633.6,-965.02 614.63,-976.51 610.84,-981.87 589.84,-989.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M587.84,-989.02C546.07,-1003 502.54,-1029.87 475.68,-1048.12"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="473.72,-1045.22 467.49,-1053.78 477.7,-1050.98 473.72,-1045.22"/>
+</g>
+<!-- sourcefile~fieldops.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node26" class="node">
+<title>sourcefile~fieldops.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node26"><a xlink:href="../sourcefile/fieldops.f90.html" xlink:title="fieldops.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="877.89,-217.15 804.12,-217.15 804.12,-192.88 877.89,-192.88 877.89,-217.15"/>
+<text xml:space="preserve" text-anchor="middle" x="841" y="-201.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">fieldops.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~fieldops.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge49" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~fieldops.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M958.4,-508.56C951.36,-471.19 927.74,-357.32 886.89,-271.02 879.41,-255.2 868.39,-238.94 859.14,-226.51"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="861.98,-224.46 853.13,-218.65 856.42,-228.72 861.98,-224.46"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node32" class="node">
+<title>sourcefile~poisson_fft.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node32"><a xlink:href="../sourcefile/poisson_fft.f90~3.html" xlink:title="poisson_fft.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="885.39,-533.15 796.62,-533.15 796.62,-508.88 885.39,-508.88 885.39,-533.15"/>
+<text xml:space="preserve" text-anchor="middle" x="841" y="-517.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">poisson_fft.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~poisson_fft.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge52" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~poisson_fft.f90~3</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M922.46,-521.02C914.26,-521.02 905.45,-521.02 896.76,-521.02"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="897,-517.52 887,-521.02 897,-524.52 897,-517.52"/>
+</g>
+<!-- sourcefile~reorder.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node33" class="node">
+<title>sourcefile~reorder.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node33"><a xlink:href="../sourcefile/reorder.f90.html" xlink:title="reorder.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="876.01,-137.15 806,-137.15 806,-112.88 876.01,-112.88 876.01,-137.15"/>
+<text xml:space="preserve" text-anchor="middle" x="841" y="-121.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">reorder.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~reorder.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge53" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~reorder.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M959.55,-508.69C954.26,-451.34 929.78,-210.94 886.89,-151.02 885.19,-148.65 883.21,-146.46 881.03,-144.45"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="883.21,-141.71 873.13,-138.45 878.98,-147.29 883.21,-141.71"/>
+</g>
+<!-- sourcefile~sendrecv.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node35" class="node">
+<title>sourcefile~sendrecv.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node35"><a xlink:href="../sourcefile/sendrecv.f90~2.html" xlink:title="sendrecv.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="753.87,-297.15 674.85,-297.15 674.85,-272.88 753.87,-272.88 753.87,-297.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-281.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">sendrecv.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~sendrecv.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge54" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~sendrecv.f90~2</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-285.02C819.8,-267.93 790.46,-267.16 765.32,-271.03"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="764.81,-267.56 755.61,-272.81 766.07,-274.45 764.81,-267.56"/>
+</g>
+<!-- sourcefile~tdsops.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node37" class="node">
+<title>sourcefile~tdsops.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node37"><a xlink:href="../sourcefile/tdsops.f90.html" xlink:title="tdsops.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="621.98,-763.15 555.71,-763.15 555.71,-738.88 621.98,-738.88 621.98,-763.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-747.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">tdsops.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~tdsops.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge55" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~tdsops.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M955.69,-533.52C941.91,-566.99 900.35,-660.05 842,-719.02"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M840,-719.02C801.04,-758.39 761.05,-687.69 715.36,-719.02"/>
+</g>
+<!-- sourcefile~backend.f90~2&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge56" class="edge">
+<title>sourcefile~backend.f90~2&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M959.88,-533.47C956.79,-575.32 942.7,-713.69 886.89,-810.02 815.94,-932.48 759.45,-938.26 633.6,-1003.02 594.35,-1023.21 576.11,-1015.65 544.08,-1046.02 498.33,-1089.39 469.38,-1159.83 456.72,-1195.99"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="453.56,-1194.42 453.67,-1205.02 460.19,-1196.67 453.56,-1194.42"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge57" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M958.29,-1172.79C952.2,-1145.01 933.06,-1077.4 886.89,-1050.02 851.81,-1029.21 835.63,-1045.26 795.12,-1050.02 758.93,-1054.27 750.87,-1077.18 715.36,-1069.02"/>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M713.36,-1069.02C689.55,-1062.99 662.32,-1061.96 639.49,-1062.65"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="639.35,-1059.16 629.51,-1063.09 639.66,-1066.15 639.35,-1059.16"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~backend.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge58" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~backend.f90~4</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M942.06,-1197.5C935.91,-1201.72 929.05,-1206.5 922.89,-1211.02 906.54,-1222.99 903.7,-1227.69 886.89,-1239.02 882.94,-1241.68 878.71,-1244.35 874.48,-1246.91"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="872.89,-1243.78 866.05,-1251.87 876.44,-1249.82 872.89,-1243.78"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge59" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M960.22,-1172.38C957.1,-1083.13 936.4,-549.68 886.89,-500.02 832.74,-445.7 791.64,-489.08 715.36,-481.02"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge60" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M959.74,-1172.74C954.78,-1108.38 929.8,-809.74 886.89,-729.02 850.33,-660.23 826.26,-648.52 759.12,-609.02 741.52,-598.66 734.46,-602.24 715.36,-595.02"/>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M713.36,-595.02C695.61,-581.72 684.62,-587.34 669.6,-571.02 642.93,-542.02 661.58,-517.75 633.6,-490.02 618.54,-475.09 611.03,-471.79 589.84,-471.02"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge66" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M936,-1197.58C930.93,-1201.26 926.15,-1205.73 922.89,-1211.02 861.65,-1310.31 911.87,-1357.06 886.89,-1471.02 844.93,-1662.44 817.13,-1705.84 759.12,-1893.02 740.07,-1954.48 778.27,-2017.51 715.36,-2031.02"/>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M713.36,-2031.02C646.91,-2067.88 619.28,-2044.13 544.08,-2055.02 501.95,-2061.12 491.42,-2075.36 449.32,-2069.02"/>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M447.32,-2069.02C369.15,-2054.06 353.7,-2033.5 285.18,-1993.02"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge67" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M936.07,-1197.63C931,-1201.3 926.2,-1205.77 922.89,-1211.02 868.41,-1297.43 949.83,-1357.56 886.89,-1438.02 873.54,-1455.08 849.48,-1436.68 842,-1457.02"/>
+</g>
+<!-- sourcefile~device_info.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node17" class="node">
+<title>sourcefile~device_info.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node17"><a xlink:href="../sourcefile/device_info.f90.html" xlink:title="device_info.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="886.89,-1083.15 795.12,-1083.15 795.12,-1058.88 886.89,-1058.88 886.89,-1083.15"/>
+<text xml:space="preserve" text-anchor="middle" x="841" y="-1067.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">device_info.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~device_info.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge61" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~device_info.f90</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M952.27,-1172.46C939.66,-1154.23 914.35,-1120.11 886.89,-1097.02 883.74,-1094.37 880.29,-1091.84 876.74,-1089.47"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="878.89,-1086.68 868.54,-1084.39 875.2,-1092.63 878.89,-1086.68"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node21" class="node">
+<title>sourcefile~exec_dist.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node21"><a xlink:href="../sourcefile/exec_dist.f90~3.html" xlink:title="exec_dist.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="754.62,-691.15 674.1,-691.15 674.1,-666.88 754.62,-666.88 754.62,-691.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-675.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">exec_dist.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~exec_dist.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge62" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~exec_dist.f90~3</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M958.41,-1172.54C951.46,-1135.66 928.25,-1024.49 886.89,-941.02 871.78,-910.54 858.98,-908.5 842,-879.02"/>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M840,-879.02C818.72,-842.07 787.71,-736.65 759.12,-705.02 756.82,-702.48 754.22,-700.11 751.45,-697.92"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="753.71,-695.22 743.49,-692.41 749.72,-700.98 753.71,-695.22"/>
+</g>
+<!-- sourcefile~exec_thom.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node24" class="node">
+<title>sourcefile~exec_thom.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node24"><a xlink:href="../sourcefile/exec_thom.f90~3.html" xlink:title="exec_thom.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="759.12,-771.15 669.6,-771.15 669.6,-746.88 759.12,-746.88 759.12,-771.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-755.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">exec_thom.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~exec_thom.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge63" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~exec_thom.f90~3</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M840,-879.02C815.49,-836.45 771.44,-799.31 742.81,-778.02"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="745.11,-775.37 734.97,-772.32 741,-781.03 745.11,-775.37"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge64" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M932.8,-1172.43C898.65,-1156.33 839.8,-1126.37 795.12,-1092.02 776.93,-1078.03 778.24,-1067.69 759.12,-1055.02 691.82,-1010.4 666.67,-964.16 589.84,-989.02"/>
+</g>
+<!-- sourcefile~fieldops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node27" class="node">
+<title>sourcefile~fieldops.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node27"><a xlink:href="../sourcefile/fieldops.f90~2.html" xlink:title="fieldops.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="625.73,-603.15 551.96,-603.15 551.96,-578.88 625.73,-578.88 625.73,-603.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-587.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">fieldops.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~fieldops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge65" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~fieldops.f90~2</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M959.49,-1172.57C955.07,-1128.71 936.89,-977.87 886.89,-865.02 857.95,-799.69 831.09,-794.76 795.12,-733.02 776.51,-701.07 786.17,-683.22 759.12,-658.02 725.06,-626.29 674.17,-608.89 637.08,-599.84"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="638.06,-596.47 627.53,-597.63 636.48,-603.29 638.06,-596.47"/>
+</g>
+<!-- sourcefile~sendrecv.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node34" class="node">
+<title>sourcefile~sendrecv.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node34"><a xlink:href="../sourcefile/sendrecv.f90.html" xlink:title="sendrecv.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="628.35,-523.15 549.33,-523.15 549.33,-498.88 628.35,-498.88 628.35,-523.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-507.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">sendrecv.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~sendrecv.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge68" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~sendrecv.f90</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M713.36,-595.02C674.17,-580.19 635.25,-550.62 611.87,-530.83"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="614.41,-528.4 604.56,-524.51 609.84,-533.69 614.41,-528.4"/>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge69" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M922.44,-1181.08C881.95,-1177.11 816.11,-1171.28 759.12,-1169.02 719.36,-1167.44 709.14,-1164.59 669.6,-1169.02 607.22,-1176.01 536.73,-1193.8 492.66,-1206.16"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="491.89,-1202.74 483.23,-1208.84 493.8,-1209.47 491.89,-1202.74"/>
+</g>
+<!-- sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node39" class="node">
+<title>sourcefile~tdsops.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node39"><a xlink:href="../sourcefile/tdsops.f90~3.html" xlink:title="tdsops.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="621.98,-847.15 555.71,-847.15 555.71,-822.88 621.98,-822.88 621.98,-847.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-831.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">tdsops.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~3&#45;&gt;sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge70" class="edge">
+<title>sourcefile~backend.f90~3&#45;&gt;sourcefile~tdsops.f90~3</title>
+<path fill="none" stroke="#00ff24" stroke-dasharray="5,2" d="M955.35,-1172.7C944.01,-1146.75 916.05,-1084.83 886.89,-1036.02 874.31,-1014.96 780.18,-868.59 759.12,-856.02 721.04,-833.27 669.57,-829.95 633.41,-831.11"/>
+<polygon fill="#00ff24" stroke="#00ff24" points="633.59,-827.6 623.76,-831.56 633.91,-834.6 633.59,-827.6"/>
+</g>
+<!-- sourcefile~backend.f90~4&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge71" class="edge">
+<title>sourcefile~backend.f90~4&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M816.15,-1252.39C809.19,-1248.39 801.69,-1243.76 795.12,-1239.02 777.77,-1226.48 776.62,-1219.35 759.12,-1207.02 740.99,-1194.23 735.02,-1193.29 715.36,-1183.02"/>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M713.36,-1183.02C665.99,-1158.27 674.79,-1127.07 633.6,-1093.02 630.42,-1090.38 626.94,-1087.85 623.37,-1085.46"/>
+<polygon fill="#00ff91" stroke="#00ff91" points="625.51,-1082.67 615.18,-1080.31 621.79,-1088.59 625.51,-1082.67"/>
+</g>
+<!-- sourcefile~backend.f90~4&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge72" class="edge">
+<title>sourcefile~backend.f90~4&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M713.36,-1183.02C636.89,-1143.07 607.88,-1146.1 544.08,-1088.02 489.33,-1038.18 509.16,-907.42 449.32,-951.02"/>
+</g>
+<!-- sourcefile~backend.f90~4&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge74" class="edge">
+<title>sourcefile~backend.f90~4&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M832.81,-1277.55C822.7,-1295.76 804.49,-1330.86 795.12,-1363.02 762.48,-1475.02 820.75,-1523.97 759.12,-1623.02 689.73,-1734.55 635.11,-1745.58 508.08,-1779.02 456.71,-1792.54 437.78,-1799 388.56,-1779.02 367.88,-1770.62 372.84,-1753.33 352.56,-1744.02 309.72,-1724.34 178.9,-1753.43 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~backend.f90~4&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge75" class="edge">
+<title>sourcefile~backend.f90~4&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M832.89,-1277.58C822.89,-1295.81 804.81,-1330.95 795.12,-1363.02 765.58,-1460.8 821.69,-1509.27 759.12,-1590.02 746.13,-1606.78 729.98,-1593.66 715.36,-1609.02"/>
+</g>
+<!-- sourcefile~backend.f90~4&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge73" class="edge">
+<title>sourcefile~backend.f90~4&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M713.36,-1183.02C662.45,-1156.42 631.75,-1260.29 589.84,-1221.02"/>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M587.84,-1221.02C540.52,-1176.67 491.12,-1118.38 466.06,-1087.8"/>
+<polygon fill="#00ff91" stroke="#00ff91" points="469.08,-1085.96 460.05,-1080.42 463.65,-1090.38 469.08,-1085.96"/>
+</g>
+<!-- sourcefile~poisson_fft.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node30" class="node">
+<title>sourcefile~poisson_fft.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node30"><a xlink:href="../sourcefile/poisson_fft.f90.html" xlink:title="poisson_fft.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="758.75,-1349.15 669.98,-1349.15 669.98,-1324.88 758.75,-1324.88 758.75,-1349.15"/>
+<text xml:space="preserve" text-anchor="middle" x="714.36" y="-1333.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">poisson_fft.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90~4&#45;&gt;sourcefile~poisson_fft.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge76" class="edge">
+<title>sourcefile~backend.f90~4&#45;&gt;sourcefile~poisson_fft.f90</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M818.29,-1277.56C798.45,-1289.02 768.89,-1306.1 746.53,-1319.01"/>
+<polygon fill="#00ff91" stroke="#00ff91" points="745.04,-1315.83 738.13,-1323.86 748.54,-1321.89 745.04,-1315.83"/>
+</g>
+<!-- sourcefile~backend.f90~4&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge77" class="edge">
+<title>sourcefile~backend.f90~4&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M805.48,-1277.64C756.71,-1293.63 665.21,-1316.85 589.84,-1297.02"/>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M587.84,-1297.02C566.89,-1289.74 562.62,-1285.2 544.08,-1273.02 527.14,-1261.89 525.48,-1255.42 508.08,-1245.02 502.87,-1241.9 497.23,-1238.94 491.56,-1236.2"/>
+<polygon fill="#00ff91" stroke="#00ff91" points="493.36,-1233.18 482.82,-1232.17 490.43,-1239.54 493.36,-1233.18"/>
+</g>
+<!-- sourcefile~common.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge78" class="edge">
+<title>sourcefile~common.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#0024ff" stroke-dasharray="5,2" d="M100.45,-551.02C92.68,-551.02 84.47,-551.02 76.56,-551.02"/>
+<polygon fill="#0024ff" stroke="#0024ff" points="76.78,-547.52 66.78,-551.02 76.78,-554.52 76.78,-547.52"/>
+</g>
+<!-- sourcefile~common.f90~4&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge79" class="edge">
+<title>sourcefile~common.f90~4&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#4800ff" stroke-dasharray="5,2" d="M416.5,-559.52C373.34,-542.22 298.66,-513.07 285.18,-513.02"/>
+</g>
+<!-- sourcefile~common.f90~4&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge80" class="edge">
+<title>sourcefile~common.f90~4&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#4800ff" stroke-dasharray="5,2" d="M435.55,-559.39C418.89,-542.43 386.63,-512.81 352.56,-499.02 308.76,-481.28 179.01,-446.57 141.28,-475.02"/>
+</g>
+<!-- sourcefile~errors.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge81" class="edge">
+<title>sourcefile~errors.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#b600ff" stroke-dasharray="5,2" d="M563.4,-139.58C536.17,-152.27 490.54,-169.65 449.32,-167.02"/>
+<path fill="none" stroke="#b600ff" stroke-dasharray="5,2" d="M447.32,-167.02C375.4,-162.43 340,-120.24 285.18,-167.02"/>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge82" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff006d" stroke-dasharray="5,2" d="M582.06,-1632.61C573.28,-1613.57 556.33,-1575.88 544.08,-1543.02 525.67,-1493.63 550.63,-1461.12 508.08,-1430.02 465.19,-1398.67 439.9,-1416.4 388.56,-1430.02 337.42,-1443.58 327.84,-1520.3 285.18,-1489.02"/>
+<path fill="none" stroke="#ff006d" stroke-dasharray="5,2" d="M283.18,-1489.02C220.76,-1442.26 234.7,-1402.67 215.79,-1327.02 143.39,-1037.37 140.44,-670.7 141.01,-574.82"/>
+<polygon fill="#ff006d" stroke="#ff006d" points="144.5,-575.11 141.09,-565.09 137.5,-575.06 144.5,-575.11"/>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge85" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff006d" stroke-dasharray="5,2" d="M558.14,-1657.19C553.23,-1659.78 548.36,-1662.73 544.08,-1666.02 524.58,-1680.99 528.32,-1694.06 508.08,-1708.02 461.61,-1740.07 436.44,-1721.11 388.56,-1751.02 369.63,-1762.84 373.24,-1777.62 352.56,-1786.02 296.24,-1808.88 273.04,-1806.46 215.79,-1786.02 175.49,-1771.62 175.3,-1750.98 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~decomp_dummy.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node16" class="node">
+<title>sourcefile~decomp_dummy.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node16"><a xlink:href="../sourcefile/decomp_dummy.f90.html" xlink:title="decomp_dummy.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="508.08,-1619.15 388.56,-1619.15 388.56,-1594.88 508.08,-1594.88 508.08,-1619.15"/>
+<text xml:space="preserve" text-anchor="middle" x="448.32" y="-1603.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">decomp_dummy.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~decomp_dummy.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge83" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~decomp_dummy.f90</title>
+<path fill="none" stroke="#ff006d" stroke-dasharray="5,2" d="M558.12,-1636.86C542.98,-1632.71 524.05,-1627.52 506.24,-1622.63"/>
+<polygon fill="#ff006d" stroke="#ff006d" points="507.37,-1619.31 496.8,-1620.04 505.52,-1626.06 507.37,-1619.31"/>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge84" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ff006d" stroke-dasharray="5,2" d="M585.05,-1632.69C577.74,-1600.27 557.72,-1509.87 544.08,-1434.02 525.3,-1329.59 538.07,-1299.79 508.08,-1198.02 496.42,-1158.44 475.28,-1115.28 461.79,-1089.72"/>
+<polygon fill="#ff006d" stroke="#ff006d" points="464.88,-1088.08 457.07,-1080.92 458.71,-1091.39 464.88,-1088.08"/>
+</g>
+<!-- sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node28" class="node">
+<title>sourcefile~mesh_content.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node28"><a xlink:href="../sourcefile/mesh_content.f90.html" xlink:title="mesh_content.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="337.56,-1579.15 230.79,-1579.15 230.79,-1554.88 337.56,-1554.88 337.56,-1579.15"/>
+<text xml:space="preserve" text-anchor="middle" x="284.18" y="-1563.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">mesh_content.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge86" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#ff006d" stroke-dasharray="5,2" d="M565.01,-1632.65C558.09,-1628.59 550.61,-1623.87 544.08,-1619.02 526.66,-1606.07 526.84,-1596.94 508.08,-1586.02 484.36,-1572.2 475.48,-1575.31 449.32,-1567.02"/>
+<path fill="none" stroke="#ff006d" stroke-dasharray="5,2" d="M447.32,-1567.02C416.03,-1557.1 379.6,-1556.22 349.21,-1558.2"/>
+<polygon fill="#ff006d" stroke="#ff006d" points="349.09,-1554.7 339.39,-1558.96 349.64,-1561.67 349.09,-1554.7"/>
+</g>
+<!-- sourcefile~decomp_dummy.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge87" class="edge">
+<title>sourcefile~decomp_dummy.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M388.19,-1618.47C330.01,-1630.29 245.69,-1649.07 215.79,-1664.02 177.51,-1683.16 175.31,-1750.97 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~decomp_dummy.f90&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge88" class="edge">
+<title>sourcefile~decomp_dummy.f90&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M396.46,-1594.47C380.84,-1590.62 363.47,-1586.33 347.19,-1582.32"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="348.15,-1578.95 337.6,-1579.95 346.47,-1585.74 348.15,-1578.95"/>
+</g>
+<!-- sourcefile~distributed.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge89" class="edge">
+<title>sourcefile~distributed.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff7f00" stroke-dasharray="5,2" d="M669.66,-198.28C645.51,-196.21 615.33,-196.37 589.84,-205.02"/>
+</g>
+<!-- sourcefile~exec_dist.f90&#45;&gt;sourcefile~common.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge90" class="edge">
+<title>sourcefile~exec_dist.f90&#45;&gt;sourcefile~common.f90</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M565.69,-1699.45C558.67,-1703.59 550.94,-1708.34 544.08,-1713.02 527.33,-1724.44 525.63,-1730.87 508.08,-1741.02 483.66,-1755.14 476.63,-1757.95 449.32,-1765.02"/>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M447.32,-1765.02C400.39,-1777.17 396.35,-1731.8 352.56,-1711.02 345.71,-1707.77 338.34,-1704.6 331.07,-1701.66"/>
+<polygon fill="#ffbf00" stroke="#ffbf00" points="332.57,-1698.49 321.98,-1698.09 330,-1705 332.57,-1698.49"/>
+</g>
+<!-- sourcefile~exec_dist.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge91" class="edge">
+<title>sourcefile~exec_dist.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M548.31,-1676.61C466.35,-1655.02 285.44,-1607.34 285.18,-1607.02"/>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M283.18,-1607.02C263.77,-1582.69 235.45,-1612.14 215.79,-1588.02 149.65,-1506.87 142.2,-721.2 141.38,-574.53"/>
+<polygon fill="#ffbf00" stroke="#ffbf00" points="144.88,-574.87 141.33,-564.88 137.88,-574.9 144.88,-574.87"/>
+</g>
+<!-- sourcefile~exec_dist.f90&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge94" class="edge">
+<title>sourcefile~exec_dist.f90&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M555.04,-1674.51C551.04,-1672.09 547.26,-1669.27 544.08,-1666.02 516.85,-1638.11 537.13,-1612.03 508.08,-1586.02 487.63,-1567.71 475.48,-1575.31 449.32,-1567.02"/>
+</g>
+<!-- sourcefile~exec_dist.f90&#45;&gt;sourcefile~sendrecv.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge95" class="edge">
+<title>sourcefile~exec_dist.f90&#45;&gt;sourcefile~sendrecv.f90~3</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M447.32,-1765.02C400.39,-1777.17 396.35,-1798.23 352.56,-1819.02 345.71,-1822.27 338.34,-1825.43 331.07,-1828.37"/>
+<polygon fill="#ffbf00" stroke="#ffbf00" points="330,-1825.03 321.98,-1831.95 332.57,-1831.55 330,-1825.03"/>
+</g>
+<!-- sourcefile~exec_dist.f90&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge96" class="edge">
+<title>sourcefile~exec_dist.f90&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M552.73,-1674.5C549.4,-1672.13 546.41,-1669.32 544.08,-1666.02 499.69,-1603 531.84,-1394.35 508.08,-1321.02 498.43,-1291.22 479.27,-1260.53 465.45,-1240.71"/>
+<polygon fill="#ffbf00" stroke="#ffbf00" points="468.33,-1238.72 459.66,-1232.63 462.63,-1242.8 468.33,-1238.72"/>
+</g>
+<!-- sourcefile~dist_reduced.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node40" class="node">
+<title>sourcefile~dist_reduced.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node40"><a xlink:href="../sourcefile/dist_reduced.f90.html" xlink:title="dist_reduced.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="497.96,-823.15 398.69,-823.15 398.69,-798.88 497.96,-798.88 497.96,-823.15"/>
+<text xml:space="preserve" text-anchor="middle" x="448.32" y="-807.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dist_reduced.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~exec_dist.f90&#45;&gt;sourcefile~dist_reduced.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge92" class="edge">
+<title>sourcefile~exec_dist.f90&#45;&gt;sourcefile~dist_reduced.f90</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M552.55,-1674.63C549.26,-1672.23 546.32,-1669.39 544.08,-1666.02 499.21,-1598.46 527.58,-1015.74 508.08,-937.02 498.57,-898.65 477.18,-857.81 463,-833.36"/>
+<polygon fill="#ffbf00" stroke="#ffbf00" points="466.13,-831.76 458.02,-824.94 460.11,-835.33 466.13,-831.76"/>
+</g>
+<!-- sourcefile~distributed.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node41" class="node">
+<title>sourcefile~distributed.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node41"><a xlink:href="../sourcefile/distributed.f90.html" xlink:title="distributed.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="492.71,-1699.15 403.94,-1699.15 403.94,-1674.88 492.71,-1674.88 492.71,-1699.15"/>
+<text xml:space="preserve" text-anchor="middle" x="448.32" y="-1683.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">distributed.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~exec_dist.f90&#45;&gt;sourcefile~distributed.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge93" class="edge">
+<title>sourcefile~exec_dist.f90&#45;&gt;sourcefile~distributed.f90</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M548.15,-1687.02C534.52,-1687.02 519.01,-1687.02 504.39,-1687.02"/>
+<polygon fill="#ffbf00" stroke="#ffbf00" points="504.42,-1683.52 494.42,-1687.02 504.42,-1690.52 504.42,-1683.52"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~common.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge97" class="edge">
+<title>sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~common.f90~2</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M829.47,-350.52C819.47,-338.12 804.59,-318.25 795.12,-299.02 771.46,-250.97 783.41,-231.75 759.12,-184.02 752.23,-170.48 742.28,-156.77 733.61,-145.97"/>
+<polygon fill="#ffff00" stroke="#ffff00" points="736.47,-143.94 727.39,-138.48 731.08,-148.41 736.47,-143.94"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge98" class="edge">
+<title>sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M800.37,-351.19C715.34,-326.39 517.59,-271.95 449.32,-281.02"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~distributed.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge100" class="edge">
+<title>sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~distributed.f90~2</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M830.59,-350.58C821.16,-337.91 806.46,-317.54 795.12,-299.02 777.27,-269.85 782.7,-255.78 759.12,-231.02 756.7,-228.47 753.98,-226.1 751.1,-223.89"/>
+<polygon fill="#ffff00" stroke="#ffff00" points="753.1,-221.01 742.86,-218.3 749.17,-226.81 753.1,-221.01"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge101" class="edge">
+<title>sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M828.39,-375.51C817.59,-388 802.13,-408.28 795.12,-429.02 748.49,-566.9 819.83,-950.73 759.12,-1083.02 736.11,-1133.16 694.18,-1119.62 669.6,-1169.02 639.3,-1229.92 682.19,-1425.41 633.6,-1473.02 574.82,-1530.61 530.82,-1479.6 449.32,-1491.02"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~sendrecv.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge102" class="edge">
+<title>sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~sendrecv.f90~2</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M820.84,-350.43C804.53,-339.77 780.42,-324.18 759.12,-311.02 755.06,-308.51 750.77,-305.9 746.52,-303.35"/>
+<polygon fill="#ffff00" stroke="#ffff00" points="748.5,-300.45 738.12,-298.34 744.91,-306.47 748.5,-300.45"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~tdsops.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge103" class="edge">
+<title>sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~tdsops.f90</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M828.74,-375.64C818.2,-388.22 802.93,-408.56 795.12,-429.02 751.79,-542.53 832.32,-603.04 759.12,-700.02 746.35,-716.94 732.85,-707.03 715.36,-719.02"/>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M713.36,-719.02C700.36,-727.93 663.64,-736.82 633.59,-742.96"/>
+<polygon fill="#ffff00" stroke="#ffff00" points="633.07,-739.5 623.95,-744.88 634.44,-746.36 633.07,-739.5"/>
+</g>
+<!-- sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~dist_reduced.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge99" class="edge">
+<title>sourcefile~exec_dist.f90~2&#45;&gt;sourcefile~dist_reduced.f90</title>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M800.39,-364.87C761.02,-368.97 701.97,-381.61 669.6,-420.02 601.79,-500.47 674.93,-557.25 633.6,-654.02 621.05,-683.39 612.59,-688.6 589.84,-711.02"/>
+<path fill="none" stroke="#ffff00" stroke-dasharray="5,2" d="M587.84,-711.02C572.79,-725.95 562.06,-718.78 544.08,-730.02 516.16,-747.46 487.96,-772.77 469.68,-790.44"/>
+<polygon fill="#ffff00" stroke="#ffff00" points="467.3,-787.87 462.62,-797.37 472.21,-792.86 467.3,-787.87"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge104" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M673.6,-675.61C621.19,-670.32 526.56,-658.04 449.32,-633.02"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge105" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M706.12,-666.38C690.69,-639.98 654.3,-580.52 633.6,-570.02 591.92,-548.87 537.8,-552.51 499.01,-559.53"/>
+<polygon fill="#bfff00" stroke="#bfff00" points="498.63,-556.04 489.49,-561.4 499.97,-562.91 498.63,-556.04"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge108" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M701.04,-691.37C690.73,-702.53 676.62,-719.95 669.6,-738.02 613,-883.79 688.99,-941.78 633.6,-1088.02 567.36,-1262.88 484.69,-1269.63 388.56,-1430.02 369.96,-1461.05 380.03,-1479.47 352.56,-1503.02 304.18,-1544.49 262.82,-1503.03 215.79,-1546.02 152.18,-1604.15 210,-1777.01 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge109" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M700.81,-691.28C690.35,-702.39 676.15,-719.77 669.6,-738.02 643.42,-810.89 681.15,-1372.9 633.6,-1434.02 580.95,-1501.68 534.09,-1478.24 449.32,-1491.02"/>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M447.32,-1491.02C400.16,-1497.62 395.91,-1521.3 352.56,-1541.02 345.58,-1544.19 338.09,-1547.33 330.74,-1550.27"/>
+<polygon fill="#bfff00" stroke="#bfff00" points="329.57,-1546.97 321.53,-1553.87 332.12,-1553.49 329.57,-1546.97"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~sendrecv.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge110" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~sendrecv.f90</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M705.09,-666.59C696,-652.76 681.17,-629.64 669.6,-609.02 652.1,-577.81 657.97,-563.21 633.6,-537.02 631.27,-534.51 628.64,-532.17 625.86,-529.99"/>
+<polygon fill="#bfff00" stroke="#bfff00" points="628.09,-527.28 617.87,-524.5 624.13,-533.05 628.09,-527.28"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge111" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~tdsops.f90~3</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M702.87,-691.63C693.49,-703.24 679.7,-721.17 669.6,-738.02 650.38,-770.07 659.96,-787.52 633.6,-814.02 632.87,-814.75 632.11,-815.46 631.33,-816.15"/>
+<polygon fill="#bfff00" stroke="#bfff00" points="629.47,-813.17 623.37,-821.84 633.54,-818.87 629.47,-813.17"/>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~dist_reduced.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge106" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~dist_reduced.f90</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M673.77,-684.88C642.32,-690.31 601.71,-699.32 589.84,-711.02"/>
+</g>
+<!-- sourcefile~distributed.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node42" class="node">
+<title>sourcefile~distributed.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node42"><a xlink:href="../sourcefile/distributed.f90~3.html" xlink:title="distributed.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="633.23,-645.15 544.46,-645.15 544.46,-620.88 633.23,-620.88 633.23,-645.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-629.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">distributed.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~distributed.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge107" class="edge">
+<title>sourcefile~exec_dist.f90~3&#45;&gt;sourcefile~distributed.f90~3</title>
+<path fill="none" stroke="#bfff00" stroke-dasharray="5,2" d="M679.61,-666.45C665.58,-661.22 649.11,-655.09 634.14,-649.51"/>
+<polygon fill="#bfff00" stroke="#bfff00" points="635.56,-646.31 624.97,-646.1 633.12,-652.87 635.56,-646.31"/>
+</g>
+<!-- sourcefile~exec_thom.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge112" class="edge">
+<title>sourcefile~exec_thom.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M571.67,-1400.59C555.98,-1388.91 531.23,-1371.41 508.08,-1359.02 483.21,-1345.7 471.02,-1353.04 449.32,-1335.02"/>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M447.32,-1335.02C374.97,-1274.92 363.65,-1250.86 285.18,-1199.02"/>
+</g>
+<!-- sourcefile~exec_thom.f90&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge113" class="edge">
+<title>sourcefile~exec_thom.f90&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M561.64,-1400.54C555.41,-1396.78 549.11,-1392.23 544.08,-1387.02 520.89,-1362.96 524.42,-1350.16 508.08,-1321.02 492.59,-1293.39 474.32,-1261.83 462.31,-1241.22"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="465.48,-1239.7 457.41,-1232.83 459.43,-1243.23 465.48,-1239.7"/>
+</g>
+<!-- sourcefile~thomas.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node46" class="node">
+<title>sourcefile~thomas.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node46"><a xlink:href="../sourcefile/thomas.f90~2.html" xlink:title="thomas.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="484.08,-1463.15 412.56,-1463.15 412.56,-1438.88 484.08,-1438.88 484.08,-1463.15"/>
+<text xml:space="preserve" text-anchor="middle" x="448.32" y="-1447.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">thomas.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~exec_thom.f90&#45;&gt;sourcefile~thomas.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge114" class="edge">
+<title>sourcefile~exec_thom.f90&#45;&gt;sourcefile~thomas.f90~2</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M543.63,-1425.14C528.21,-1429.37 510.88,-1434.13 495.32,-1438.4"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="494.53,-1434.98 485.81,-1441.01 496.38,-1441.74 494.53,-1434.98"/>
+</g>
+<!-- sourcefile~exec_thom.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge115" class="edge">
+<title>sourcefile~exec_thom.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#3fff00" stroke-dasharray="5,2" d="M700.38,-428.5C685.46,-414.81 659.66,-393.19 633.6,-381.02 557.4,-345.42 532.44,-350.85 449.32,-338.02"/>
+<path fill="none" stroke="#3fff00" stroke-dasharray="5,2" d="M447.32,-338.02C372.24,-323.95 349.9,-240.45 285.18,-281.02"/>
+</g>
+<!-- sourcefile~exec_thom.f90~2&#45;&gt;sourcefile~tdsops.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge116" class="edge">
+<title>sourcefile~exec_thom.f90~2&#45;&gt;sourcefile~tdsops.f90</title>
+<path fill="none" stroke="#3fff00" stroke-dasharray="5,2" d="M709.25,-453.31C701.2,-477.58 682.97,-533.46 669.6,-581.02 651.75,-644.53 672.99,-672.1 633.6,-725.02 631.72,-727.54 629.52,-729.87 627.11,-732"/>
+<polygon fill="#3fff00" stroke="#3fff00" points="625.51,-728.83 619.59,-737.62 629.69,-734.44 625.51,-728.83"/>
+</g>
+<!-- sourcefile~thomas.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node45" class="node">
+<title>sourcefile~thomas.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node45"><a xlink:href="../sourcefile/thomas.f90.html" xlink:title="thomas.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="319.94,-350.15 248.42,-350.15 248.42,-325.88 319.94,-325.88 319.94,-350.15"/>
+<text xml:space="preserve" text-anchor="middle" x="284.18" y="-334.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">thomas.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~exec_thom.f90~2&#45;&gt;sourcefile~thomas.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge117" class="edge">
+<title>sourcefile~exec_thom.f90~2&#45;&gt;sourcefile~thomas.f90</title>
+<path fill="none" stroke="#3fff00" stroke-dasharray="5,2" d="M447.32,-338.02C408.67,-332.05 364.21,-332.56 331.63,-334.27"/>
+<polygon fill="#3fff00" stroke="#3fff00" points="331.49,-330.78 321.71,-334.86 331.9,-337.76 331.49,-330.78"/>
+</g>
+<!-- sourcefile~exec_thom.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge118" class="edge">
+<title>sourcefile~exec_thom.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ff00" stroke-dasharray="5,2" d="M675.41,-771.44C673.33,-772.81 671.37,-774.33 669.6,-776.02 641.32,-802.86 660.82,-828.11 633.6,-856.02 602.78,-887.61 583.34,-878.84 544.08,-899.02 501.35,-920.98 488.12,-922.68 449.32,-951.02"/>
+</g>
+<!-- sourcefile~exec_thom.f90~3&#45;&gt;sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge119" class="edge">
+<title>sourcefile~exec_thom.f90~3&#45;&gt;sourcefile~tdsops.f90~3</title>
+<path fill="none" stroke="#00ff00" stroke-dasharray="5,2" d="M690.71,-771.65C683.81,-775.72 676.28,-780.38 669.6,-785.02 652.73,-796.74 650.98,-803.05 633.6,-814.02 631.98,-815.04 630.31,-816.04 628.6,-817.02"/>
+<polygon fill="#00ff00" stroke="#00ff00" points="627.09,-813.86 619.93,-821.67 630.4,-820.03 627.09,-813.86"/>
+</g>
+<!-- sourcefile~thomas.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node47" class="node">
+<title>sourcefile~thomas.f90~3</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node47"><a xlink:href="../sourcefile/thomas.f90~3.html" xlink:title="thomas.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="624.6,-805.15 553.08,-805.15 553.08,-780.88 624.6,-780.88 624.6,-805.15"/>
+<text xml:space="preserve" text-anchor="middle" x="588.84" y="-789.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">thomas.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~exec_thom.f90~3&#45;&gt;sourcefile~thomas.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge120" class="edge">
+<title>sourcefile~exec_thom.f90~3&#45;&gt;sourcefile~thomas.f90~3</title>
+<path fill="none" stroke="#00ff00" stroke-dasharray="5,2" d="M669.12,-771.2C658.33,-774.17 646.76,-777.35 635.89,-780.34"/>
+<polygon fill="#00ff00" stroke="#00ff00" points="635.05,-776.94 626.33,-782.97 636.9,-783.69 635.05,-776.94"/>
+</g>
+<!-- sourcefile~field.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge121" class="edge">
+<title>sourcefile~field.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ff3f" stroke-dasharray="5,2" d="M441.19,-1079.4C420.4,-1119.69 350.29,-1242.03 285.18,-1199.02"/>
+</g>
+<!-- sourcefile~fieldops.f90&#45;&gt;sourcefile~common.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge122" class="edge">
+<title>sourcefile~fieldops.f90&#45;&gt;sourcefile~common.f90~2</title>
+<path fill="none" stroke="#00ff7f" stroke-dasharray="5,2" d="M817.26,-192.64C810.06,-188.51 802.14,-183.75 795.12,-179.02 778.31,-167.69 775.87,-162.44 759.12,-151.02 755.37,-148.46 751.36,-145.88 747.34,-143.39"/>
+<polygon fill="#00ff7f" stroke="#00ff7f" points="749.17,-140.4 738.8,-138.23 745.56,-146.4 749.17,-140.4"/>
+</g>
+<!-- sourcefile~fieldops.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge123" class="edge">
+<title>sourcefile~fieldops.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ff7f" stroke-dasharray="5,2" d="M803.75,-193.51C789.93,-189.68 773.94,-185.91 759.12,-184.02 683.92,-174.41 661.64,-180.67 589.84,-205.02"/>
+<path fill="none" stroke="#00ff7f" stroke-dasharray="5,2" d="M587.84,-205.02C520.63,-225.36 519.09,-273.1 449.32,-281.02"/>
+<path fill="none" stroke="#00ff7f" stroke-dasharray="5,2" d="M447.32,-281.02C375.72,-289.14 346.24,-242.75 285.18,-281.02"/>
+</g>
+<!-- sourcefile~fieldops.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge124" class="edge">
+<title>sourcefile~fieldops.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ffbf" stroke-dasharray="5,2" d="M559.82,-603.64C525.67,-618.3 469.94,-639.7 449.32,-633.02"/>
+<path fill="none" stroke="#00ffbf" stroke-dasharray="5,2" d="M447.32,-633.02C417.27,-623.28 410.6,-615.65 388.56,-593.02 367.92,-571.82 375.74,-555.41 352.56,-537.02 327.66,-517.25 316.97,-513.14 285.18,-513.02"/>
+</g>
+<!-- sourcefile~fieldops.f90~2&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge125" class="edge">
+<title>sourcefile~fieldops.f90~2&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#00ffbf" stroke-dasharray="5,2" d="M551.81,-586.07C535.76,-583.87 516.6,-581.25 499.21,-578.86"/>
+<polygon fill="#00ffbf" stroke="#00ffbf" points="499.97,-575.43 489.59,-577.54 499.02,-582.37 499.97,-575.43"/>
+</g>
+<!-- sourcefile~mesh_content.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge126" class="edge">
+<title>sourcefile~mesh_content.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M263.44,-1554.42C247.55,-1543.08 226.2,-1524.87 215.79,-1503.02 174.69,-1416.75 147.19,-713.73 142.12,-574.81"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="145.63,-574.87 141.77,-565 138.63,-575.12 145.63,-574.87"/>
+</g>
+<!-- sourcefile~mesh_content.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge127" class="edge">
+<title>sourcefile~mesh_content.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M268.94,-1579.46C254.9,-1591.98 233.1,-1612.08 215.79,-1631.02 179.82,-1670.36 183.32,-1757.8 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~ordering.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge128" class="edge">
+<title>sourcefile~ordering.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00bfff" stroke-dasharray="5,2" d="M270.72,-1293.46C254.95,-1276.71 228.32,-1245.37 215.79,-1213.02 169.17,-1092.66 147.21,-678.98 142.34,-574.92"/>
+<polygon fill="#00bfff" stroke="#00bfff" points="145.84,-574.9 141.89,-565.07 138.85,-575.22 145.84,-574.9"/>
+</g>
+<!-- sourcefile~poisson_fft.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge129" class="edge">
+<title>sourcefile~poisson_fft.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M695.96,-1324.47C680.03,-1313.17 655.64,-1296.34 633.6,-1283.02 594.96,-1259.66 580.14,-1262.18 544.08,-1235.02 525.75,-1221.21 529.22,-1206.94 508.08,-1198.02 459.14,-1177.35 441.68,-1197.76 388.56,-1198.02 342.61,-1198.24 323.52,-1224.34 285.18,-1199.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge131" class="edge">
+<title>sourcefile~poisson_fft.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M710.8,-1349.49C697.68,-1413.24 638.48,-1700.02 633.6,-1708.02 581.44,-1793.37 371.02,-2044.36 285.18,-1993.02"/>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M283.18,-1993.02C167.45,-1923.93 248.83,-1806.24 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge132" class="edge">
+<title>sourcefile~poisson_fft.f90&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M710.63,-1349.43C702.27,-1386.13 675.07,-1496.87 633.6,-1581.02 626.26,-1595.92 615.82,-1611.33 606.98,-1623.3"/>
+<polygon fill="#007fff" stroke="#007fff" points="604.21,-1621.16 600.95,-1631.24 609.78,-1625.39 604.21,-1621.16"/>
+</g>
+<!-- sourcefile~poisson_fft.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge130" class="edge">
+<title>sourcefile~poisson_fft.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M687.16,-1324.54C680.93,-1320.78 674.63,-1316.23 669.6,-1311.02 646.41,-1286.96 657.2,-1268.67 633.6,-1245.02 617.93,-1229.31 606.03,-1236.18 589.84,-1221.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge133" class="edge">
+<title>sourcefile~poisson_fft.f90&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#007fff" stroke-dasharray="5,2" d="M678,-1324.4C653.47,-1315.94 619.92,-1304.93 589.84,-1297.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge134" class="edge">
+<title>sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M810.1,-1429.56C753.03,-1451.35 626.88,-1488.87 544.08,-1434.02 509.88,-1411.36 539.4,-1375.51 508.08,-1349.02 487.58,-1331.68 469.97,-1352.17 449.32,-1335.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge136" class="edge">
+<title>sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M713.36,-1879.02C668.76,-1911.02 629.02,-1840.56 589.84,-1879.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge137" class="edge">
+<title>sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M810.73,-1429.38C804.85,-1433.02 799.22,-1437.54 795.12,-1443.02 754.79,-1496.85 802.49,-1538.6 759.12,-1590.02 745.45,-1606.22 729.98,-1593.66 715.36,-1609.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge135" class="edge">
+<title>sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M812.47,-1404.54C806.23,-1400.83 800.01,-1396.3 795.12,-1391.02 770.01,-1363.88 784.37,-1343.03 759.12,-1316.02 715.35,-1269.2 689.59,-1276.21 633.6,-1245.02 614.22,-1234.22 606.03,-1236.18 589.84,-1221.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~poisson_fft.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge138" class="edge">
+<title>sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~poisson_fft.f90</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M817.91,-1404.63C810.59,-1400.41 802.44,-1395.61 795.12,-1391.02 777.34,-1379.87 757.82,-1366.67 742.54,-1356.11"/>
+<polygon fill="#003fff" stroke="#003fff" points="744.63,-1353.3 734.42,-1350.47 740.64,-1359.05 744.63,-1353.3"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge140" class="edge">
+<title>sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M796.18,-1412.43C761.52,-1408.29 712.07,-1401.28 669.6,-1391.02 612.42,-1377.2 591.55,-1383.76 544.08,-1349.02 504.71,-1320.2 474.95,-1270.18 460.01,-1241.31"/>
+<polygon fill="#003fff" stroke="#003fff" points="463.32,-1240.09 455.7,-1232.72 457.06,-1243.23 463.32,-1240.09"/>
+</g>
+<!-- sourcefile~spectral_processing.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node43" class="node">
+<title>sourcefile~spectral_processing.f90</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node43"><a xlink:href="../sourcefile/spectral_processing.f90.html" xlink:title="spectral_processing.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="352.56,-1777.15 215.79,-1777.15 215.79,-1752.88 352.56,-1752.88 352.56,-1777.15"/>
+<text xml:space="preserve" text-anchor="middle" x="284.18" y="-1761.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">spectral_processing.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~spectral_processing.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge139" class="edge">
+<title>sourcefile~poisson_fft.f90~2&#45;&gt;sourcefile~spectral_processing.f90</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M837.83,-1429.25C825.04,-1500.42 758.7,-1858.69 715.36,-1879.02"/>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M713.36,-1879.02C680.77,-1894.3 669.38,-1868.87 633.6,-1865.02 579.41,-1859.18 439.2,-1875.16 388.56,-1855.02 387.33,-1854.53 338.04,-1811.39 307.97,-1785.02"/>
+<polygon fill="#003fff" stroke="#003fff" points="310.29,-1782.4 300.46,-1778.44 305.67,-1787.67 310.29,-1782.4"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~allocator.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge141" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~allocator.f90~2</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M837.1,-533.6C825.71,-582.61 783.5,-760.54 759.12,-813.02 752.12,-828.08 741.7,-843.5 732.78,-855.43"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="730.01,-853.29 726.67,-863.34 735.55,-857.56 730.01,-853.29"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge142" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M447.32,-494.02C375.01,-500.02 357.73,-512.29 285.18,-513.02"/>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M283.18,-513.02C247.94,-513.37 209.41,-524.41 181.4,-534.5"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="180.4,-531.14 172.25,-537.91 182.85,-537.69 180.4,-531.14"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~errors.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge143" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~errors.f90</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M828.96,-508.75C818.58,-496.53 803.43,-476.78 795.12,-457.02 761.3,-376.58 813.78,-332.04 759.12,-264.02 732.05,-230.32 704.09,-252.07 669.6,-226.02 641.32,-204.65 617.14,-171.14 603.04,-149.12"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="606.18,-147.55 597.92,-140.91 600.24,-151.25 606.18,-147.55"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge145" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M832.21,-508.68C818.98,-488.43 790.49,-447.61 759.12,-420.02 661.01,-333.72 633.88,-302.33 508.08,-267.02 383.01,-231.91 322.01,-192.23 215.79,-267.02 135.5,-323.54 219.92,-416.21 141.28,-475.02"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge146" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M836.09,-533.34C826.98,-562.71 804.39,-639.25 795.12,-705.02 781.39,-802.47 814.76,-1508.84 759.12,-1590.02 747.13,-1607.51 729.98,-1593.66 715.36,-1609.02"/>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M713.36,-1609.02C701.91,-1621.05 662.07,-1631.25 630.69,-1637.69"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="630.2,-1634.22 621.07,-1639.59 631.56,-1641.09 630.2,-1634.22"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge144" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M837.06,-533.61C826.19,-579.49 787.46,-737.2 759.12,-780.02 730.31,-823.53 708.74,-821.49 669.6,-856.02 653.32,-870.38 651.24,-876.37 633.6,-889.02 615.57,-901.94 603.98,-895.92 589.84,-913.02"/>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M587.84,-913.02C572.95,-929.46 560.74,-922.37 544.08,-937.02 507.97,-968.77 477.58,-1016.6 461.54,-1044.53"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="458.52,-1042.76 456.67,-1053.2 464.62,-1046.19 458.52,-1042.76"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~poisson_fft.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge147" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~poisson_fft.f90</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M836.23,-533.37C827.42,-562.77 805.45,-639.4 795.12,-705.02 761.02,-921.6 800.1,-981.63 759.12,-1197.02 751.08,-1239.26 734.61,-1286.7 724.32,-1314.09"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="721.17,-1312.52 720.88,-1323.11 727.71,-1315.02 721.17,-1312.52"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~sendrecv.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge148" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~sendrecv.f90~2</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M829.55,-508.48C819.6,-496.06 804.77,-476.17 795.12,-457.02 772.36,-411.83 781.62,-394.34 759.12,-349.02 751.73,-334.13 741.3,-318.72 732.47,-306.76"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="735.27,-304.66 726.45,-298.8 729.69,-308.89 735.27,-304.66"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge150" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M587.84,-913.02C572.95,-929.46 557.53,-919.38 544.08,-937.02 502.24,-991.87 530.3,-1022.7 508.08,-1088.02 494.73,-1127.28 473.91,-1170.84 460.97,-1196.53"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="457.91,-1194.84 456.48,-1205.34 464.14,-1198.02 457.91,-1194.84"/>
+</g>
+<!-- sourcefile~spectral_processing.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_node44" class="node">
+<title>sourcefile~spectral_processing.f90~2</title>
+<g id="a_sourcefile~~setup.f90~~EfferentGraph_node44"><a xlink:href="../sourcefile/spectral_processing.f90~2.html" xlink:title="spectral_processing.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="352.56,-447.15 215.79,-447.15 215.79,-422.88 352.56,-422.88 352.56,-447.15"/>
+<text xml:space="preserve" text-anchor="middle" x="284.18" y="-431.42" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">spectral_processing.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~spectral_processing.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge149" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~spectral_processing.f90~2</title>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M796.29,-522.02C760.36,-521.1 709.11,-515.68 669.6,-495.02 648.99,-484.23 654.97,-466.21 633.6,-457.02 597.05,-441.3 583.18,-449.65 544.08,-457.02 499.65,-465.38 494.06,-487.52 449.32,-494.02"/>
+<path fill="none" stroke="#0000ff" stroke-dasharray="5,2" d="M447.32,-494.02C441.08,-494.53 373.9,-469.24 328,-451.61"/>
+<polygon fill="#0000ff" stroke="#0000ff" points="329.41,-448.4 318.82,-448.07 326.9,-454.93 329.41,-448.4"/>
+</g>
+<!-- sourcefile~reorder.f90&#45;&gt;sourcefile~common.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge151" class="edge">
+<title>sourcefile~reorder.f90&#45;&gt;sourcefile~common.f90~2</title>
+<path fill="none" stroke="#3f00ff" stroke-dasharray="5,2" d="M805.62,-125.02C793.12,-125.02 778.73,-125.02 765.17,-125.02"/>
+<polygon fill="#3f00ff" stroke="#3f00ff" points="765.54,-121.52 755.54,-125.02 765.54,-128.52 765.54,-121.52"/>
+</g>
+<!-- sourcefile~reorder.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge152" class="edge">
+<title>sourcefile~reorder.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#3f00ff" stroke-dasharray="5,2" d="M811.36,-112.39C776.22,-98.89 715.66,-82.19 669.6,-104.02 646.77,-114.84 654.09,-133.24 633.6,-148.02 566.38,-196.5 355.4,-237 285.18,-281.02"/>
+<path fill="none" stroke="#3f00ff" stroke-dasharray="5,2" d="M283.18,-281.02C254.14,-298.62 236.16,-289.85 215.79,-317.02 168.95,-379.51 208.84,-416.52 179.79,-489.02 174.1,-503.21 165.22,-517.8 157.42,-529.25"/>
+<polygon fill="#3f00ff" stroke="#3f00ff" points="154.73,-527 151.82,-537.19 160.45,-531.03 154.73,-527"/>
+</g>
+<!-- sourcefile~sendrecv.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge153" class="edge">
+<title>sourcefile~sendrecv.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M549.14,-511.53C491.59,-512.25 380.02,-513.39 285.18,-513.02"/>
+</g>
+<!-- sourcefile~sendrecv.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge154" class="edge">
+<title>sourcefile~sendrecv.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M559.47,-523.51C538.84,-532.6 510.66,-545.01 487.96,-555"/>
+<polygon fill="#7f00ff" stroke="#7f00ff" points="486.77,-551.7 479.03,-558.93 489.6,-558.1 486.77,-551.7"/>
+</g>
+<!-- sourcefile~sendrecv.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge155" class="edge">
+<title>sourcefile~sendrecv.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#bf00ff" stroke-dasharray="5,2" d="M587.84,-243.02C525.66,-228.55 512.6,-272.61 449.32,-281.02"/>
+</g>
+<!-- sourcefile~sendrecv.f90~2&#45;&gt;sourcefile~errors.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge156" class="edge">
+<title>sourcefile~sendrecv.f90~2&#45;&gt;sourcefile~errors.f90</title>
+<path fill="none" stroke="#bf00ff" stroke-dasharray="5,2" d="M687.12,-272.58C680.88,-268.82 674.6,-264.27 669.6,-259.02 646.02,-234.25 651.28,-220.29 633.6,-191.02 624.9,-176.61 614.26,-161.02 605.66,-148.83"/>
+<polygon fill="#bf00ff" stroke="#bf00ff" points="608.53,-146.83 599.87,-140.72 602.83,-150.89 608.53,-146.83"/>
+</g>
+<!-- sourcefile~sendrecv.f90~2&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge157" class="edge">
+<title>sourcefile~sendrecv.f90~2&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#bf00ff" stroke-dasharray="5,2" d="M682.13,-272.47C657.45,-263.03 621.94,-250.49 589.84,-243.02"/>
+<path fill="none" stroke="#bf00ff" stroke-dasharray="5,2" d="M587.84,-243.02C519.45,-227.1 519.4,-171.49 449.32,-167.02"/>
+</g>
+<!-- sourcefile~sendrecv.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge158" class="edge">
+<title>sourcefile~sendrecv.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff00ff" stroke-dasharray="5,2" d="M261.43,-1832.56C245.74,-1822.28 225.65,-1806.12 215.79,-1786.02 160.54,-1673.35 144.07,-737.4 141.62,-574.99"/>
+<polygon fill="#ff00ff" stroke="#ff00ff" points="145.12,-574.99 141.47,-565.04 138.12,-575.09 145.12,-574.99"/>
+</g>
+<!-- sourcefile~sendrecv.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge159" class="edge">
+<title>sourcefile~sendrecv.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff00ff" stroke-dasharray="5,2" d="M244.28,-1834.03C234.45,-1830.2 224.27,-1825.26 215.79,-1819.02 172.85,-1787.42 183.32,-1757.8 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~tdsops.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge160" class="edge">
+<title>sourcefile~tdsops.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff00bf" stroke-dasharray="5,2" d="M555.68,-763.45C551.49,-765.9 547.48,-768.75 544.08,-772.02 511.63,-803.21 485.67,-924.47 449.32,-951.02"/>
+<path fill="none" stroke="#ff00bf" stroke-dasharray="5,2" d="M447.32,-951.02C340.97,-1028.68 395.05,-1271.6 285.18,-1199.02"/>
+<path fill="none" stroke="#ff00bf" stroke-dasharray="5,2" d="M283.18,-1199.02C175.26,-1127.73 147.48,-682.72 142.29,-574.64"/>
+<polygon fill="#ff00bf" stroke="#ff00bf" points="145.8,-574.78 141.85,-564.95 138.81,-575.1 145.8,-574.78"/>
+</g>
+<!-- sourcefile~tdsops.f90&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge161" class="edge">
+<title>sourcefile~tdsops.f90&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#ff00bf" stroke-dasharray="5,2" d="M555.32,-761.85C550.97,-764.55 547.01,-767.9 544.08,-772.02 503.11,-829.6 526.76,-1019.85 508.08,-1088.02 497.12,-1127.98 475.62,-1171.29 461.88,-1196.74"/>
+<polygon fill="#ff00bf" stroke="#ff00bf" points="459,-1194.72 457.26,-1205.17 465.14,-1198.09 459,-1194.72"/>
+</g>
+<!-- sourcefile~tdsops.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge162" class="edge">
+<title>sourcefile~tdsops.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff007f" stroke-dasharray="5,2" d="M414.91,-1223.03C379.95,-1225.66 324.11,-1224.73 285.18,-1199.02"/>
+</g>
+<!-- sourcefile~tdsops.f90~2&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge163" class="edge">
+<title>sourcefile~tdsops.f90~2&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff007f" stroke-dasharray="5,2" d="M435.24,-1231.44C423.08,-1244.1 403.99,-1264.46 388.56,-1283.02 368.13,-1307.6 230.86,-1484.83 215.79,-1513.02 168.69,-1601.08 220.04,-1786.42 141.28,-1725.02"/>
+<path fill="none" stroke="#ff007f" stroke-dasharray="5,2" d="M139.28,-1725.02C44.23,-1652.51 34.47,-734.23 33.49,-574.6"/>
+<polygon fill="#ff007f" stroke="#ff007f" points="36.99,-574.82 33.44,-564.84 29.99,-574.86 36.99,-574.82"/>
+</g>
+<!-- sourcefile~tdsops.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge164" class="edge">
+<title>sourcefile~tdsops.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff003f" stroke-dasharray="5,2" d="M564.5,-847.58C557.71,-851.58 550.42,-856.22 544.08,-861.02 497.77,-896.07 496.23,-916.76 449.32,-951.02"/>
+</g>
+<!-- sourcefile~tdsops.f90~3&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge165" class="edge">
+<title>sourcefile~tdsops.f90~3&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff003f" stroke-dasharray="5,2" d="M555.57,-824C551.19,-821.32 547.15,-818.03 544.08,-814.02 490.54,-744.02 553.34,-694.64 508.08,-619.02 501.52,-608.06 491.4,-598.62 481.4,-591.13"/>
+<polygon fill="#ff003f" stroke="#ff003f" points="483.42,-588.27 473.21,-585.43 479.42,-594.01 483.42,-588.27"/>
+</g>
+<!-- sourcefile~tdsops.f90~3&#45;&gt;sourcefile~tdsops.f90~2 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge166" class="edge">
+<title>sourcefile~tdsops.f90~3&#45;&gt;sourcefile~tdsops.f90~2</title>
+<path fill="none" stroke="#ff003f" stroke-dasharray="5,2" d="M577.1,-847.34C567,-859.6 552.24,-879.38 544.08,-899.02 511.26,-977.98 533.75,-1006.45 508.08,-1088.02 495.69,-1127.37 474.76,-1170.59 461.51,-1196.23"/>
+<polygon fill="#ff003f" stroke="#ff003f" points="458.43,-1194.57 456.89,-1205.05 464.63,-1197.82 458.43,-1194.57"/>
+</g>
+<!-- sourcefile~dist_reduced.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge167" class="edge">
+<title>sourcefile~dist_reduced.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M283.18,-551.02C257.11,-531.89 220.48,-532.38 190.96,-537.39"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="190.68,-533.88 181.52,-539.21 192.01,-540.75 190.68,-533.88"/>
+</g>
+<!-- sourcefile~dist_reduced.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge168" class="edge">
+<title>sourcefile~dist_reduced.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M443.37,-798.65C429.32,-756.71 377.61,-618.83 285.18,-551.02"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M283.18,-551.02C254.33,-529.86 169.93,-453.6 141.28,-475.02"/>
+</g>
+<!-- sourcefile~dist_reduced.f90&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge169" class="edge">
+<title>sourcefile~dist_reduced.f90&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M443.38,-823.6C432.64,-858.51 402.65,-959.69 388.56,-1046.02 372.15,-1146.56 396.4,-1411.06 352.56,-1503.02 344.02,-1520.94 328.12,-1536.42 313.91,-1547.66"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="312.01,-1544.71 306.12,-1553.51 316.22,-1550.3 312.01,-1544.71"/>
+</g>
+<!-- sourcefile~distributed.f90&#45;&gt;sourcefile~common.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge170" class="edge">
+<title>sourcefile~distributed.f90&#45;&gt;sourcefile~common.f90</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M403.44,-1686.48C382.45,-1686.22 357.22,-1685.91 335.46,-1685.64"/>
+<polygon fill="#ffbf00" stroke="#ffbf00" points="335.67,-1682.14 325.62,-1685.52 335.58,-1689.14 335.67,-1682.14"/>
+</g>
+<!-- sourcefile~distributed.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge171" class="edge">
+<title>sourcefile~distributed.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ffbf00" stroke-dasharray="5,2" d="M403.6,-1676.54C366.65,-1665.42 315.1,-1644.18 285.18,-1607.02"/>
+</g>
+<!-- sourcefile~distributed.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge172" class="edge">
+<title>sourcefile~distributed.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M544.02,-639.81C516.22,-642.49 479.86,-642.91 449.32,-633.02"/>
+</g>
+<!-- sourcefile~distributed.f90~3&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge173" class="edge">
+<title>sourcefile~distributed.f90~3&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#7fff00" stroke-dasharray="5,2" d="M559.47,-620.53C538.84,-611.44 510.66,-599.03 487.96,-589.03"/>
+<polygon fill="#7fff00" stroke="#7fff00" points="489.6,-585.93 479.03,-585.1 486.77,-592.33 489.6,-585.93"/>
+</g>
+<!-- sourcefile~spectral_processing.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge174" class="edge">
+<title>sourcefile~spectral_processing.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ff3f" stroke-dasharray="5,2" d="M261.45,-1752.55C245.77,-1742.26 225.69,-1726.1 215.79,-1706.02 164.04,-1601.06 144.78,-730.73 141.72,-574.87"/>
+<polygon fill="#00ff3f" stroke="#00ff3f" points="145.23,-574.89 141.53,-564.96 138.23,-575.03 145.23,-574.89"/>
+</g>
+<!-- sourcefile~spectral_processing.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge175" class="edge">
+<title>sourcefile~spectral_processing.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#00ff3f" stroke-dasharray="5,2" d="M215.43,-1756.93C190.15,-1751.24 162.47,-1741.54 141.28,-1725.02"/>
+</g>
+<!-- sourcefile~spectral_processing.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge176" class="edge">
+<title>sourcefile~spectral_processing.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M267.72,-447.65C243.09,-467.79 194.74,-507.31 165.49,-531.23"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="163.42,-528.4 157.89,-537.44 167.85,-533.82 163.42,-528.4"/>
+</g>
+<!-- sourcefile~thomas.f90&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge177" class="edge">
+<title>sourcefile~thomas.f90&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#003fff" stroke-dasharray="5,2" d="M254.66,-350.59C241.22,-357.79 225.95,-367.99 215.79,-381.02 184.68,-420.92 201.29,-443.21 179.79,-489.02 173.21,-503.03 164.14,-517.8 156.45,-529.4"/>
+<polygon fill="#003fff" stroke="#003fff" points="153.72,-527.19 151,-537.43 159.51,-531.12 153.72,-527.19"/>
+</g>
+<!-- sourcefile~thomas.f90~2&#45;&gt;sourcefile~common.f90 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge178" class="edge">
+<title>sourcefile~thomas.f90~2&#45;&gt;sourcefile~common.f90</title>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M442.03,-1463.32C429.21,-1492.42 394.4,-1567.09 352.56,-1621.02 339.9,-1637.33 323.06,-1653.33 309.38,-1665.25"/>
+<polygon fill="#7f00ff" stroke="#7f00ff" points="307.42,-1662.32 302.08,-1671.47 311.96,-1667.65 307.42,-1662.32"/>
+</g>
+<!-- sourcefile~thomas.f90~2&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge179" class="edge">
+<title>sourcefile~thomas.f90~2&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#7f00ff" stroke-dasharray="5,2" d="M417.46,-1463.55C376.61,-1479.78 305.98,-1504.28 285.18,-1489.02"/>
+</g>
+<!-- sourcefile~thomas.f90~3&#45;&gt;sourcefile~common.f90~3 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge180" class="edge">
+<title>sourcefile~thomas.f90~3&#45;&gt;sourcefile~common.f90~3</title>
+<path fill="none" stroke="#ff00bf" stroke-dasharray="5,2" d="M556.47,-805.58C552.08,-808.03 547.8,-810.84 544.08,-814.02 487.77,-862.08 509.11,-907.35 449.32,-951.02"/>
+</g>
+<!-- sourcefile~thomas.f90~3&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~setup.f90~~EfferentGraph_edge181" class="edge">
+<title>sourcefile~thomas.f90~3&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff00bf" stroke-dasharray="5,2" d="M553.56,-780.49C550,-778.1 546.72,-775.3 544.08,-772.02 500.31,-717.58 545.4,-678.07 508.08,-619.02 501.13,-608.03 490.71,-598.48 480.56,-590.91"/>
+<polygon fill="#ff00bf" stroke="#ff00bf" points="482.86,-588.25 472.66,-585.4 478.86,-593.99 482.86,-588.25"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pansourcefilesetupf90EfferentGraph = svgPanZoom('#sourcefilesetupf90EfferentGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#EfferentGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="EfferentGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="200pt" height="32pt"
+ viewBox="0.00 0.00 200.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 195.52,-28.27 195.52,4 -4,4"/>
+<!-- Source File -->
+<g id="node1" class="node">
+<title>Source File</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Source File</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="191.52,-24.27 87.75,-24.27 87.75,0 191.52,0 191.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="139.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a file to a file which it depends on. A file
+is dependent upon another if the latter must be compiled before the former
+can be.
+</p>
+ Where possible, edges connecting nodes are
+given different colours to make them easier to distinguish in
+large graphs.</div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Files dependent on this one</h3>
+          </div>
+          <div class="card-body">
+            <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: sourcefile~~setup.f90~~AfferentGraph Pages: 1 -->
+<svg id="sourcefilesetupf90AfferentGraph" width="340pt" height="116pt"
+ viewBox="0.00 0.00 340.00 116.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="sourcefile~~setup.f90~~AfferentGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 112.27)">
+<title>sourcefile~~setup.f90~~AfferentGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-112.27 336.31,-112.27 336.31,4 -4,4"/>
+<!-- sourcefile~setup.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_node1" class="node">
+<title>sourcefile~setup.f90</title>
+<polygon fill="none" stroke="black" points="61.02,-66.27 0,-66.27 0,-42 61.02,-42 61.02,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="30.51" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50">setup.f90</text>
+</g>
+<!-- sourcefile~build.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_node2" class="node">
+<title>sourcefile~build.f90</title>
+<g id="a_sourcefile~~setup.f90~~AfferentGraph_node2"><a xlink:href="../sourcefile/build.f90.html" xlink:title="build.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="180.16,-108.27 122.15,-108.27 122.15,-84 180.16,-84 180.16,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="151.16" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">build.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~setup.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_edge1" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~setup.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M121.74,-86.07C106.78,-80.78 88.18,-74.2 71.77,-68.39"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="73.37,-65.24 62.78,-65.2 71.04,-71.84 73.37,-65.24"/>
+</g>
+<!-- sourcefile~poisson_solver.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_node3" class="node">
+<title>sourcefile~poisson_solver.f90</title>
+<g id="a_sourcefile~~setup.f90~~AfferentGraph_node3"><a xlink:href="../sourcefile/poisson_solver.f90.html" xlink:title="poisson_solver.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="205.29,-66.27 97.02,-66.27 97.02,-42 205.29,-42 205.29,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="151.16" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">poisson_solver.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~poisson_solver.f90&#45;&gt;sourcefile~setup.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_edge2" class="edge">
+<title>sourcefile~poisson_solver.f90&#45;&gt;sourcefile~setup.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M96.73,-54.13C88.65,-54.13 80.41,-54.13 72.64,-54.13"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="72.79,-50.64 62.79,-54.14 72.79,-57.64 72.79,-50.64"/>
+</g>
+<!-- sourcefile~xcompact.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_node4" class="node">
+<title>sourcefile~xcompact.f90</title>
+<g id="a_sourcefile~~setup.f90~~AfferentGraph_node4"><a xlink:href="../sourcefile/xcompact.f90.html" xlink:title="xcompact.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="193.29,-24.27 109.02,-24.27 109.02,0 193.29,0 193.29,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="151.16" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">xcompact.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~xcompact.f90&#45;&gt;sourcefile~setup.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_edge3" class="edge">
+<title>sourcefile~xcompact.f90&#45;&gt;sourcefile~setup.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M114.56,-24.74C101.2,-29.46 85.92,-34.87 72.14,-39.75"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="71.16,-36.38 62.9,-43.02 73.5,-42.98 71.16,-36.38"/>
+</g>
+<!-- sourcefile~memcheck.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_node5" class="node">
+<title>sourcefile~memcheck.f90</title>
+<g id="a_sourcefile~~setup.f90~~AfferentGraph_node5"><a xlink:href="../sourcefile/memcheck.f90.html" xlink:title="memcheck.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="332.31,-108.27 241.29,-108.27 241.29,-84 332.31,-84 332.31,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="286.8" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">memcheck.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~memcheck.f90&#45;&gt;sourcefile~build.f90 -->
+<g id="sourcefile~~setup.f90~~AfferentGraph_edge4" class="edge">
+<title>sourcefile~memcheck.f90&#45;&gt;sourcefile~build.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M240.93,-96.14C224.97,-96.14 207.14,-96.14 191.67,-96.14"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="191.88,-92.64 181.88,-96.14 191.88,-99.64 191.88,-92.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#AfferentGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="AfferentGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="200pt" height="32pt"
+ viewBox="0.00 0.00 200.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 195.52,-28.27 195.52,4 -4,4"/>
+<!-- Source File -->
+<g id="node1" class="node">
+<title>Source File</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Source File</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="191.52,-24.27 87.75,-24.27 87.75,0 191.52,0 191.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="139.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a file to a file which it depends on. A file
+is dependent upon another if the latter must be compiled before the former
+can be.
+</p>
+ Where possible, edges connecting nodes are
+given different colours to make them easier to distinguish in
+large graphs.</div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+<br>
+      <section>
+        <h2><span class="anchor" id="src"></span>Source Code</h2>
+        <div class="hl codehilite"><pre><span></span><a id="ln-1" name="ln-1" href="#ln-1"></a><span class="k">module </span><span class="n">m_backend_setup</span>
+<a id="ln-2" name="ln-2" href="#ln-2"></a><span class="w">  </span><span class="c">!! Creates the backend and allocators for the backend this build targets,</span>
+<a id="ln-3" name="ln-3" href="#ln-3"></a><span class="w">  </span><span class="c">!! so that the solver driver (xcompact.f90) needs no backend-specific code.</span>
+<a id="ln-4" name="ln-4" href="#ln-4"></a><span class="w">  </span><span class="k">use </span><span class="n">m_mpi</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">MPI_COMM_WORLD</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_Comm_rank</span>
+<a id="ln-5" name="ln-5" href="#ln-5"></a>
+<a id="ln-6" name="ln-6" href="#ln-6"></a><span class="w">  </span><span class="k">use </span><span class="n">m_allocator</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">allocator_t</span>
+<a id="ln-7" name="ln-7" href="#ln-7"></a><span class="w">  </span><span class="k">use </span><span class="n">m_base_backend</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">base_backend_t</span>
+<a id="ln-8" name="ln-8" href="#ln-8"></a><span class="w">  </span><span class="k">use </span><span class="n">m_common</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">VERT</span>
+<a id="ln-9" name="ln-9" href="#ln-9"></a><span class="w">  </span><span class="k">use </span><span class="n">m_logger</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">log_info</span><span class="p">,</span><span class="w"> </span><span class="n">abort_run</span>
+<a id="ln-10" name="ln-10" href="#ln-10"></a><span class="w">  </span><span class="k">use </span><span class="n">m_mesh</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">mesh_t</span>
+<a id="ln-11" name="ln-11" href="#ln-11"></a>
+<a id="ln-12" name="ln-12" href="#ln-12"></a><span class="cp">#ifdef CUDA</span>
+<a id="ln-13" name="ln-13" href="#ln-13"></a><span class="w">  </span><span class="k">use </span><span class="n">cudafor</span>
+<a id="ln-14" name="ln-14" href="#ln-14"></a><span class="w">  </span><span class="k">use </span><span class="n">m_cuda_allocator</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">cuda_allocator_t</span>
+<a id="ln-15" name="ln-15" href="#ln-15"></a><span class="w">  </span><span class="k">use </span><span class="n">m_cuda_backend</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">cuda_backend_t</span>
+<a id="ln-16" name="ln-16" href="#ln-16"></a><span class="w">  </span><span class="k">use </span><span class="n">m_cuda_common</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">SZ</span>
+<a id="ln-17" name="ln-17" href="#ln-17"></a><span class="w">  </span><span class="k">use </span><span class="n">m_cuda_errors</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">check_cuda</span>
+<a id="ln-18" name="ln-18" href="#ln-18"></a><span class="cp">#elif defined(OMP_TGT)</span>
+<a id="ln-19" name="ln-19" href="#ln-19"></a><span class="w">  </span><span class="k">use </span><span class="n">omp_lib</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">omp_get_num_devices</span><span class="p">,</span><span class="w"> </span><span class="n">omp_set_default_device</span>
+<a id="ln-20" name="ln-20" href="#ln-20"></a><span class="w">  </span><span class="k">use </span><span class="n">m_omptgt_allocator</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">omptgt_allocator_t</span>
+<a id="ln-21" name="ln-21" href="#ln-21"></a><span class="w">  </span><span class="k">use </span><span class="n">m_omptgt_backend</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">omptgt_backend_t</span>
+<a id="ln-22" name="ln-22" href="#ln-22"></a><span class="w">  </span><span class="k">use </span><span class="n">m_omptgt_common</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">SZ</span>
+<a id="ln-23" name="ln-23" href="#ln-23"></a><span class="cp">#else</span>
+<a id="ln-24" name="ln-24" href="#ln-24"></a><span class="w">  </span><span class="k">use </span><span class="n">m_omp_backend</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">omp_backend_t</span>
+<a id="ln-25" name="ln-25" href="#ln-25"></a><span class="w">  </span><span class="k">use </span><span class="n">m_omp_common</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">SZ</span>
+<a id="ln-26" name="ln-26" href="#ln-26"></a><span class="cp">#endif</span>
+<a id="ln-27" name="ln-27" href="#ln-27"></a>
+<a id="ln-28" name="ln-28" href="#ln-28"></a><span class="w">  </span><span class="k">implicit none</span>
+<a id="ln-29" name="ln-29" href="#ln-29"></a>
+<a id="ln-30" name="ln-30" href="#ln-30"></a><span class="k">  private</span>
+<a id="ln-31" name="ln-31" href="#ln-31"></a><span class="k">  public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend_setup_t</span><span class="p">,</span><span class="w"> </span><span class="n">backend_name</span><span class="p">,</span><span class="w"> </span><span class="n">poisson_uses_2decomp</span>
+<a id="ln-32" name="ln-32" href="#ln-32"></a>
+<a id="ln-33" name="ln-33" href="#ln-33"></a><span class="cp">#ifdef CUDA</span>
+<a id="ln-34" name="ln-34" href="#ln-34"></a><span class="w">  </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'CUDA'</span>
+<a id="ln-35" name="ln-35" href="#ln-35"></a><span class="cp">#elif defined(OMP_TGT)</span>
+<a id="ln-36" name="ln-36" href="#ln-36"></a><span class="w">  </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OMP_TGT'</span>
+<a id="ln-37" name="ln-37" href="#ln-37"></a><span class="cp">#else</span>
+<a id="ln-38" name="ln-38" href="#ln-38"></a><span class="w">  </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">parameter</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'OMP'</span>
+<a id="ln-39" name="ln-39" href="#ln-39"></a><span class="cp">#endif</span>
+<a id="ln-40" name="ln-40" href="#ln-40"></a>
+<a id="ln-41" name="ln-41" href="#ln-41"></a><span class="w">  </span><span class="k">type</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend_setup_t</span>
+<a id="ln-42" name="ln-42" href="#ln-42"></a><span class="w">    </span><span class="c">!! Owns the backend and allocators.  The pointer components alias</span>
+<a id="ln-43" name="ln-43" href="#ln-43"></a><span class="w">    </span><span class="c">!! concrete members of this same object, so instances must be declared</span>
+<a id="ln-44" name="ln-44" href="#ln-44"></a><span class="w">    </span><span class="c">!! with the TARGET attribute and must never be copied or assigned.</span>
+<a id="ln-45" name="ln-45" href="#ln-45"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">base_backend_t</span><span class="p">),</span><span class="w"> </span><span class="k">pointer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">null</span><span class="p">()</span>
+<a id="ln-46" name="ln-46" href="#ln-46"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">allocator_t</span><span class="p">),</span><span class="w"> </span><span class="k">pointer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">null</span><span class="p">()</span>
+<a id="ln-47" name="ln-47" href="#ln-47"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">allocator_t</span><span class="p">),</span><span class="w"> </span><span class="k">pointer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">host_allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">null</span><span class="p">()</span>
+<a id="ln-48" name="ln-48" href="#ln-48"></a><span class="cp">#ifdef CUDA</span>
+<a id="ln-49" name="ln-49" href="#ln-49"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">cuda_backend_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">cuda_backend</span>
+<a id="ln-50" name="ln-50" href="#ln-50"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">cuda_allocator_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">cuda_allocator</span>
+<a id="ln-51" name="ln-51" href="#ln-51"></a><span class="cp">#elif defined(OMP_TGT)</span>
+<a id="ln-52" name="ln-52" href="#ln-52"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">omptgt_backend_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">omptgt_backend</span>
+<a id="ln-53" name="ln-53" href="#ln-53"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">omptgt_allocator_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">omptgt_allocator</span>
+<a id="ln-54" name="ln-54" href="#ln-54"></a><span class="cp">#else</span>
+<a id="ln-55" name="ln-55" href="#ln-55"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">omp_backend_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">omp_backend</span>
+<a id="ln-56" name="ln-56" href="#ln-56"></a><span class="cp">#endif</span>
+<a id="ln-57" name="ln-57" href="#ln-57"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">allocator_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">omp_allocator</span>
+<a id="ln-58" name="ln-58" href="#ln-58"></a><span class="w">  </span><span class="k">contains</span>
+<a id="ln-59" name="ln-59" href="#ln-59"></a><span class="k">    procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">init</span>
+<a id="ln-60" name="ln-60" href="#ln-60"></a><span class="w">  </span><span class="k">end type </span><span class="n">backend_setup_t</span>
+<a id="ln-61" name="ln-61" href="#ln-61"></a>
+<a id="ln-62" name="ln-62" href="#ln-62"></a><span class="k">contains</span>
+<a id="ln-63" name="ln-63" href="#ln-63"></a>
+<a id="ln-64" name="ln-64" href="#ln-64"></a><span class="k">  pure </span><span class="kt">logical </span><span class="k">function </span><span class="n">poisson_uses_2decomp</span><span class="p">(</span><span class="n">poisson_solver_type</span><span class="p">)</span>
+<a id="ln-65" name="ln-65" href="#ln-65"></a><span class="w">    </span><span class="c">!! Whether the Poisson solver of this build runs on 2decomp: only the FFT</span>
+<a id="ln-66" name="ln-66" href="#ln-66"></a><span class="w">    </span><span class="c">!! solver of the OMP backend does.</span>
+<a id="ln-67" name="ln-67" href="#ln-67"></a><span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">poisson_solver_type</span>
+<a id="ln-68" name="ln-68" href="#ln-68"></a>
+<a id="ln-69" name="ln-69" href="#ln-69"></a><span class="w">    </span><span class="n">poisson_uses_2decomp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">poisson_solver_type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'FFT'</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-70" name="ln-70" href="#ln-70"></a><span class="w">                           </span><span class="p">.</span><span class="nb">and</span><span class="p">.</span><span class="w"> </span><span class="n">backend_name</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'OMP'</span>
+<a id="ln-71" name="ln-71" href="#ln-71"></a><span class="w">  </span><span class="k">end function </span><span class="n">poisson_uses_2decomp</span>
+<a id="ln-72" name="ln-72" href="#ln-72"></a>
+<a id="ln-73" name="ln-73" href="#ln-73"></a><span class="w">  </span><span class="k">subroutine </span><span class="n">init</span><span class="p">(</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">mesh</span><span class="p">)</span>
+<a id="ln-74" name="ln-74" href="#ln-74"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">backend_setup_t</span><span class="p">),</span><span class="w"> </span><span class="k">target</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">self</span>
+<a id="ln-75" name="ln-75" href="#ln-75"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">mesh_t</span><span class="p">),</span><span class="w"> </span><span class="k">target</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mesh</span>
+<a id="ln-76" name="ln-76" href="#ln-76"></a>
+<a id="ln-77" name="ln-77" href="#ln-77"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dims</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="n">nrank</span><span class="p">,</span><span class="w"> </span><span class="n">ierr</span>
+<a id="ln-78" name="ln-78" href="#ln-78"></a>
+<a id="ln-79" name="ln-79" href="#ln-79"></a><span class="w">    </span><span class="k">call </span><span class="n">MPI_Comm_rank</span><span class="p">(</span><span class="n">MPI_COMM_WORLD</span><span class="p">,</span><span class="w"> </span><span class="n">nrank</span><span class="p">,</span><span class="w"> </span><span class="n">ierr</span><span class="p">)</span>
+<a id="ln-80" name="ln-80" href="#ln-80"></a><span class="w">    </span><span class="k">call </span><span class="n">select_device</span><span class="p">(</span><span class="n">nrank</span><span class="p">)</span>
+<a id="ln-81" name="ln-81" href="#ln-81"></a>
+<a id="ln-82" name="ln-82" href="#ln-82"></a><span class="w">    </span><span class="c">! get local vertex dimensions</span>
+<a id="ln-83" name="ln-83" href="#ln-83"></a><span class="w">    </span><span class="n">dims</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mesh</span><span class="p">%</span><span class="n">get_dims</span><span class="p">(</span><span class="n">VERT</span><span class="p">)</span>
+<a id="ln-84" name="ln-84" href="#ln-84"></a><span class="cp">#ifdef CUDA</span>
+<a id="ln-85" name="ln-85" href="#ln-85"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">cuda_allocator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cuda_allocator_t</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span><span class="w"> </span><span class="n">SZ</span><span class="p">)</span>
+<a id="ln-86" name="ln-86" href="#ln-86"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cuda_allocator</span>
+<a id="ln-87" name="ln-87" href="#ln-87"></a><span class="w">    </span><span class="k">call </span><span class="n">log_info</span><span class="p">(</span><span class="s1">'CUDA allocator instantiated'</span><span class="p">)</span>
+<a id="ln-88" name="ln-88" href="#ln-88"></a>
+<a id="ln-89" name="ln-89" href="#ln-89"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">omp_allocator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allocator_t</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span><span class="w"> </span><span class="n">SZ</span><span class="p">)</span>
+<a id="ln-90" name="ln-90" href="#ln-90"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">host_allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">omp_allocator</span>
+<a id="ln-91" name="ln-91" href="#ln-91"></a>
+<a id="ln-92" name="ln-92" href="#ln-92"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">cuda_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cuda_backend_t</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">allocator</span><span class="p">)</span>
+<a id="ln-93" name="ln-93" href="#ln-93"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cuda_backend</span>
+<a id="ln-94" name="ln-94" href="#ln-94"></a><span class="w">    </span><span class="k">call </span><span class="n">log_info</span><span class="p">(</span><span class="s1">'CUDA backend instantiated'</span><span class="p">)</span>
+<a id="ln-95" name="ln-95" href="#ln-95"></a><span class="cp">#elif defined(OMP_TGT)</span>
+<a id="ln-96" name="ln-96" href="#ln-96"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">omptgt_allocator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">omptgt_allocator_t</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span><span class="w"> </span><span class="n">SZ</span><span class="p">)</span>
+<a id="ln-97" name="ln-97" href="#ln-97"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">omptgt_allocator</span>
+<a id="ln-98" name="ln-98" href="#ln-98"></a><span class="w">    </span><span class="k">call </span><span class="n">log_info</span><span class="p">(</span><span class="s1">'OpenMP target allocator instantiated'</span><span class="p">)</span>
+<a id="ln-99" name="ln-99" href="#ln-99"></a>
+<a id="ln-100" name="ln-100" href="#ln-100"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">omp_allocator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allocator_t</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span><span class="w"> </span><span class="n">SZ</span><span class="p">)</span>
+<a id="ln-101" name="ln-101" href="#ln-101"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">host_allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">omp_allocator</span>
+<a id="ln-102" name="ln-102" href="#ln-102"></a>
+<a id="ln-103" name="ln-103" href="#ln-103"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">omptgt_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">omptgt_backend_t</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">allocator</span><span class="p">)</span>
+<a id="ln-104" name="ln-104" href="#ln-104"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">omptgt_backend</span>
+<a id="ln-105" name="ln-105" href="#ln-105"></a><span class="w">    </span><span class="k">call </span><span class="n">log_info</span><span class="p">(</span><span class="s1">'OpenMP target backend instantiated'</span><span class="p">)</span>
+<a id="ln-106" name="ln-106" href="#ln-106"></a><span class="cp">#else</span>
+<a id="ln-107" name="ln-107" href="#ln-107"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">omp_allocator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allocator_t</span><span class="p">(</span><span class="n">dims</span><span class="p">,</span><span class="w"> </span><span class="n">SZ</span><span class="p">)</span>
+<a id="ln-108" name="ln-108" href="#ln-108"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">omp_allocator</span>
+<a id="ln-109" name="ln-109" href="#ln-109"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">host_allocator</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">omp_allocator</span>
+<a id="ln-110" name="ln-110" href="#ln-110"></a><span class="w">    </span><span class="k">call </span><span class="n">log_info</span><span class="p">(</span><span class="s1">'OpenMP allocator instantiated'</span><span class="p">)</span>
+<a id="ln-111" name="ln-111" href="#ln-111"></a>
+<a id="ln-112" name="ln-112" href="#ln-112"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">omp_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">omp_backend_t</span><span class="p">(</span><span class="n">mesh</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">allocator</span><span class="p">)</span>
+<a id="ln-113" name="ln-113" href="#ln-113"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">omp_backend</span>
+<a id="ln-114" name="ln-114" href="#ln-114"></a><span class="w">    </span><span class="k">call </span><span class="n">log_info</span><span class="p">(</span><span class="s1">'OpenMP backend instantiated'</span><span class="p">)</span>
+<a id="ln-115" name="ln-115" href="#ln-115"></a><span class="cp">#endif</span>
+<a id="ln-116" name="ln-116" href="#ln-116"></a><span class="w">  </span><span class="k">end subroutine </span><span class="n">init</span>
+<a id="ln-117" name="ln-117" href="#ln-117"></a>
+<a id="ln-118" name="ln-118" href="#ln-118"></a><span class="w">  </span><span class="k">subroutine </span><span class="n">select_device</span><span class="p">(</span><span class="n">nrank</span><span class="p">)</span>
+<a id="ln-119" name="ln-119" href="#ln-119"></a><span class="w">    </span><span class="c">!! Select a device round-robin by MPI rank; a no-op on the CPU backend.</span>
+<a id="ln-120" name="ln-120" href="#ln-120"></a><span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nrank</span>
+<a id="ln-121" name="ln-121" href="#ln-121"></a>
+<a id="ln-122" name="ln-122" href="#ln-122"></a><span class="cp">#ifdef CUDA</span>
+<a id="ln-123" name="ln-123" href="#ln-123"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ierr</span><span class="p">,</span><span class="w"> </span><span class="n">ndevs</span>
+<a id="ln-124" name="ln-124" href="#ln-124"></a>
+<a id="ln-125" name="ln-125" href="#ln-125"></a><span class="w">    </span><span class="n">ierr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cudaGetDeviceCount</span><span class="p">(</span><span class="n">ndevs</span><span class="p">)</span>
+<a id="ln-126" name="ln-126" href="#ln-126"></a><span class="w">    </span><span class="k">call </span><span class="n">check_cuda</span><span class="p">(</span><span class="n">ierr</span><span class="p">,</span><span class="w"> </span><span class="s1">'cudaGetDeviceCount'</span><span class="p">)</span>
+<a id="ln-127" name="ln-127" href="#ln-127"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ndevs</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">call </span><span class="n">abort_run</span><span class="p">(</span><span class="s1">'select_device: no CUDA devices available'</span><span class="p">)</span>
+<a id="ln-128" name="ln-128" href="#ln-128"></a><span class="w">    </span><span class="n">ierr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cudaSetDevice</span><span class="p">(</span><span class="nb">mod</span><span class="p">(</span><span class="n">nrank</span><span class="p">,</span><span class="w"> </span><span class="n">ndevs</span><span class="p">))</span>
+<a id="ln-129" name="ln-129" href="#ln-129"></a><span class="w">    </span><span class="k">call </span><span class="n">check_cuda</span><span class="p">(</span><span class="n">ierr</span><span class="p">,</span><span class="w"> </span><span class="s1">'cudaSetDevice'</span><span class="p">)</span>
+<a id="ln-130" name="ln-130" href="#ln-130"></a><span class="cp">#elif defined(OMP_TGT)</span>
+<a id="ln-131" name="ln-131" href="#ln-131"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">ndevs</span>
+<a id="ln-132" name="ln-132" href="#ln-132"></a>
+<a id="ln-133" name="ln-133" href="#ln-133"></a><span class="w">    </span><span class="n">ndevs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">omp_get_num_devices</span><span class="p">()</span>
+<a id="ln-134" name="ln-134" href="#ln-134"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ndevs</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">call </span><span class="n">abort_run</span><span class="p">(</span><span class="s1">'select_device: no OpenMP target devices &amp;</span>
+<a id="ln-135" name="ln-135" href="#ln-135"></a><span class="s1">                                  &amp;available'</span><span class="p">)</span>
+<a id="ln-136" name="ln-136" href="#ln-136"></a><span class="w">    </span><span class="k">call </span><span class="n">omp_set_default_device</span><span class="p">(</span><span class="nb">mod</span><span class="p">(</span><span class="n">nrank</span><span class="p">,</span><span class="w"> </span><span class="n">ndevs</span><span class="p">))</span>
+<a id="ln-137" name="ln-137" href="#ln-137"></a><span class="cp">#endif</span>
+<a id="ln-138" name="ln-138" href="#ln-138"></a><span class="w">  </span><span class="k">end subroutine </span><span class="n">select_device</span>
+<a id="ln-139" name="ln-139" href="#ln-139"></a>
+<a id="ln-140" name="ln-140" href="#ln-140"></a><span class="k">end module </span><span class="n">m_backend_setup</span>
+</pre></div>
+
+      </section>
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              x3d2
+ was developed by Xcompact3d Team<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
