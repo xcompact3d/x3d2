@@ -276,12 +276,12 @@ contains
                                                     n, n_i_pad, n_j)
     implicit none
 
-    real(dp), device, intent(inout) :: s
+    real(dp), device, intent(inout), dimension(:, :) :: s
     real(dp), device, intent(in), dimension(:, :, :) :: a, b, c
     integer, value, intent(in) :: n, n_i_pad, n_j
 
     real(dp) :: pencil_sum
-    integer :: i, j, pencil, block_i, block_j, ierr
+    integer :: i, j, pencil, block_i, block_j
 
     i = threadIdx%x
     block_i = blockIdx%x
@@ -295,7 +295,7 @@ contains
                      b(i, j, pencil)**2 + c(i, j, pencil)**2
       end do
     end if
-    ierr = atomicadd(s, pencil_sum)
+    s(i + (block_j - 1)*blockDim%x, block_i) = pencil_sum
   end subroutine vector_norm_squared
 
   attributes(global) subroutine labelled_sums(s, g, label, a, b, c, &
