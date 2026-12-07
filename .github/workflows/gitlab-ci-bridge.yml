@@ -77,6 +77,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+          # actions/checkout refuses the head of a fork pull request under
+          # pull_request_target unless this is set. The checkout is only
+          # pushed to the mirror and never executed here, which is the case
+          # GitHub's guidance allows it for.
+          allow-unsafe-pr-checkout: true
 
       - name: Push the pull request head to the mirror
         env:
