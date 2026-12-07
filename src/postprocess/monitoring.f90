@@ -14,7 +14,7 @@ module m_monitoring
   !! the weight of the y stretching metric, as in the channel bulk velocity.
 
   use iso_fortran_env, only: int64
-  use m_base_backend, only: base_backend_t
+  use m_base_backend, only: base_backend_t, y_weighted_plane_mean
   use m_common, only: dp, DIR_X, DIR_Z, VERT
   use m_field, only: field_t
   use m_logger, only: log_info, str
@@ -127,7 +127,7 @@ contains
     !! DIR_X fields at the vertices, in one pass over the data. On a uniform
     !! mesh this is the mean over the points. On a mesh with y stretching,
     !! each y plane has the weight of the stretching metric
-    !! ([[m_mesh(module):y_stretched_mean(function)]]).
+    !! ([[m_mesh(module):y_stretched_weights(function)]]).
     class(base_backend_t), intent(inout) :: backend
     type(mesh_t), intent(in) :: mesh
     class(field_t), intent(in) :: a, b, c
@@ -140,7 +140,8 @@ contains
       dims = mesh%get_dims(VERT)
       allocate (sums(dims(2)))
       call backend%vector_norm_squared_plane_sums(sums, a, b, c)
-      mean = mesh%y_stretched_mean(sums)
+      mean = y_weighted_plane_mean(mesh, VERT, sums, &
+                                   mesh%y_stretched_weights())
     else
       ! vector_norm_squared is already reduced over all ranks.
       mean = backend%vector_norm_squared(a, b, c) &
