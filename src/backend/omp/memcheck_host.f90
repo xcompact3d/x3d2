@@ -201,20 +201,33 @@ contains
     distributed = .false.
   end function uses_distributed_fft
 
-  pure function omp_fft_decomp_reason(bc_is_11x, cdims, num_ranks) &
-    result(reason)
-    !! The reason the OpenMP solver cannot run the z split
-    !! nproc_dir = [1, 1, num_ranks] on the cell dimensions cdims, blank when
-    !! it can. The 11x case needs the z cells to divide by the ranks, as the
-    !! check in init_buffers_110 of backend/omp/poisson_fft.f90.
-    logical, intent(in) :: bc_is_11x
+  pure function omp_fft_decomp_reason(bc_is_010, bc_is_11x, stretching_y, &
+                                      cdims, num_ranks) result(reason)
+    !! The reason the OpenMP solver cannot run the input on the z split
+    !! nproc_dir = [1, 1, num_ranks] with the cell dimensions cdims, blank
+    !! when it can. The 11x case needs the z cells to divide by the ranks, as
+    !! the check in init_buffers_110 of backend/omp/poisson_fft.f90. The init
+    !! of that file also aborts on a y stretching other than top-bottom, and
+    !! on a stretched 010 case with an odd y cell count.
+    logical, intent(in) :: bc_is_010, bc_is_11x
+    character(len=*), intent(in) :: stretching_y
     integer, intent(in) :: cdims(3), num_ranks
     character(len=96) :: reason
 
     reason = ''
-    if (bc_is_11x .and. num_ranks > 1 .and. mod(cdims(3), num_ranks) /= 0) &
+    if (trim(stretching_y) /= 'uniform' .and. &
+        trim(stretching_y) /= 'top-bottom') then
+      reason = 'not supported: the OpenMP solver has only top-bottom y &
+               &stretching'
+    else if (trim(stretching_y) /= 'uniform' .and. bc_is_010 .and. &
+             mod(cdims(2), 2) == 1) then
+      reason = 'not supported: the OpenMP 010 solver needs an even y vertex &
+               &count when y is stretched'
+    else if (bc_is_11x .and. num_ranks > 1 .and. &
+             mod(cdims(3), num_ranks) /= 0) then
       reason = 'The 110 and 111 cases need the z cells to divide by the &
                &number of ranks.'
+    end if
   end function omp_fft_decomp_reason
 
   pure function omp_fft_spectral_dims(bc_is_100, bc_is_11x, cdims, &
@@ -252,13 +265,16 @@ contains
 
     integer :: n_spec(3), n_pair(3)
     integer(i8) :: slab, pair, real_slab, nz_loc
+    integer :: y_whole
 
     n_spec = omp_fft_spectral_dims(bc_is_100, bc_is_11x, cdims, num_ranks)
     slab = int(n_spec(1), i8)*n_spec(2)*n_spec(3)*2_i8*nbytes
     nbytes8 = 2_i8*slab
 
     ! The y-pencil of the spectral slab: dim2 whole, dim3 split.
-    n_pair = [n_spec(1), n_spec(2)*num_ranks, &
+    ! dim2 of the spectral layout is y for 000 and 010, x for 100 and 11x.
+    y_whole = merge(cdims(1), cdims(2), bc_is_100 .or. bc_is_11x)
+    n_pair = [n_spec(1), y_whole, &
               (n_spec(3) + num_ranks - 1)/num_ranks]
     pair = int(n_pair(1), i8)*n_pair(2)*n_pair(3)*2_i8*nbytes
     ! One rank slab of real cells, in the x-pencil of the cell grid.

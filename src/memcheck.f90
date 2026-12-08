@@ -92,7 +92,12 @@ contains
     integer :: ierr_finalize
 
     call MPI_Finalize(ierr_finalize)
+#ifdef CUDA
     call abort_run('x3d2-memcheck: no usable CUDA device', collective=.true.)
+#else
+    call abort_run('x3d2-memcheck: the host memory info of /proc is not &
+                   &readable', collective=.true.)
+#endif
   end subroutine no_device_exit
 
   subroutine query_card_gib()

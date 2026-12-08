@@ -103,7 +103,9 @@ contains
                                       [1, 1, num_gpus])
 #else
     else
-      reason = omp_fft_decomp_reason(ctx%bc_is_110, ctx%cdims, num_gpus)
+      reason = omp_fft_decomp_reason(ctx%bc_is_010, ctx%bc_is_110, &
+                                     ctx%domain_cfg%stretching(2), &
+                                     ctx%cdims, num_gpus)
 #endif
     end if
   end function num_gpus_unsupported_reason
