@@ -5,6 +5,8 @@ module m_omp_memcheck_device
   use m_common, only: i8, nbytes
   use m_base_case, only: base_case_t
   use m_omp_common, only: SZ
+  use m_memory_estimate, only: spectral_slab_bytes, stretched_y_matrix_bytes
+  use m_poisson_fft, only: spectral_dirs
   implicit none
 
   private
@@ -242,15 +244,23 @@ contains
     integer :: n_spec(3)
     integer :: f(3)
 
-    if (bc_is_100) then
-      f = cdims([2, 1, 3])
-    else if (bc_is_11x) then
-      f = cdims([3, 1, 2])
-    else
-      f = cdims
-    end if
+    f = cdims(bc_spectral_dirs(bc_is_100, bc_is_11x))
     n_spec = [f(1)/2 + 1, (f(2) + num_ranks - 1)/num_ranks, f(3)]
   end function omp_fft_spectral_dims
+
+  pure function bc_spectral_dirs(bc_is_100, bc_is_11x) result(dirs)
+    !! The spectral_dirs of m_poisson_fft for the BC class of the flags.
+    logical, intent(in) :: bc_is_100, bc_is_11x
+    integer :: dirs(3)
+
+    if (bc_is_100) then
+      dirs = spectral_dirs('100')
+    else if (bc_is_11x) then
+      dirs = spectral_dirs('110')
+    else
+      dirs = spectral_dirs('000')
+    end if
+  end function bc_spectral_dirs
 
   pure function omp_poisson_buffer_bytes(bc_is_010, bc_is_100, bc_is_11x, &
                                          stretched_y, cdims, num_ranks) &
@@ -265,18 +275,19 @@ contains
 
     integer :: n_spec(3), n_pair(3)
     integer(i8) :: slab, pair, real_slab, nz_loc
-    integer :: y_whole
+    integer :: y_whole, f(3)
 
     n_spec = omp_fft_spectral_dims(bc_is_100, bc_is_11x, cdims, num_ranks)
-    slab = int(n_spec(1), i8)*n_spec(2)*n_spec(3)*2_i8*nbytes
+    slab = spectral_slab_bytes(n_spec)
     nbytes8 = 2_i8*slab
 
     ! The y-pencil of the spectral slab: dim2 whole, dim3 split.
-    ! dim2 of the spectral layout is y for 000 and 010, x for 100 and 11x.
-    y_whole = merge(cdims(1), cdims(2), bc_is_100 .or. bc_is_11x)
+    ! dim2 of the spectral layout stays whole in the y-pencil.
+    f = cdims(bc_spectral_dirs(bc_is_100, bc_is_11x))
+    y_whole = f(2)
     n_pair = [n_spec(1), y_whole, &
               (n_spec(3) + num_ranks - 1)/num_ranks]
-    pair = int(n_pair(1), i8)*n_pair(2)*n_pair(3)*2_i8*nbytes
+    pair = spectral_slab_bytes(n_pair)
     ! One rank slab of real cells, in the x-pencil of the cell grid.
     nz_loc = (cdims(3) + num_ranks - 1)/num_ranks
     real_slab = int(cdims(1), i8)*cdims(2)*nz_loc*nbytes
@@ -293,11 +304,11 @@ contains
       ! block of the stretched solve (the y-pencil on more than one rank).
       if (stretched_y) then
         if (num_ranks > 1) then
-          nbytes8 = nbytes8 + 4_i8*n_pair(1)*(n_pair(2)/2)*n_pair(3)*5_i8 &
-                    *nbytes
+          nbytes8 = nbytes8 + stretched_y_matrix_bytes( &
+                    .true., 'top-bottom', .true., n_pair)
         else
-          nbytes8 = nbytes8 + 4_i8*n_spec(1)*(n_spec(2)/2)*n_spec(3)*5_i8 &
-                    *nbytes
+          nbytes8 = nbytes8 + stretched_y_matrix_bytes( &
+                    .true., 'top-bottom', .true., n_spec)
         end if
       end if
     end if
