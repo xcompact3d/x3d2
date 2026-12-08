@@ -32,3 +32,4 @@ x3d2 builds upon Xcompact3d and benefits from contributions across multiple inst
 
 ## Current Status and Roadmap
 x3d2 is under active development. We are actively working on implementing new features and adding more canonical simulation cases.
+<!-- Test only: checks that the ci:gpu label triggers the GPU CI for a fork PR (PR #515). Do not merge. -->
