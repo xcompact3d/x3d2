@@ -67,12 +67,22 @@ program x3d2_memcheck
 
   ! Exit code: 0 FITS, 1 BORDERLINE, 2 DOES_NOT_FIT or UNSUPPORTED.
   select case (trim(ctx%final_verdict))
+#ifdef CUDA
   case ('FITS')
     call exit(0)
   case ('BORDERLINE')
     call exit(1)
   case default
     call exit(2)
+#else
+    ! exit is a GNU extension, which -std=f2018 rejects: stop sets the code.
+  case ('FITS')
+    stop 0
+  case ('BORDERLINE')
+    stop 1
+  case default
+    stop 2
+#endif
   end select
 
 contains

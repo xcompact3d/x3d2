@@ -6,7 +6,11 @@ module m_memcheck_context
   use m_logger, only: abort_run
   use m_mesh, only: classify_boundaries, global_cell_dims, FFT_BC_000, &
                     FFT_BC_010, FFT_BC_100, fft_bc_is_11x
-  use m_cuda_memcheck_device, only: cuda_memcheck_device_t
+#ifdef CUDA
+  use m_cuda_memcheck_device, only: memcheck_device_t => cuda_memcheck_device_t
+#else
+  use m_omp_memcheck_device, only: memcheck_device_t => omp_memcheck_device_t
+#endif
   implicit none
 
   private
@@ -14,7 +18,7 @@ module m_memcheck_context
             resolve_gpu_io_mode
 
   type :: memcheck_ctx_t
-    type(cuda_memcheck_device_t) :: device
+    type(memcheck_device_t) :: device
     character(len=256) :: input_path
     !> STATIC (--static), DEFAULT (no flag) or BUILD (--build).
     character(len=7) :: run_mode

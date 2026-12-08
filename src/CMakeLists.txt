@@ -260,7 +260,9 @@ if (${ENABLE_BACKEND} STREQUAL "CUDA")
     target_include_directories(x3d2_memcheck INTERFACE
       ${CMAKE_CURRENT_BINARY_DIR}/modules/x3d2_memcheck)
     target_link_libraries(x3d2_memcheck PRIVATE x3d2_backends x3d2)
-    target_compile_options(x3d2_memcheck PRIVATE "-DCUDA")
+    # A definition, not an option: the dependency scan of CMake has to see
+    # the #ifdef CUDA module switch of memcheck/*.f90.
+    target_compile_definitions(x3d2_memcheck PRIVATE CUDA)
 
     # NVML tells x3d2-memcheck when another process changes its memory on the
     # card, so the --build CHECK is skipped then.
@@ -310,6 +312,31 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
     # The offload flags ride on OpenMP::OpenMP_Fortran (root CMakeLists.txt)
     add_definitions("-DOMP_TGT_INTEL")
     add_definitions("-DOMP_DEVICE_ADDR=has_device_addr")
+  endif()
+elseif(${ENABLE_BACKEND} STREQUAL "OFF")
+  if(WITH_MPI)
+    # x3d2-memcheck on the OpenMP CPU backend: the device is the host one
+    # (backend/omp/memcheck_host.f90), no -DCUDA and no NVML. It runs single
+    # rank, but links the MPI build like the CUDA one.
+    add_library(x3d2_memcheck STATIC
+      memcheck/context.f90
+      memcheck/estimate.f90
+      memcheck/report.f90
+      memcheck/build.f90
+      backend/omp/memcheck_host.f90
+    )
+    set_target_properties(x3d2_memcheck PROPERTIES
+      Fortran_MODULE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/modules/x3d2_memcheck")
+    target_include_directories(x3d2_memcheck INTERFACE
+      ${CMAKE_CURRENT_BINARY_DIR}/modules/x3d2_memcheck)
+    target_link_libraries(x3d2_memcheck PRIVATE x3d2_backends x3d2)
+
+    add_executable(x3d2-memcheck memcheck.f90)
+    target_link_libraries(x3d2-memcheck PRIVATE x3d2_memcheck)
+    target_link_libraries(x3d2-memcheck PRIVATE x3d2_backends)
+    target_link_libraries(x3d2-memcheck PRIVATE x3d2)
+  else()
+    message(STATUS "x3d2-memcheck needs an MPI build: skipping it because WITH_MPI is OFF")
   endif()
 endif()
 

@@ -1,9 +1,15 @@
 module m_memcheck_report
   !! Printed report of x3d2-memcheck: header, tables and verdict lines.
   use m_common, only: dp, i8, is_sp
+#ifdef CUDA
   use m_cuda_memcheck_device, only: foreign_start_ok, foreign_start_nproc, &
                                     foreign_start_bytes, foreign_worst, &
                                     foreign_nproc_last, foreign_valid
+#else
+  use m_omp_memcheck_device, only: foreign_start_ok, foreign_start_nproc, &
+                                   foreign_start_bytes, foreign_worst, &
+                                   foreign_nproc_last, foreign_valid
+#endif
   use m_logger, only: log_info
   use m_memcheck_context, only: memcheck_ctx_t
   use m_memory_estimate, only: gpu_io_staging_bytes, gpu_io_staging_parts
@@ -28,6 +34,16 @@ module m_memcheck_report
   !> GiB), and below the 1.5 GiB churn seen on the typhoon runner.
   integer(i8), parameter :: FOREIGN_SKIP_BYTES = 128_i8*1024_i8*1024_i8
   logical, save :: skip_printed = .false.
+
+  !> The words of the printed text: a GPU and its card on CUDA, a rank and
+  !> the host RAM on OpenMP.
+#ifdef CUDA
+  character(len=*), parameter :: w_dev = 'GPU', w_mem = 'card'
+  character(len=*), parameter :: w_mem_cap = 'Card memory'
+#else
+  character(len=*), parameter :: w_dev = 'rank', w_mem = 'host RAM'
+  character(len=*), parameter :: w_mem_cap = 'Host RAM'
+#endif
 
 contains
 
@@ -72,7 +88,7 @@ contains
     write (line_buf, '(a,a8,a,a14,a,a9,a,a8,a,a8,a,a6,a,a12,a,a)') &
       ' ', 'num_gpus', &
       ' | ', hdr_grid, ' | ', 'workspace', ' | ', 'overhead', ' | ', &
-      'per-GPU', ' | ', '%', ' | ', hdr_basis, ' | ', 'verdict'
+      'per-'//w_dev, ' | ', '%', ' | ', hdr_basis, ' | ', 'verdict'
     call log_info(trim(line_buf))
   end subroutine print_table_header
 
@@ -126,7 +142,7 @@ contains
           .not. is_sp .and. snapshot_active) what = trim(what)//' (sp)'
       write (line_buf, '(a,f0.1,a,a,a,a,a)') &
         'GPU-aware IO staging: ', mib, &
-        ' MiB/GPU at num_gpus=1 (write mode ', &
+        ' MiB/'//w_dev//' at num_gpus=1 (write mode ', &
         trim(ctx%gpu_io_mode_name), ', ', trim(what), ')'
       call log_info(trim(line_buf))
     else
@@ -173,8 +189,8 @@ contains
       ctx%final_verdict = requested_verdict
       write (line_buf, '(a,i0,a,f0.2,a,f0.1,a,a)') &
         'Requested nproc_dir gives num_gpus=', requested_num_gpus, ': ', &
-        requested_gib, ' GiB/GPU (', &
-        100._dp*requested_gib/ctx%card_gib, '% of card) - ', &
+        requested_gib, ' GiB/'//w_dev//' (', &
+        100._dp*requested_gib/ctx%card_gib, '% of '//w_mem//') - ', &
         trim(ctx%final_verdict)
       call log_info(trim(line_buf))
       if (basis == basis_extrapolated) then
@@ -184,6 +200,10 @@ contains
         call log_info('  (FFT heap is predicted: the full-grid probe did not &
           &fit, the plan query gave the workspace size.)')
       else if (basis == basis_formula) then
+#ifndef CUDA
+        call log_info('  (Formula estimate only: the 2decomp FFT workspace &
+          &is not probed.)')
+#else
         if (trim(ctx%run_mode) == 'STATIC') then
           call log_info('  (Formula estimate only: --static runs no &
             &full-grid cuFFTMp probe, only a small calibration probe.)')
@@ -194,6 +214,7 @@ contains
           call log_info('  (Formula floor only: this input is well over &
             &the limit, no cuFFTMp probe was attempted.)')
         end if
+#endif
       end if
     end if
   end subroutine print_requested_line
@@ -277,13 +298,20 @@ contains
       ctx%gdims(2), 'x', ctx%gdims(3)
     call log_info(trim(line_buf))
     write (line_buf, '(a,f0.2,a,f0.2,a)') &
-      'Card memory: ', ctx%card_gib, ' GiB (', &
+      w_mem_cap//': ', ctx%card_gib, ' GiB (', &
       ctx%card_free_gib, ' GiB free now)'
     call log_info(trim(line_buf))
+#ifdef CUDA
     write (line_buf, '(a,f0.2,a)') &
       'CUDA context (used at start): ', &
       to_gib(ctx%device%context_bytes()), ' GiB'
+#else
+    write (line_buf, '(a,f0.2,a)') &
+      'Resident memory at start: ', &
+      to_gib(ctx%device%context_bytes()), ' GiB'
+#endif
     call log_info(trim(line_buf))
+#ifdef CUDA
     if (foreign_start_ok) then
       write (line_buf, '(a,i0,a,f0.2,a)') &
         'Other GPU processes at start: ', foreign_start_nproc, ', ', &
@@ -301,10 +329,12 @@ contains
     ! A change of the other processes since the start shifts these readings.
     if (.not. card_shared_skip(emit_line=ctx%run_mode /= 'BUILD')) &
       call log_info(trim(line_buf))
+#endif
     write (line_buf, '(a,i0)') &
       'peak_fields (static estimate): ', ctx%peak_fields
     call log_info(trim(line_buf))
     call print_io_staging_line(ctx)
+#ifdef CUDA
     select case (trim(ctx%run_mode))
     case ('STATIC')
       call log_info('Mode: static (formula estimate only, no full-grid &
@@ -315,22 +345,26 @@ contains
     case default
       call log_info('Mode: default (formula estimate + cuFFTMp probe)')
     end select
+#else
+    call log_info('Mode: '//trim(ctx%run_mode)//' (formula estimate only)')
+#endif
     call print_rule('=')
     call print_requested_line(ctx)
 
     call print_rule('-')
     call print_num_gpus_table(ctx, smallest_fits)
-    call log_info('Notes: workspace + overhead = per-GPU. % is per-GPU &
-      &against this card''s total memory.')
+    call log_info('Notes: workspace + overhead = per-'//w_dev//'. % is per-' &
+                  //w_dev//' against this '//w_mem//'''s total memory.')
     call log_info('The estimate is approximate. A run can still run out of &
       &memory when the estimate is low.')
 
     if (smallest_fits > 0) then
       write (line_buf, '(a,i0,a)') &
-        'Smallest GPU count that fits: ', smallest_fits, '.'
+        'Smallest '//w_dev//' count that fits: ', smallest_fits, '.'
       call log_info(trim(line_buf))
     else
-      call log_info('No scanned GPU count fits with headroom to spare.')
+      call log_info('No scanned '//w_dev//' count fits with headroom to &
+        &spare.')
     end if
 
     if (trim(ctx%final_verdict) == 'BORDERLINE' .and. &

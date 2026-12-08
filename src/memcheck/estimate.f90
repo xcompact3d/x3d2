@@ -3,13 +3,22 @@ module m_memcheck_estimate
   use m_common, only: dp, i8, nbytes
   use m_logger, only: log_info
   use m_memcheck_context, only: memcheck_ctx_t
+#ifdef CUDA
   use m_cuda_poisson_fft, only: cuda_fft_decomp_reason, &
                                 cuda_fft_spectral_dims
+#else
+  use m_omp_memcheck_device, only: omp_fft_decomp_reason, &
+                                   omp_fft_spectral_dims, &
+                                   omp_poisson_buffer_bytes
+#endif
   use m_memory_estimate, only: padded_cells, padded_halo_bytes, &
-                               spectral_slab_bytes, mirror_buffer_bytes_100, &
+                               spectral_slab_bytes, &
+#ifdef CUDA
+                               mirror_buffer_bytes_100, &
                                mirror_buffer_bytes_010, &
                                spectral_extra_bytes_110, &
                                stretched_y_matrix_bytes, &
+#endif
                                gpu_io_staging_bytes, fft_probe_margin_bytes
   implicit none
 
@@ -24,6 +33,14 @@ module m_memcheck_estimate
   real(dp), parameter :: FITS_FRACTION = 0.80_dp
   real(dp), parameter :: DOES_NOT_FIT_FRACTION = 0.95_dp
   integer, parameter :: n_halo = 4
+
+#ifdef CUDA
+  character(len=*), parameter :: only_z_split_reason = 'only nproc_dir = &
+    &[1,1,num_gpus] is supported by the CUDA backend'
+#else
+  character(len=*), parameter :: only_z_split_reason = 'only nproc_dir = &
+    &[1,1,num_ranks] is supported by x3d2-memcheck on the OpenMP backend'
+#endif
 
   !> How the overhead of an estimate was obtained: from the num_gpus=1 probe or
   !> measurement, that scaled to num_gpus>1, from the formula alone, or from
@@ -76,6 +93,7 @@ contains
                &the estimate yet (#417)'
     else if (mod(ctx%gdims(3), num_gpus) /= 0) then
       write (reason, '(a,i0,a)') 'z=', ctx%gdims(3), ' not divisible'
+#ifdef CUDA
     else if ((ctx%bc_is_000 .or. ctx%bc_is_010) .and. &
              mod(ctx%cdims(2), num_gpus) /= 0) then
       write (reason, '(a,i0,a)') 'y cells=', ctx%cdims(2), ' not divisible &
@@ -83,20 +101,23 @@ contains
     else
       reason = cuda_fft_decomp_reason(ctx%bc_code, ctx%cdims, &
                                       [1, 1, num_gpus])
+#else
+    else
+      reason = omp_fft_decomp_reason(ctx%bc_is_110, ctx%cdims, num_gpus)
+#endif
     end if
   end function num_gpus_unsupported_reason
 
   function requested_unsupported_reason(ctx) result(reason)
     !! The reason the nproc_dir of the input file is not supported, blank
-    !! when it is. The CUDA backend only supports nproc_dir = [1,1,num_gpus].
+    !! when it is. Only nproc_dir = [1,1,num_gpus] is supported.
     type(memcheck_ctx_t), intent(in) :: ctx
     character(len=96) :: reason
 
     reason = num_gpus_unsupported_reason(ctx, ctx%domain_cfg%nproc_dir(3))
     if (ctx%domain_cfg%nproc_dir(1) /= 1 .or. &
         ctx%domain_cfg%nproc_dir(2) /= 1) &
-      reason = 'only nproc_dir = [1,1,num_gpus] is supported by the CUDA &
-        &backend'
+      reason = only_z_split_reason
   end function requested_unsupported_reason
 
   function fields_plus_halo_bytes_n(ctx, num_gpus, npeak) result(nbytes8)
@@ -112,27 +133,23 @@ contains
               padded_halo_bytes(local_dims, ctx%device%sz(), n_halo)
   end function fields_plus_halo_bytes_n
 
-  function fields_plus_halo_bytes(ctx, num_gpus) result(nbytes8)
-    !! The fields and halo term at num_gpus GPUs for the static peak_fields.
-    type(memcheck_ctx_t), intent(in) :: ctx
-    integer, intent(in) :: num_gpus
-    integer(i8) :: nbytes8
-
-    nbytes8 = fields_plus_halo_bytes_n(ctx, num_gpus, ctx%peak_fields)
-  end function fields_plus_halo_bytes
-
   function spectral_dims(ctx, num_gpus) result(n_spec)
     !! The spectral pencil of one GPU at num_gpus GPUs, from the routine the
     !! solver init calls, with the z-direction split over num_gpus ranks.
     type(memcheck_ctx_t), intent(in) :: ctx
     integer, intent(in) :: num_gpus
     integer :: n_spec(3)
+#ifdef CUDA
     integer :: n_sp_st(3)
 
     call cuda_fft_spectral_dims(ctx%bc_code, ctx%cdims, &
                                 [ctx%cdims(1), ctx%cdims(2), &
                                  ctx%cdims(3)/num_gpus], [1, 1, num_gpus], &
                                 [0, 0, 0], n_spec, n_sp_st)
+#else
+    n_spec = omp_fft_spectral_dims(ctx%bc_is_100, ctx%bc_is_110, ctx%cdims, &
+                                   num_gpus)
+#endif
   end function spectral_dims
 
   function spectral_plus_mirror_bytes(ctx, num_gpus) result(nbytes8)
@@ -143,6 +160,7 @@ contains
     type(memcheck_ctx_t), intent(in) :: ctx
     integer, intent(in) :: num_gpus
     integer(i8) :: nbytes8
+#ifdef CUDA
     integer :: n_spec(3)
 
     n_spec = spectral_dims(ctx, num_gpus)
@@ -159,6 +177,12 @@ contains
                 n_spec, num_gpus, trim(ctx%domain_cfg%stretching(2)) &
                 /= 'uniform')
     end if
+#else
+    nbytes8 = omp_poisson_buffer_bytes( &
+              ctx%bc_is_010, ctx%bc_is_100, ctx%bc_is_110, &
+              ctx%bc_is_010 .and. trim(ctx%domain_cfg%stretching(2)) &
+              /= 'uniform', ctx%cdims, num_gpus)
+#endif
   end function spectral_plus_mirror_bytes
 
   subroutine prepare_probe(ctx)
