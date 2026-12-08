@@ -218,17 +218,16 @@ contains
     character(len=96) :: reason
 
     reason = ''
-    if (trim(stretching_y) /= 'uniform' .and. &
-        trim(stretching_y) /= 'top-bottom') then
-      reason = 'not supported: the OpenMP solver has only top-bottom y &
-               &stretching'
-    else if (trim(stretching_y) /= 'uniform' .and. .not. bc_is_010) then
-      reason = 'not supported: y stretching needs periodic x and z and &
-               &non-periodic y (010)'
+    if (trim(stretching_y) /= 'uniform' .and. .not. bc_is_010) then
+      reason = 'y stretching needs periodic x and z and non-periodic y &
+               &(010)'
+    else if (trim(stretching_y) /= 'uniform' .and. &
+             trim(stretching_y) /= 'top-bottom') then
+      reason = 'the OpenMP solver has only top-bottom y stretching'
     else if (trim(stretching_y) /= 'uniform' .and. bc_is_010 .and. &
              mod(cdims(2), 2) == 1) then
-      reason = 'not supported: the OpenMP 010 solver needs an odd y vertex &
-               &count when y is stretched'
+      reason = 'the OpenMP 010 solver needs an odd y vertex count when y &
+               &is stretched'
     else if (bc_is_11x .and. num_ranks > 1 .and. &
              mod(cdims(3), num_ranks) /= 0) then
       reason = 'The 110 and 111 cases need the z cells to divide by the &
