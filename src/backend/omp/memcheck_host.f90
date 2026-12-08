@@ -210,7 +210,8 @@ contains
     !! when it can. The 11x case needs the z cells to divide by the ranks, as
     !! the check in init_buffers_110 of backend/omp/poisson_fft.f90. The init
     !! of that file also aborts on a y stretching other than top-bottom, and
-    !! on a stretched 010 case with an odd y cell count.
+    !! on a stretched 010 case with an odd y cell count, and on a y stretching
+    !! with any BC other than 010, as base_init of poisson_fft.f90.
     logical, intent(in) :: bc_is_010, bc_is_11x
     character(len=*), intent(in) :: stretching_y
     integer, intent(in) :: cdims(3), num_ranks
@@ -221,9 +222,12 @@ contains
         trim(stretching_y) /= 'top-bottom') then
       reason = 'not supported: the OpenMP solver has only top-bottom y &
                &stretching'
+    else if (trim(stretching_y) /= 'uniform' .and. .not. bc_is_010) then
+      reason = 'not supported: y stretching needs periodic x and z and &
+               &non-periodic y (010)'
     else if (trim(stretching_y) /= 'uniform' .and. bc_is_010 .and. &
              mod(cdims(2), 2) == 1) then
-      reason = 'not supported: the OpenMP 010 solver needs an even y vertex &
+      reason = 'not supported: the OpenMP 010 solver needs an odd y vertex &
                &count when y is stretched'
     else if (bc_is_11x .and. num_ranks > 1 .and. &
              mod(cdims(3), num_ranks) /= 0) then
