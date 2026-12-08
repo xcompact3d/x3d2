@@ -523,18 +523,18 @@ function(define_backend_tests backend)
         set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
         define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch})
       endforeach()
-      set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom)
+      foreach(stretch centred top-bottom)
+        set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
+      endforeach()
       if(WITH_MPI)
-        foreach(stretch bottom centred)
-          set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch}_abort)
-          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
-          set_tests_properties(
-            test_poisson_bc_${backend}_2_pdp_${stretch}_abort PROPERTIES
-            PASS_REGULAR_EXPRESSION "supports only top-bottom y stretching"
-            FAIL_REGULAR_EXPRESSION "must never be reached"
-            TIMEOUT 60)
-        endforeach()
+        set(X3D2_TEST_NAME_SUFFIX _pdp_bottom_abort)
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch bottom)
+        set_tests_properties(
+          test_poisson_bc_${backend}_2_pdp_bottom_abort PROPERTIES
+          PASS_REGULAR_EXPRESSION "supports only centred and top-bottom y stretching"
+          FAIL_REGULAR_EXPRESSION "must never be reached"
+          TIMEOUT 60)
       endif()
       # The other BC codes stop at the abort of the solver
       foreach(bc ppp dpp ddp)
