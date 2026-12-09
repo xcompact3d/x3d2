@@ -656,6 +656,32 @@ foreach(backend IN LISTS X3D2_TEST_BACKENDS)
   define_backend_tests(${backend})
 endforeach()
 
+# OpenMP x3d2-memcheck tests: the same run of the binary and the same
+# regexes as the CUDA ones, with the label omp. x3d2-memcheck is built for
+# the OpenMP backend only with MPI (see src/CMakeLists.txt).
+if(${ENABLE_BACKEND} STREQUAL "OFF" AND WITH_MPI)
+  function(define_omp_memcheck_test case mode)
+    set(name memcheck_${mode}_${case})
+    set(input ${CMAKE_SOURCE_DIR}/examples/${case}/input.x3d)
+    add_test(NAME ${name} COMMAND sh -c
+      "mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck ${input} --${mode}")
+    set_tests_properties(${name} PROPERTIES LABELS "verification;omp")
+    if(${mode} STREQUAL build)
+      set_tests_properties(${name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "CHECK num_gpus=1: .* - OK"
+        FAIL_REGULAR_EXPRESSION "WARNING: peak_fields_lookup|MISMATCH"
+        SKIP_REGULAR_EXPRESSION "CHECK skipped:")
+    else()
+      set_tests_properties(${name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "Requested nproc_dir gives num_gpus=")
+    endif()
+  endfunction()
+  foreach(memcheck_case TGV generic channel)
+    define_omp_memcheck_test(${memcheck_case} static)
+    define_omp_memcheck_test(${memcheck_case} build)
+  endforeach()
+endif()
+
 # CUDA-only x3d2-memcheck tests, registered after the per-backend tests.
 # x3d2-memcheck is not built without MPI (see src/CMakeLists.txt).
 if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)

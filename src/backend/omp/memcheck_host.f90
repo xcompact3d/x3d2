@@ -181,12 +181,14 @@ contains
   end subroutine capture_solver_info
 
   function footprint_bytes(self, free_end_bytes) result(nbytes8)
-    !! Not used yet.
+    !! The peak resident set size of the process after the substep, the host
+    !! RAM of the rank including what it held at init, as the CUDA footprint
+    !! includes its context. free_end_bytes is not used: the host reads VmHWM.
     class(omp_memcheck_device_t), intent(in) :: self
     integer(i8), intent(in) :: free_end_bytes
     integer(i8) :: nbytes8
 
-    nbytes8 = 0_i8
+    nbytes8 = read_proc_kb('/proc/self/status', 'VmHWM')
   end function footprint_bytes
 
   function fft_path_known(self) result(known)
