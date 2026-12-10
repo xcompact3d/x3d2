@@ -194,6 +194,11 @@ contains
     ! --extensive <n> drives n sub-stages, which re-checks the allocator
     ! only, not the per-iteration IO paths.
     n_substeps = 1
+#ifndef CUDA
+    ! The host pages of the Poisson work arrays count once the first solve
+    ! touches them: the second substep peaks with them resident.
+    n_substeps = 2
+#endif
     if (ctx%extensive_substeps > 0) n_substeps = ctx%extensive_substeps
     do i_substep = 1, n_substeps
       call flow_case%substep(curr, deriv, i_substep)
