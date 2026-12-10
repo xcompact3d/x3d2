@@ -191,8 +191,8 @@ contains
     call flow_case%postprocess(0, 0._dp)
 
     ! One sub-stage reaches the allocator high-water mark of a time step.
-    ! --extensive <n> drives n sub-stages, which re-checks the allocator
-    ! only, not the per-iteration IO paths.
+    ! --extensive <n> drives n sub-stages (at least 2 on OpenMP), which
+    ! re-checks the allocator only, not the per-iteration IO paths.
     n_substeps = 1
 #ifndef CUDA
     ! The host pages of the Poisson work arrays count once the first solve
@@ -200,6 +200,9 @@ contains
     n_substeps = 2
 #endif
     if (ctx%extensive_substeps > 0) n_substeps = ctx%extensive_substeps
+#ifndef CUDA
+    n_substeps = max(n_substeps, 2)
+#endif
     do i_substep = 1, n_substeps
       call flow_case%substep(curr, deriv, i_substep)
     end do
@@ -217,10 +220,11 @@ contains
 
   subroutine build_and_measure(ctx, dims_in, npeak, free_end_bytes)
     !! Builds the real flow case at dims_in on this GPU, drives one substep
-    !! (n under --extensive) and returns the allocator mark npeak and the
-    !! free device memory free_end_bytes at that point. The real case
-    !! constructors re-read argument 1 as the input file, and case_init
-    !! runs the restart logic of the input, as in production.
+    !! on CUDA, two on OpenMP (n under --extensive, at least 2 on OpenMP)
+    !! and returns the allocator mark npeak and the free device memory
+    !! free_end_bytes at that point. The real case constructors re-read
+    !! argument 1 as the input file, and case_init runs the restart logic
+    !! of the input, as in production.
     type(memcheck_ctx_t), target, intent(inout) :: ctx
     integer, intent(in) :: dims_in(3)
     integer, intent(out) :: npeak
@@ -279,8 +283,9 @@ contains
   end subroutine run_real_build
 
   subroutine run_build_mode(ctx)
-    !! The real build: a case build and one substep on 1 GPU in this process,
-    !! measured with cudaMemGetInfo. The estimate stands when the
+    !! The real build: a case build and one substep (two on OpenMP) on 1 GPU
+    !! in this process, measured with cudaMemGetInfo. The estimate stands
+    !! when the
     !! num_gpus=1 row is DOES_NOT_FIT or the inputs are not valid.
     type(memcheck_ctx_t), intent(inout) :: ctx
     real(dp) :: used_gib, workspace_gib_measured
