@@ -29,11 +29,15 @@ module m_omptgt_dist_reduced
   public :: solve_reduced_exact_omptgt
 
   !> This rank's packed rows and the gathered rows of every rank, kept
-  !! between calls so that the solve every step does not allocate. They only
-  !! grow: the number of lines differs between the decomposed directions,
-  !! and the kernels and the gather use only the first 2*nl and 2*nl*np
+  !! between calls so that the solve every step does not allocate. Each only
+  !! grows, on its own: one decomposed direction can have more lines and
+  !! another more lines times ranks, and the kernels and the gather use only
+  !! the first 2*nl and 2*nl*np
   real(dp), pointer, contiguous, save :: send_rows(:) => null(), &
                                          all_rows(:) => null()
+  !> The requests of the gather, kept for the same reason. An automatic
+  !! array would not do: nvfortran puts those on the heap as well
+  integer, allocatable, save :: req(:)
 
 contains
 
@@ -52,7 +56,7 @@ contains
     integer, intent(in) :: dir, n_groups
 
     integer :: np, nl, me, comm, p, n_req, ierr
-    integer, allocatable :: req(:)
+    logical :: grow_send, grow_all
     integer, parameter :: tag = 0
 
     np = par%nproc_dir(dir)
@@ -62,18 +66,22 @@ contains
       call abort_run('solve_reduced_exact_omptgt: the reduced system was '// &
                      'not factorised for this rank layout.')
 
-    if (associated(send_rows)) then
-      if (size(send_rows) < 2*nl .or. size(all_rows) < 2*nl*np) then
-        ! The previous solve_reduced_lines may still be reading all_rows
-        ! (see device_sync), and omp_target_free need not wait for it
-        call device_sync()
+    grow_send = .not. associated(send_rows)
+    if (.not. grow_send) grow_send = size(send_rows) < 2*nl
+    grow_all = .not. associated(all_rows)
+    if (.not. grow_all) grow_all = size(all_rows) < 2*nl*np
+    if (grow_send .or. grow_all) then
+      ! The previous solve_reduced_lines may still be reading all_rows
+      ! (see device_sync), and omp_target_free need not wait for it
+      call device_sync()
+      if (grow_send) then
         call dev_free(send_rows)
-        call dev_free(all_rows)
+        call dev_alloc(send_rows, 2*nl)
       end if
-    end if
-    if (.not. associated(send_rows)) then
-      call dev_alloc(send_rows, 2*nl)
-      call dev_alloc(all_rows, 2*nl*np)
+      if (grow_all) then
+        call dev_free(all_rows)
+        call dev_alloc(all_rows, 2*nl*np)
+      end if
     end if
 
     me = tdsops%reduced%me
@@ -88,7 +96,10 @@ contains
     call memcpy_d2d(c_loc(all_rows(2*nl*me + 1)), c_loc(send_rows), 2*nl)
 
 #ifdef MPI
-    allocate (req(2*(np - 1)))
+    if (allocated(req)) then
+      if (size(req) < 2*(np - 1)) deallocate (req)
+    end if
+    if (.not. allocated(req)) allocate (req(2*(np - 1)))
     n_req = 0
     do p = 0, np - 1
       if (p == me) cycle
