@@ -766,13 +766,17 @@ contains
     real(dp), device, pointer, dimension(:, :, :) :: u_o_d, u_i_d, u_temp_d
     class(field_t), pointer :: u_temp
     type(dim3) :: blocks, threads
-    integer :: nx_padded, ny_padded, nz_padded
-    integer, dimension(3) :: dims_padded
+    integer :: nx_padded, ny_padded, nz_padded, nx_real, ny_real
+    integer, dimension(3) :: dims_padded, dims
 
     call resolve_field_t(u_o_d, u_o)
     call resolve_field_t(u_i_d, u_i)
 
     dims_padded = self%allocator%get_padded_dims(DIR_C)
+    ! Unpadded extents: the kernels write zero to the x/y padding (#519)
+    dims = self%mesh%get_dims(VERT)
+    nx_real = dims(1)
+    ny_real = dims(2)
     nx_padded = dims_padded(1)
     ny_padded = dims_padded(2)
     nz_padded = dims_padded(3)
@@ -781,33 +785,40 @@ contains
     case (RDR_X2Y)
       blocks = dim3(nx_padded/SZ, nz_padded, ny_padded/SZ)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2y<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      call reorder_x2y<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
     case (RDR_X2Z)
       blocks = dim3(nx_padded, ny_padded/SZ, 1)
       threads = dim3(SZ, 1, 1)
-      call reorder_x2z<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      call reorder_x2z<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
     case (RDR_Y2X)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_y2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      call reorder_y2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
     case (RDR_Y2Z)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
       call reorder_y2z<<<blocks, threads>>>(u_o_d, u_i_d, & !&
-                                            nx_padded, nz_padded)
+                                            nx_padded, nz_padded, &
+                                            nx_real, ny_real)
     case (RDR_Z2X)
       blocks = dim3(nx_padded, ny_padded/SZ, 1)
       threads = dim3(SZ, 1, 1)
-      call reorder_z2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      call reorder_z2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
     case (RDR_Z2Y)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
       call reorder_z2y<<<blocks, threads>>>(u_o_d, u_i_d, & !&
-                                            nx_padded, nz_padded)
+                                            nx_padded, nz_padded, &
+                                            nx_real, ny_real)
     case (RDR_C2X)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_c2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      call reorder_c2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
     case (RDR_C2Y)
       ! First reorder from C to X, then from X to Y
       u_temp => self%allocator%get_block(DIR_X)
@@ -815,11 +826,13 @@ contains
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_c2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded) !&
+      call reorder_c2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
       blocks = dim3(nx_padded/SZ, nz_padded, ny_padded/SZ)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2y<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded) !&
+      call reorder_x2y<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
       call self%allocator%release_block(u_temp)
     case (RDR_C2Z)
@@ -829,17 +842,20 @@ contains
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_c2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded) !&
+      call reorder_c2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
       blocks = dim3(nx_padded, ny_padded/SZ, 1)
       threads = dim3(SZ, 1, 1)
-      call reorder_x2z<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded) !&
+      call reorder_x2z<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
       call self%allocator%release_block(u_temp)
     case (RDR_X2C)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
     case (RDR_Y2C)
       ! First reorder from Y to X, then from X to C
       u_temp => self%allocator%get_block(DIR_X)
@@ -847,9 +863,11 @@ contains
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_y2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded) !&
+      call reorder_y2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
-      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded) !&
+      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
       call self%allocator%release_block(u_temp)
     case (RDR_Z2C)
@@ -859,11 +877,13 @@ contains
 
       blocks = dim3(nx_padded, ny_padded/SZ, 1)
       threads = dim3(SZ, 1, 1)
-      call reorder_z2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded) !&
+      call reorder_z2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
       threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded) !&
+      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded, & !&
+                                            nx_real, ny_real)
 
       call self%allocator%release_block(u_temp)
     case default
@@ -884,16 +904,21 @@ contains
 
     real(dp), device, pointer, dimension(:, :, :) :: u_d, u_y_d
     type(dim3) :: blocks, threads
-    integer, dimension(3) :: dims_padded
+    integer, dimension(3) :: dims_padded, dims
+    integer :: nx_real, ny_real
 
     call resolve_field_t(u_d, u)
     call resolve_field_t(u_y_d, u_y)
 
     dims_padded = self%allocator%get_padded_dims(DIR_C)
+    dims = self%mesh%get_dims(VERT)
+    nx_real = dims(1)
+    ny_real = dims(2)
 
     blocks = dim3(dims_padded(1)/SZ, dims_padded(2)/SZ, dims_padded(3))
     threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-    call sum_yintox<<<blocks, threads>>>(u_d, u_y_d, dims_padded(3)) !&
+    call sum_yintox<<<blocks, threads>>>(u_d, u_y_d, dims_padded(3), & !&
+                                         nx_real, ny_real)
 
   end subroutine sum_yintox_cuda
 
@@ -906,16 +931,21 @@ contains
 
     real(dp), device, pointer, dimension(:, :, :) :: u_d, u_z_d
     type(dim3) :: blocks, threads
-    integer, dimension(3) :: dims_padded
+    integer, dimension(3) :: dims_padded, dims
+    integer :: nx_real, ny_real
 
     call resolve_field_t(u_d, u)
     call resolve_field_t(u_z_d, u_z)
 
     dims_padded = self%allocator%get_padded_dims(DIR_C)
+    dims = self%mesh%get_dims(VERT)
+    nx_real = dims(1)
+    ny_real = dims(2)
 
     blocks = dim3(dims_padded(1), dims_padded(2)/SZ, 1)
     threads = dim3(SZ, 1, 1)
-    call sum_zintox<<<blocks, threads>>>(u_d, u_z_d, dims_padded(3)) !&
+    call sum_zintox<<<blocks, threads>>>(u_d, u_z_d, dims_padded(3), & !&
+                                         nx_real, ny_real)
 
   end subroutine sum_zintox_cuda
 

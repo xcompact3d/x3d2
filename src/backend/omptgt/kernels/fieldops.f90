@@ -1005,6 +1005,9 @@ contains
   !   DIR_Y: u(lane(x), y, block(x) + (z - 1)*nx/SZ)
   !   DIR_Z: u(lane(x), z, block(x) + (y - 1)*nx/SZ)
   !   DIR_C: u(x, y, z)
+  ! Points in the x/y padding (x > nx_real or y > ny_real, the unpadded
+  ! local extents) are written as zero rather than gathered, so stale data
+  ! in the padding never travels between layouts (#519).
   ! Each kernel walks its output in storage order, so the writes are
   ! coalesced, and gathers the input through `offset`. The gather is strided
   ! only where the fast index changes (to or from DIR_X), and those strides
@@ -1033,46 +1036,50 @@ contains
     end select
   end function offset
 
-  subroutine reorder(u_o, u_i, dir_from, dir_to, cart_padded)
+  subroutine reorder(u_o, u_i, dir_from, dir_to, cart_padded, cart_dims)
     !! Reorders u_i in layout dir_from into u_o in layout dir_to.
 
     real(dp), intent(inout) :: u_o(*)
     real(dp), intent(in) :: u_i(*)
     integer, intent(in) :: dir_from, dir_to
-    integer, intent(in) :: cart_padded(3)
+    integer, intent(in) :: cart_padded(3) ! padded Cartesian extents
+    integer, intent(in) :: cart_dims(3)   ! unpadded Cartesian extents
 
-    integer :: nx, ny, nz
+    integer :: nx, ny, nz, nx_real, ny_real
 
     nx = cart_padded(1); ny = cart_padded(2); nz = cart_padded(3)
+    nx_real = cart_dims(1); ny_real = cart_dims(2)
 
     select case (dir_to)
     case (DIR_X)
-      call gather_x(u_o, u_i, dir_from, .false., nx, ny, nz)
+      call gather_x(u_o, u_i, dir_from, .false., nx, ny, nz, &
+                    nx_real, ny_real)
     case (DIR_Y)
-      call gather_y(u_o, u_i, dir_from, nx, ny, nz)
+      call gather_y(u_o, u_i, dir_from, nx, ny, nz, nx_real, ny_real)
     case (DIR_Z)
-      call gather_z(u_o, u_i, dir_from, nx, ny, nz)
+      call gather_z(u_o, u_i, dir_from, nx, ny, nz, nx_real, ny_real)
     case default
-      call gather_c(u_o, u_i, dir_from, nx, ny, nz)
+      call gather_c(u_o, u_i, dir_from, nx, ny, nz, nx_real, ny_real)
     end select
 
   end subroutine reorder
 
-  subroutine sum_intox(u, u_d, dir_from, cart_padded)
+  subroutine sum_intox(u, u_d, dir_from, cart_padded, cart_dims)
     !! u += u_d, where u is DIR_X and u_d the same field in layout dir_from.
     real(dp), intent(inout) :: u(*)
     real(dp), intent(in) :: u_d(*)
     integer, intent(in) :: dir_from
-    integer, intent(in) :: cart_padded(3)
+    integer, intent(in) :: cart_padded(3), cart_dims(3)
 
     call gather_x(u, u_d, dir_from, .true., cart_padded(1), &
-                  cart_padded(2), cart_padded(3))
+                  cart_padded(2), cart_padded(3), cart_dims(1), cart_dims(2))
 
   end subroutine sum_intox
 
-  subroutine gather_x(u_o, u_i, dir_from, accumulate, nx, ny, nz)
+  subroutine gather_x(u_o, u_i, dir_from, accumulate, nx, ny, nz, &
+                      nx_real, ny_real)
     !! Writes (or with `accumulate` adds) u_i into the DIR_X field u_o.
-    integer, intent(in) :: dir_from, nx, ny, nz
+    integer, intent(in) :: dir_from, nx, ny, nz, nx_real, ny_real
     logical, intent(in) :: accumulate
     real(dp), intent(inout) :: u_o(SZ, nx, ny/SZ*nz)
     real(dp), intent(in) :: u_i(nx*ny*nz)
@@ -1085,7 +1092,9 @@ contains
       do yb = 1, ny/SZ
         do x = 1, nx
           do lane = 1, SZ
-            if (accumulate) then
+            if (x > nx_real .or. (yb - 1)*SZ + lane > ny_real) then
+              u_o(lane, x, yb + (z - 1)*(ny/SZ)) = 0._dp
+            else if (accumulate) then
               u_o(lane, x, yb + (z - 1)*(ny/SZ)) = &
                 u_o(lane, x, yb + (z - 1)*(ny/SZ)) &
                 + u_i(offset(dir_from, x, (yb - 1)*SZ + lane, z, nx, ny, nz))
@@ -1101,8 +1110,8 @@ contains
 
   end subroutine gather_x
 
-  subroutine gather_y(u_o, u_i, dir_from, nx, ny, nz)
-    integer, intent(in) :: dir_from, nx, ny, nz
+  subroutine gather_y(u_o, u_i, dir_from, nx, ny, nz, nx_real, ny_real)
+    integer, intent(in) :: dir_from, nx, ny, nz, nx_real, ny_real
     real(dp), intent(inout) :: u_o(SZ, ny, nx/SZ*nz)
     real(dp), intent(in) :: u_i(nx*ny*nz)
 
@@ -1114,8 +1123,12 @@ contains
       do xb = 1, nx/SZ
         do y = 1, ny
           do lane = 1, SZ
-            u_o(lane, y, xb + (z - 1)*(nx/SZ)) = &
-              u_i(offset(dir_from, (xb - 1)*SZ + lane, y, z, nx, ny, nz))
+            if ((xb - 1)*SZ + lane > nx_real .or. y > ny_real) then
+              u_o(lane, y, xb + (z - 1)*(nx/SZ)) = 0._dp
+            else
+              u_o(lane, y, xb + (z - 1)*(nx/SZ)) = &
+                u_i(offset(dir_from, (xb - 1)*SZ + lane, y, z, nx, ny, nz))
+            end if
           end do
         end do
       end do
@@ -1124,11 +1137,11 @@ contains
 
   end subroutine gather_y
 
-  subroutine gather_z(u_o, u_i, dir_from, nx, ny, nz)
+  subroutine gather_z(u_o, u_i, dir_from, nx, ny, nz, nx_real, ny_real)
     !! The y lane runs just outside the x lane, rather than y outermost, so
     !! the SZ x SZ tile a DIR_X input is gathered from is read by
     !! neighbouring threads while it is still in cache.
-    integer, intent(in) :: dir_from, nx, ny, nz
+    integer, intent(in) :: dir_from, nx, ny, nz, nx_real, ny_real
     real(dp), intent(inout) :: u_o(SZ, nz, nx/SZ*ny)
     real(dp), intent(in) :: u_i(nx*ny*nz)
 
@@ -1141,9 +1154,14 @@ contains
         do xb = 1, nx/SZ
           do y_lane = 1, SZ
             do lane = 1, SZ
-              u_o(lane, z, xb + ((yb - 1)*SZ + y_lane - 1)*(nx/SZ)) = &
-                u_i(offset(dir_from, (xb - 1)*SZ + lane, &
-                           (yb - 1)*SZ + y_lane, z, nx, ny, nz))
+              if ((xb - 1)*SZ + lane > nx_real .or. &
+                  (yb - 1)*SZ + y_lane > ny_real) then
+                u_o(lane, z, xb + ((yb - 1)*SZ + y_lane - 1)*(nx/SZ)) = 0._dp
+              else
+                u_o(lane, z, xb + ((yb - 1)*SZ + y_lane - 1)*(nx/SZ)) = &
+                  u_i(offset(dir_from, (xb - 1)*SZ + lane, &
+                             (yb - 1)*SZ + y_lane, z, nx, ny, nz))
+              end if
             end do
           end do
         end do
@@ -1153,8 +1171,8 @@ contains
 
   end subroutine gather_z
 
-  subroutine gather_c(u_o, u_i, dir_from, nx, ny, nz)
-    integer, intent(in) :: dir_from, nx, ny, nz
+  subroutine gather_c(u_o, u_i, dir_from, nx, ny, nz, nx_real, ny_real)
+    integer, intent(in) :: dir_from, nx, ny, nz, nx_real, ny_real
     real(dp), intent(inout) :: u_o(nx, ny, nz)
     real(dp), intent(in) :: u_i(nx*ny*nz)
 
@@ -1165,7 +1183,11 @@ contains
     do z = 1, nz
       do y = 1, ny
         do x = 1, nx
-          u_o(x, y, z) = u_i(offset(dir_from, x, y, z, nx, ny, nz))
+          if (x > nx_real .or. y > ny_real) then
+            u_o(x, y, z) = 0._dp
+          else
+            u_o(x, y, z) = u_i(offset(dir_from, x, y, z, nx, ny, nz))
+          end if
         end do
       end do
     end do
