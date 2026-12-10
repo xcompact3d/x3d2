@@ -4,6 +4,12 @@ module m_cuda_kernels_reorder
   use m_common, only: dp, sp
   use m_cuda_common, only: SZ
 
+  !> Threads per block in x and y of the tiled reorder kernels, which every
+  !> launch in reorder_cuda and sum_yintox_cuda uses. A compile-time stride
+  !> lets the tile loops unroll; with the runtime blockDim stride the
+  !> kernels ran up to 2.4x slower.
+  integer, parameter :: TB = min(SZ, 32)
+
 contains
 
   attributes(global) subroutine reorder_c2x(u_x, u_c, nz, nx_real, ny_real)
@@ -20,8 +26,8 @@ contains
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_c(i + ii + (b_i - 1)*SZ, j + jj + (b_j - 1)*SZ, b_k)
       end do
@@ -30,8 +36,8 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
         if (ic <= nx_real .and. jc <= ny_real) then
@@ -59,8 +65,8 @@ contains
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_x(i + ii, j + jj + (b_i - 1)*SZ, b_k + (b_j - 1)*nz)
       end do
@@ -69,8 +75,8 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         ic = i + ii + (b_i - 1)*SZ
         jc = j + jj + (b_j - 1)*SZ
         if (ic <= nx_real .and. jc <= ny_real) then
@@ -203,8 +209,8 @@ contains
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_x(i + ii, j + jj + (b_i - 1)*SZ, b_j + (b_k - 1)*nz)
       end do
@@ -213,8 +219,8 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         ic = i + ii + (b_i - 1)*SZ
         jc = j + jj + (b_k - 1)*SZ
         if (ic <= nx_real .and. jc <= ny_real) then
@@ -269,8 +275,8 @@ contains
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_i - 1)*nz + b_k)
       end do
@@ -279,8 +285,8 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
         if (ic <= nx_real .and. jc <= ny_real) then
@@ -308,8 +314,8 @@ contains
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_i - 1)*nz + b_k)
       end do
@@ -318,8 +324,8 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
         if (ic <= nx_real .and. jc <= ny_real) then
@@ -374,8 +380,8 @@ contains
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_z(i + ii, b_k, (b_i - 1)*SZ + j + jj + (b_j - 1)*nx)
       end do
@@ -384,8 +390,8 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         ic = i + ii + (b_i - 1)*SZ
         jc = j + jj + (b_j - 1)*SZ
         if (ic <= nx_real .and. jc <= ny_real) then
@@ -413,8 +419,8 @@ contains
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_y(i + ii, (b_j - 1)*SZ + j + jj, b_k + nz*(b_i - 1))
       end do
@@ -423,8 +429,8 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, blockDim%y
-      do ii = 0, SZ - 1, blockDim%x
+    do jj = 0, SZ - 1, TB
+      do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
         if (ic <= nx_real .and. jc <= ny_real) then

@@ -500,7 +500,7 @@ contains
     integer :: i, j, k
     integer :: out_i, out_j, out_k
     integer :: base_i, base_j, base_k, str_i, str_j, str_k
-    integer :: c_i, c_j, c_k, cbase_i, cbase_j, cstr_i, cstr_j
+    integer :: c_k, cbase_i, cbase_j, cstr_i, cstr_j, n_valid
     integer :: dir_from, dir_to
 
     dims = self%allocator%get_padded_dims(u%dir)
@@ -512,16 +512,18 @@ contains
     ! dimension is SZ (a directional field): then the index stays within one
     ! SZ block and never crosses a mod/division boundary, so evaluate the map
     ! at i=1 and i=2 once per (j, k) to recover the base and stride, then run a
-    ! plain inner loop with no per element index call. The Cartesian index of
-    ! the input, used for the padding test, is affine in the same way. For a
+    ! plain inner loop with no per element index call. Along the SZ lanes
+    ! only one Cartesian coordinate of the input changes, with stride 1, so
+    ! the lanes outside the padding are a prefix of length n_valid: copy
+    ! those and zero the rest, with no test inside the loops. For a
     ! DIR_C input the leading dimension is nx_padded, the single block
     ! assumption fails (e.g. RDR_C2Z), so fall back to the exact per element
     ! map there.
     if (dims(1) == SZ) then
       !$omp parallel do collapse(2) &
       !$omp private(i, out_i, out_j, out_k, base_i, base_j, base_k, &
-      !$omp         str_i, str_j, str_k, c_i, c_j, c_k, cbase_i, cbase_j, &
-      !$omp         cstr_i, cstr_j)
+      !$omp         str_i, str_j, str_k, c_k, cbase_i, cbase_j, &
+      !$omp         cstr_i, cstr_j, n_valid)
       do k = 1, dims(3)
         do j = 1, dims(2)
           call get_index_reordering(base_i, base_j, base_k, 1, j, k, &
@@ -534,35 +536,38 @@ contains
           call get_index_ijk(cstr_i, cstr_j, c_k, 2, j, k, dir_from, SZ, &
                              cart_padded(1), cart_padded(2), cart_padded(3))
           cstr_i = cstr_i - cbase_i; cstr_j = cstr_j - cbase_j
-          do i = 1, dims(1)
+          n_valid = min(n_valid_lanes(cbase_i, cstr_i, cart_dims(1)), &
+                        n_valid_lanes(cbase_j, cstr_j, cart_dims(2)))
+          do i = 1, n_valid
             out_i = base_i + (i - 1)*str_i
             out_j = base_j + (i - 1)*str_j
             out_k = base_k + (i - 1)*str_k
-            c_i = cbase_i + (i - 1)*cstr_i
-            c_j = cbase_j + (i - 1)*cstr_j
-            if (c_i <= cart_dims(1) .and. c_j <= cart_dims(2)) then
-              u_%data(out_i, out_j, out_k) = u%data(i, j, k)
-            else
-              u_%data(out_i, out_j, out_k) = 0._dp
-            end if
+            u_%data(out_i, out_j, out_k) = u%data(i, j, k)
+          end do
+          do i = n_valid + 1, dims(1)
+            out_i = base_i + (i - 1)*str_i
+            out_j = base_j + (i - 1)*str_j
+            out_k = base_k + (i - 1)*str_k
+            u_%data(out_i, out_j, out_k) = 0._dp
           end do
         end do
       end do
       !$omp end parallel do
     else
-      !$omp parallel do private(out_i, out_j, out_k, c_i, c_j, c_k) collapse(2)
+      ! Only a DIR_C input gets here, so (i, j, k) is the Cartesian index
+      !$omp parallel do private(i, out_i, out_j, out_k, n_valid) collapse(2)
       do k = 1, dims(3)
         do j = 1, dims(2)
-          do i = 1, dims(1)
+          n_valid = merge(cart_dims(1), 0, j <= cart_dims(2))
+          do i = 1, n_valid
             call get_index_reordering(out_i, out_j, out_k, i, j, k, &
                                       dir_from, dir_to, SZ, cart_padded)
-            call get_index_ijk(c_i, c_j, c_k, i, j, k, dir_from, SZ, &
-                               cart_padded(1), cart_padded(2), cart_padded(3))
-            if (c_i <= cart_dims(1) .and. c_j <= cart_dims(2)) then
-              u_%data(out_i, out_j, out_k) = u%data(i, j, k)
-            else
-              u_%data(out_i, out_j, out_k) = 0._dp
-            end if
+            u_%data(out_i, out_j, out_k) = u%data(i, j, k)
+          end do
+          do i = n_valid + 1, dims(1)
+            call get_index_reordering(out_i, out_j, out_k, i, j, k, &
+                                      dir_from, dir_to, SZ, cart_padded)
+            u_%data(out_i, out_j, out_k) = 0._dp
           end do
         end do
       end do
@@ -610,7 +615,7 @@ contains
     integer :: i, j, k    ! Working indices
     integer :: ii, jj, kk ! Transpose indices
     integer :: base_i, base_j, base_k, str_i, str_j, str_k
-    integer :: c_i, c_j, c_k, cbase_i, cbase_j, cstr_i, cstr_j
+    integer :: c_i, c_j, c_k, cbase_i, cbase_j, cstr_i, cstr_j, n_valid
 
     dir_from = DIR_X
 
@@ -622,7 +627,7 @@ contains
     if (dims(1) == SZ) then
       !$omp parallel do collapse(2) &
       !$omp private(i, ii, jj, kk, base_i, base_j, base_k, str_i, str_j, &
-      !$omp         str_k, c_i, c_j, c_k, cbase_i, cbase_j, cstr_i, cstr_j)
+      !$omp         str_k, c_k, cbase_i, cbase_j, cstr_i, cstr_j, n_valid)
       do k = 1, dims(3)
         do j = 1, dims(2)
           call get_index_reordering(base_i, base_j, base_k, 1, j, k, &
@@ -635,18 +640,15 @@ contains
           call get_index_ijk(cstr_i, cstr_j, c_k, 2, j, k, dir_from, SZ, &
                              cart_padded(1), cart_padded(2), cart_padded(3))
           cstr_i = cstr_i - cbase_i; cstr_j = cstr_j - cbase_j
-          do i = 1, dims(1)
+          n_valid = min(n_valid_lanes(cbase_i, cstr_i, cart_dims(1)), &
+                        n_valid_lanes(cbase_j, cstr_j, cart_dims(2)))
+          do i = 1, n_valid
             ii = base_i + (i - 1)*str_i
             jj = base_j + (i - 1)*str_j
             kk = base_k + (i - 1)*str_k
-            c_i = cbase_i + (i - 1)*cstr_i
-            c_j = cbase_j + (i - 1)*cstr_j
-            if (c_i <= cart_dims(1) .and. c_j <= cart_dims(2)) then
-              u%data(i, j, k) = u%data(i, j, k) + u_%data(ii, jj, kk)
-            else
-              u%data(i, j, k) = 0._dp
-            end if
+            u%data(i, j, k) = u%data(i, j, k) + u_%data(ii, jj, kk)
           end do
+          u%data(n_valid + 1:dims(1), j, k) = 0._dp
         end do
       end do
       !$omp end parallel do
@@ -671,6 +673,18 @@ contains
     end if
 
   end subroutine sum_intox_omp
+
+  pure integer function n_valid_lanes(c_base, c_str, n) result(n_valid)
+    !! Number of leading lanes of an SZ pencil whose Cartesian coordinate,
+    !! c_base + (lane - 1)*c_str with c_str 0 or 1, is at most n (#519).
+    integer, intent(in) :: c_base, c_str, n
+
+    if (c_str == 0) then
+      n_valid = merge(SZ, 0, c_base <= n)
+    else
+      n_valid = max(0, min(SZ, n - c_base + 1))
+    end if
+  end function n_valid_lanes
 
   subroutine veccopy_omp(self, dst, src)
     implicit none
