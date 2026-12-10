@@ -2,8 +2,21 @@ module m_omp_memcheck_device
   !! The OpenMP host device of x3d2-memcheck: the host memory readings of
   !! Linux, in the procedure set of m_cuda_memcheck_device. The 2decomp
   !! shape functions of the Poisson buffers are here too.
-  use m_common, only: i8, nbytes
+  use m_common, only: dp, i8, nbytes, get_argument, DIR_C
   use m_base_case, only: base_case_t
+  use m_field, only: field_t
+  use m_config, only: domain_config_t, solver_config_t
+  use m_logger, only: log_info
+  use m_mesh, only: mesh_t
+  use m_backend_setup, only: backend_setup_t, poisson_uses_2decomp
+  use m_tdsops, only: dirps_t
+  use m_tdsops_setup, only: allocate_tdsops
+  use m_poisson_fft, only: poisson_fft_t
+#ifdef WITH_2DECOMPFFT
+  use decomp_2d, only: decomp_2d_finalize
+  use decomp_2d_fft, only: decomp_2d_fft_finalize
+  use m_omp_poisson_fft, only: create_omp_poisson_fft
+#endif
   use m_omp_common, only: SZ
   use m_memory_estimate, only: spectral_slab_bytes, stretched_y_matrix_bytes
   use m_poisson_fft, only: spectral_dirs
@@ -23,9 +36,13 @@ module m_omp_memcheck_device
                                   foreign_worst = 0_i8
   logical, save, protected :: foreign_valid = .true.
 
-  !> What one FFT probe returned. The OpenMP device has no probe yet.
+  !> What the FFT probe returned. fft_bytes is the rise of the peak resident
+  !> set size while the Poisson FFT object is built, without the Poisson
+  !> buffers the estimate counts in its spectral term: the 2decomp transpose
+  !> buffers and the FFTW plans.
   type :: probe_result_t
     logical :: ok = .false.
+    integer(i8) :: fft_bytes = 0_i8
     integer(i8) :: worksize = 0_i8, heap = 0_i8, xtdesc = 0_i8, context = 0_i8
     logical :: used_cufftmp = .false.
   end type probe_result_t
@@ -37,6 +54,7 @@ module m_omp_memcheck_device
     integer, public :: full_failed_stat = 0
     integer(i8), public :: plan_need_bytes = 0_i8
     logical, public :: heap_predicted = .false.
+    logical :: full_tried = .false.
     !> The resident set size at init.
     integer(i8) :: start_rss_bytes = 0_i8
   contains
@@ -134,25 +152,158 @@ contains
   end function overhead_floor_bytes
 
   function overhead_query_bytes(self, num_gpus) result(nbytes8)
+    !! The overhead at num_ranks ranks from the full-grid probe, once
+    !! probe_ran: the resident set size at init plus the 2decomp transpose
+    !! buffers and FFTW plans of the probe, which shrink with the pencil as
+    !! the heap of the CUDA probe does.
     class(omp_memcheck_device_t), intent(in) :: self
     integer, intent(in) :: num_gpus
     integer(i8) :: nbytes8
 
-    nbytes8 = self%start_rss_bytes
+    nbytes8 = self%start_rss_bytes + &
+              int(real(self%probe%fft_bytes, dp)/real(num_gpus, dp), i8)
   end function overhead_query_bytes
 
   function probe_ran(self) result(ran)
     class(omp_memcheck_device_t), intent(in) :: self
     logical :: ran
 
-    ran = .false.
+    ran = self%probe%ok
   end function probe_ran
 
   subroutine ensure_probe(self, bc_is_100, bc_is_110, cdims, try_full)
+    !! Runs the FFT probe in this process, once, when try_full is set: the
+    !! Poisson FFT object of the solver on the whole global grid, one rank.
+    !! There is no calibration probe, the first call with try_full false does
+    !! nothing. A probe that cannot read the peak resident set size leaves
+    !! probe_ran false and sets full_failed.
     class(omp_memcheck_device_t), intent(inout) :: self
     logical, intent(in) :: bc_is_100, bc_is_110, try_full
     integer, intent(in) :: cdims(3)
+    type(probe_result_t) :: res
+    integer :: stat
+
+    if (.not. try_full .or. self%full_tried) return
+    self%full_tried = .true.
+    call run_probe(self, bc_is_100, bc_is_110, cdims, res, stat)
+    if (res%ok) then
+      self%probe = res
+    else
+      self%full_failed = .true.
+      self%full_failed_stat = stat
+    end if
   end subroutine ensure_probe
+
+  subroutine run_probe(self, bc_is_100, bc_is_110, cdims, res, stat)
+    !! Builds the Poisson FFT object of the solver for the input file, as
+    !! the solver does: the mesh of the real build, the tdsops and then
+    !! create_omp_poisson_fft. The peak of the resident set size is reset
+    !! just before the object is built and one solve on two zero blocks runs
+    !! after it, so the rise of the peak over the resident set size at that
+    !! point is what the object takes at its peak. The Poisson
+    !! buffers of the spectral term of the estimate are part of that rise,
+    !! and omp_poisson_buffer_bytes for one rank takes them out, so the
+    !! estimate counts them once. The 2decomp state is finalised on return,
+    !! the real build starts it again. stat is 1 when the peak cannot be
+    !! reset or read, and 2 when the build has no 2decomp.
+    class(omp_memcheck_device_t), intent(in) :: self
+    logical, intent(in) :: bc_is_100, bc_is_110
+    integer, intent(in) :: cdims(3)
+    type(probe_result_t), intent(out) :: res
+    integer, intent(out) :: stat
+#ifdef WITH_2DECOMPFFT
+    type(domain_config_t) :: domain_cfg
+    type(solver_config_t) :: solver_cfg
+    type(mesh_t), target :: mesh
+    type(backend_setup_t), target :: setup
+    type(dirps_t), target :: xdirps, ydirps, zdirps
+    class(poisson_fft_t), pointer :: poisson
+    class(field_t), pointer :: f, temp
+    integer(i8) :: rss_before, peak, modelled
+    logical :: bc_is_010, stretched_y
+    character(len=160) :: msg
+    integer :: unit_n, ios
+
+    stat = 0
+    call domain_cfg%read(nml_file=get_argument(1))
+    call solver_cfg%read(nml_file=get_argument(1))
+    mesh = mesh_t(domain_cfg%dims_global, [1, 1, 1], &
+                  domain_cfg%L_global, domain_cfg%BC_x, domain_cfg%BC_y, &
+                  domain_cfg%BC_z, domain_cfg%stretching, domain_cfg%beta, &
+                  use_2decomp=poisson_uses_2decomp( &
+                  solver_cfg%poisson_solver_type))
+    call setup%init(mesh)
+    xdirps%dir = 1
+    ydirps%dir = 2
+    zdirps%dir = 3
+    call allocate_tdsops(xdirps, setup%backend, mesh, &
+                         solver_cfg%der1st_scheme, solver_cfg%der2nd_scheme, &
+                         solver_cfg%interpl_scheme, &
+                         solver_cfg%stagder_scheme, solver_cfg%c_nu, &
+                         solver_cfg%nu0_nu)
+    call allocate_tdsops(ydirps, setup%backend, mesh, &
+                         solver_cfg%der1st_scheme, solver_cfg%der2nd_scheme, &
+                         solver_cfg%interpl_scheme, &
+                         solver_cfg%stagder_scheme, solver_cfg%c_nu, &
+                         solver_cfg%nu0_nu)
+    call allocate_tdsops(zdirps, setup%backend, mesh, &
+                         solver_cfg%der1st_scheme, solver_cfg%der2nd_scheme, &
+                         solver_cfg%interpl_scheme, &
+                         solver_cfg%stagder_scheme, solver_cfg%c_nu, &
+                         solver_cfg%nu0_nu)
+
+    ! The two blocks of one solve, resident before the peak is reset: the
+    ! estimate counts them in its fields term.
+    f => setup%allocator%get_block(DIR_C)
+    temp => setup%allocator%get_block(DIR_C)
+    f%data = 0._dp
+    temp%data = 0._dp
+
+    ! The value 5 of clear_refs resets the peak resident set size.
+    open (newunit=unit_n, file='/proc/self/clear_refs', status='old', &
+          action='write', iostat=ios)
+    if (ios == 0) then
+      write (unit_n, '(a)', iostat=ios) '5'
+      close (unit_n)
+    end if
+    rss_before = read_proc_kb('/proc/self/status', 'VmRSS')
+    if (ios /= 0 .or. rss_before < 0_i8) then
+      stat = 1
+      return
+    end if
+
+    call create_omp_poisson_fft(poisson, mesh, xdirps, ydirps, zdirps, &
+                                solver_cfg%lowmem_fft)
+    ! One solve makes the buffers of the object resident: the pages of an
+    ! allocation count in the resident set size only once they are touched.
+    call poisson%solve_poisson(f, temp)
+    peak = read_proc_kb('/proc/self/status', 'VmHWM')
+    deallocate (poisson)
+    call decomp_2d_fft_finalize()
+    call decomp_2d_finalize()
+    if (peak < 0_i8) then
+      stat = 1
+      return
+    end if
+
+    bc_is_010 = mesh%grid%periodic_BC(1) .and. &
+                .not. mesh%grid%periodic_BC(2) .and. &
+                mesh%grid%periodic_BC(3)
+    stretched_y = bc_is_010 .and. trim(domain_cfg%stretching(2)) /= 'uniform'
+    modelled = omp_poisson_buffer_bytes(bc_is_010, bc_is_100, bc_is_110, &
+                                        stretched_y, cdims, 1)
+    res%fft_bytes = max(peak - rss_before - modelled, 0_i8)
+    res%context = self%start_rss_bytes
+    res%ok = .true.
+    write (msg, '(a,f0.2,a,f0.2,a,f0.2,a)') 'FFT probe: the peak rose by ', &
+      real(peak - rss_before, dp)/1024._dp**3, ' GiB, the Poisson buffers &
+      &are ', real(modelled, dp)/1024._dp**3, ' GiB, 2decomp and FFTW take ', &
+      real(res%fft_bytes, dp)/1024._dp**3, ' GiB.'
+    call log_info(trim(msg))
+#else
+    stat = 2
+#endif
+  end subroutine run_probe
 
   subroutine query_plan_need(self, bc_is_100, bc_is_110, cdims, &
                              spectral_bytes, stat)
