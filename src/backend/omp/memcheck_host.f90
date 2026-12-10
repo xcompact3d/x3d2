@@ -92,6 +92,7 @@ contains
     msg = ''
     self%start_rss_bytes = read_proc_kb('/proc/self/status', 'VmRSS')
     ok = self%start_rss_bytes >= 0_i8 .and. &
+         read_proc_kb('/proc/self/status', 'VmHWM') >= 0_i8 .and. &
          read_proc_kb('/proc/meminfo', 'MemTotal') >= 0_i8
     if (.not. ok) msg = 'x3d2-memcheck: /proc/self/status or /proc/meminfo &
                         &is not readable (Linux only)'
