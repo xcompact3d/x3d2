@@ -38,8 +38,8 @@ module m_omp_memcheck_device
 
   !> What the FFT probe returned. fft_bytes is the rise of the peak resident
   !> set size while the Poisson FFT object is built, without the Poisson
-  !> buffers the estimate counts in its spectral term: the 2decomp transpose
-  !> buffers and the FFTW plans.
+  !> buffers the estimate counts in its spectral term: the FFT work arrays
+  !> and the FFTW plans.
   type :: probe_result_t
     logical :: ok = .false.
     integer(i8) :: fft_bytes = 0_i8
@@ -153,8 +153,8 @@ contains
 
   function overhead_query_bytes(self, num_gpus) result(nbytes8)
     !! The overhead at num_ranks ranks from the full-grid probe, once
-    !! probe_ran: the resident set size at init plus the 2decomp transpose
-    !! buffers and FFTW plans of the probe, which shrink with the pencil as
+    !! probe_ran: the resident set size at init plus the FFT work arrays
+    !! and FFTW plans of the probe, which shrink with the pencil as
     !! the heap of the CUDA probe does.
     class(omp_memcheck_device_t), intent(in) :: self
     integer, intent(in) :: num_gpus
@@ -437,8 +437,9 @@ contains
     result(nbytes8)
     !! The Poisson buffers of the OpenMP solver for nproc_dir = [1, 1,
     !! num_ranks]: c_x and waves, the pair buffers of the y-pencil when the z
-    !! split has more than one rank, and the real buffers of the BC. The
-    !! 2decomp transpose buffers and the FFTW plans stay out of this term.
+    !! split has more than one rank, and the real buffers of the BC. On more
+    !! than one rank it holds the 2decomp work1_c and work2_c too, which the
+    !! transposes skip on one rank. The FFTW plans stay out of this term.
     logical, intent(in) :: bc_is_010, bc_is_100, bc_is_11x, stretched_y
     integer, intent(in) :: cdims(3), num_ranks
     integer(i8) :: nbytes8
@@ -450,6 +451,7 @@ contains
     n_spec = omp_fft_spectral_dims(bc_is_100, bc_is_11x, cdims, num_ranks)
     slab = spectral_slab_bytes(n_spec)
     nbytes8 = 2_i8*slab
+    if (num_ranks > 1) nbytes8 = nbytes8 + 2_i8*slab
 
     ! The y-pencil of the spectral slab: dim2 whole, dim3 split.
     ! dim2 of the spectral layout stays whole in the y-pencil.
