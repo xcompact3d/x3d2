@@ -55,9 +55,13 @@ module m_cuda_backend
   use m_cuda_kernels_reorder, only: reorder_x2y, reorder_x2z, reorder_y2x, &
                                     reorder_y2z, reorder_z2x, reorder_z2y, &
                                     reorder_c2x, reorder_x2c, &
+                                    reorder_x2y_edge, reorder_y2x_edge, &
+                                    reorder_y2z_edge, reorder_z2y_edge, &
+                                    reorder_c2x_edge, reorder_x2c_edge, &
                                     pack_x2c_dp, pack_x2c_sp, &
                                     pack_c_dp, pack_c_sp, &
-                                    sum_yintox, sum_zintox
+                                    sum_yintox, sum_yintox_edge, sum_zintox, &
+                                    TB, TB_PACK_Y
   use m_logger, only: abort_run
   use m_cuda_errors, only: check_cuda
 
@@ -285,7 +289,7 @@ contains
       blocks = dim3((dims(1) + SZ - 1)/SZ, (dims(2) + SZ - 1)/SZ, dims(3))
       ! The kernels stride over the SZ x SZ tile by blockDim, so a short
       ! block is enough; 32 x 32 exceeds the register budget per block.
-      threads = dim3(min(SZ, 32), min(SZ, 8), 1)
+      threads = dim3(TB, TB_PACK_Y, 1)
       if (to_sp) then
         call pack_x2c_sp<<<blocks, threads>>>(out_sp, f_d, dims(1), & !&
                                               dims(2), dims_padded(3))
@@ -784,9 +788,8 @@ contains
     select case (direction)
     case (RDR_X2Y)
       blocks = dim3(nx_padded/SZ, nz_padded, ny_padded/SZ)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2y<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_X2Y, u_o_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
     case (RDR_X2Z)
       blocks = dim3(nx_padded, ny_padded/SZ, 1)
       threads = dim3(SZ, 1, 1)
@@ -794,15 +797,12 @@ contains
                                             nx_real, ny_real)
     case (RDR_Y2X)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_y2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_Y2X, u_o_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
     case (RDR_Y2Z)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_y2z<<<blocks, threads>>>(u_o_d, u_i_d, & !&
-                                            nx_padded, nz_padded, &
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_Y2Z, u_o_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
     case (RDR_Z2X)
       blocks = dim3(nx_padded, ny_padded/SZ, 1)
       threads = dim3(SZ, 1, 1)
@@ -810,29 +810,24 @@ contains
                                             nx_real, ny_real)
     case (RDR_Z2Y)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_z2y<<<blocks, threads>>>(u_o_d, u_i_d, & !&
-                                            nx_padded, nz_padded, &
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_Z2Y, u_o_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
     case (RDR_C2X)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_c2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_C2X, u_o_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
     case (RDR_C2Y)
       ! First reorder from C to X, then from X to Y
       u_temp => self%allocator%get_block(DIR_X)
       call resolve_field_t(u_temp_d, u_temp)
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_c2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_C2X, u_temp_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
 
       blocks = dim3(nx_padded/SZ, nz_padded, ny_padded/SZ)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2y<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_X2Y, u_o_d, u_temp_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
 
       call self%allocator%release_block(u_temp)
     case (RDR_C2Z)
@@ -841,9 +836,8 @@ contains
       call resolve_field_t(u_temp_d, u_temp)
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_c2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_C2X, u_temp_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
 
       blocks = dim3(nx_padded, ny_padded/SZ, 1)
       threads = dim3(SZ, 1, 1)
@@ -853,21 +847,19 @@ contains
       call self%allocator%release_block(u_temp)
     case (RDR_X2C)
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_X2C, u_o_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
     case (RDR_Y2C)
       ! First reorder from Y to X, then from X to C
       u_temp => self%allocator%get_block(DIR_X)
       call resolve_field_t(u_temp_d, u_temp)
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_y2x<<<blocks, threads>>>(u_temp_d, u_i_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_Y2X, u_temp_d, u_i_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
 
-      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_X2C, u_o_d, u_temp_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
 
       call self%allocator%release_block(u_temp)
     case (RDR_Z2C)
@@ -881,9 +873,8 @@ contains
                                             nx_real, ny_real)
 
       blocks = dim3(nx_padded/SZ, ny_padded/SZ, nz_padded)
-      threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-      call reorder_x2c<<<blocks, threads>>>(u_o_d, u_temp_d, nz_padded, & !&
-                                            nx_real, ny_real)
+      call launch_tiled(RDR_X2C, u_o_d, u_temp_d, blocks, nx_padded, &
+                        nz_padded, nx_real, ny_real)
 
       call self%allocator%release_block(u_temp)
     case default
@@ -903,7 +894,7 @@ contains
     class(field_t), intent(in) :: u_y
 
     real(dp), device, pointer, dimension(:, :, :) :: u_d, u_y_d
-    type(dim3) :: blocks, threads
+    type(dim3) :: blocks
     integer, dimension(3) :: dims_padded, dims
     integer :: nx_real, ny_real
 
@@ -916,9 +907,8 @@ contains
     ny_real = dims(2)
 
     blocks = dim3(dims_padded(1)/SZ, dims_padded(2)/SZ, dims_padded(3))
-    threads = dim3(min(SZ, 32), min(SZ, 32), 1)
-    call sum_yintox<<<blocks, threads>>>(u_d, u_y_d, dims_padded(3), & !&
-                                         nx_real, ny_real)
+    call launch_tiled(RDR_Y2X, u_d, u_y_d, blocks, dims_padded(1), &
+                      dims_padded(3), nx_real, ny_real, accumulate=.true.)
 
   end subroutine sum_yintox_cuda
 
@@ -948,6 +938,132 @@ contains
                                          nx_real, ny_real)
 
   end subroutine sum_zintox_cuda
+
+  subroutine launch_tiled(rdr, u_o_d, u_i_d, blocks, nx_padded, nz_padded, &
+                          nx_real, ny_real, accumulate)
+    !! Launches the tiled kernel for reorder rdr (with accumulate, rdr must
+    !! be RDR_Y2X and the kernel is sum_yintox) over the grid `blocks`.
+    !! The tiles clear of the x/y padding run the plain kernel; only the
+    !! last tile column in x and the last tile row in y, which hold the
+    !! padding, run its _edge variant, which writes zero to the padding
+    !! (#519). Testing for the padding inside the plain kernel slowed every
+    !! tile down by up to 10%, even with the test outside the stores.
+    integer, intent(in) :: rdr
+    real(dp), device, dimension(:, :, :), intent(inout) :: u_o_d
+    real(dp), device, dimension(:, :, :), intent(in) :: u_i_d
+    type(dim3), intent(in) :: blocks
+    integer, intent(in) :: nx_padded, nz_padded, nx_real, ny_real
+    logical, optional, intent(in) :: accumulate
+
+    integer :: grid(3), g(3), off(3), iy, nx_in, ny_in
+    logical :: acc
+
+    acc = .false.
+    if (present(accumulate)) acc = accumulate
+
+    ! The x tile index is the grid's x; the y tile index its y, or its z
+    ! for reorder_x2y, which runs (x tiles, z, y tiles).
+    grid = [blocks%x, blocks%y, blocks%z]
+    iy = 2
+    if (rdr == RDR_X2Y) iy = 3
+    nx_in = nx_real/SZ ! tiles with no x padding
+    ny_in = ny_real/SZ ! tiles with no y padding
+
+    g = grid; g(1) = nx_in; g(iy) = ny_in
+    if (all(g > 0)) call launch_tile_kernel(rdr, acc, .false., g, [0, 0, 0], &
+                                            u_o_d, u_i_d, nx_padded, &
+                                            nz_padded, nx_real, ny_real)
+    if (nx_in < grid(1)) then ! last tile column, every y tile
+      g = grid; g(1) = grid(1) - nx_in
+      off = 0; off(1) = nx_in
+      call launch_tile_kernel(rdr, acc, .true., g, off, u_o_d, u_i_d, &
+                              nx_padded, nz_padded, nx_real, ny_real)
+    end if
+    if (ny_in < grid(iy) .and. nx_in > 0) then ! last tile row, less corner
+      g = grid; g(1) = nx_in; g(iy) = grid(iy) - ny_in
+      off = 0; off(iy) = ny_in
+      call launch_tile_kernel(rdr, acc, .true., g, off, u_o_d, u_i_d, &
+                              nx_padded, nz_padded, nx_real, ny_real)
+    end if
+
+  end subroutine launch_tiled
+
+  subroutine launch_tile_kernel(rdr, acc, edge, g, off, u_o_d, u_i_d, &
+                                nx_padded, nz_padded, nx_real, ny_real)
+    !! Launches one tiled kernel, or its _edge variant, on the grid g
+    integer, intent(in) :: rdr, g(3), off(3)
+    logical, intent(in) :: acc, edge
+    real(dp), device, dimension(:, :, :), intent(inout) :: u_o_d
+    real(dp), device, dimension(:, :, :), intent(in) :: u_i_d
+    integer, intent(in) :: nx_padded, nz_padded, nx_real, ny_real
+
+    type(dim3) :: blocks, threads
+
+    blocks = dim3(g(1), g(2), g(3))
+    threads = dim3(TB, TB, 1)
+
+    if (acc) then
+      if (edge) then
+        call sum_yintox_edge<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nz_padded, nx_real, ny_real, off(1), off(2), off(3))
+      else
+        call sum_yintox<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      end if
+      return
+    end if
+
+    select case (rdr)
+    case (RDR_C2X)
+      if (edge) then
+        call reorder_c2x_edge<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nz_padded, nx_real, ny_real, off(1), off(2), off(3))
+      else
+        call reorder_c2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      end if
+    case (RDR_X2C)
+      if (edge) then
+        call reorder_x2c_edge<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nz_padded, nx_real, ny_real, off(1), off(2), off(3))
+      else
+        call reorder_x2c<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      end if
+    case (RDR_X2Y)
+      if (edge) then
+        call reorder_x2y_edge<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nz_padded, nx_real, ny_real, off(1), off(2), off(3))
+      else
+        call reorder_x2y<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      end if
+    case (RDR_Y2X)
+      if (edge) then
+        call reorder_y2x_edge<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nz_padded, nx_real, ny_real, off(1), off(2), off(3))
+      else
+        call reorder_y2x<<<blocks, threads>>>(u_o_d, u_i_d, nz_padded) !&
+      end if
+    case (RDR_Y2Z)
+      if (edge) then
+        call reorder_y2z_edge<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nx_padded, nz_padded, nx_real, ny_real, &
+          off(1), off(2), off(3))
+      else
+        call reorder_y2z<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nx_padded, nz_padded)
+      end if
+    case (RDR_Z2Y)
+      if (edge) then
+        call reorder_z2y_edge<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nx_padded, nz_padded, nx_real, ny_real, &
+          off(1), off(2), off(3))
+      else
+        call reorder_z2y<<<blocks, threads>>>( & !&
+          u_o_d, u_i_d, nx_padded, nz_padded)
+      end if
+    case default
+      call abort_run('No tiled kernel for this reorder direction.')
+    end select
+
+  end subroutine launch_tile_kernel
 
   subroutine veccopy_cuda(self, dst, src)
     implicit none

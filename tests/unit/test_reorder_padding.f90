@@ -17,8 +17,10 @@ program test_reorder_padding
 
   implicit none
 
-  ! nx and ny are not multiples of any SZ, so both are padded
-  integer, parameter :: nx = 17, ny = 19
+  ! nx and ny are not multiples of any SZ, so both are padded, and they
+  ! span several SZ blocks, so both the interior blocks and the partly
+  ! padded last block of each direction are exercised
+  integer, parameter :: nx = 81, ny = 70
   real(dp), parameter :: stale = 7._dp
 
   type(backend_runtime_t), target :: runtime
@@ -80,21 +82,28 @@ contains
   end subroutine fill_raw
 
   subroutine check_raw(f, expect, label)
-    !! Every entry of f is 0 or expect, and expect appears n_real times
+    !! Every entry of f is 0 or expect, expect appears n_real times, and
+    !! every point of the unpadded grid holds expect. Together these say
+    !! that the grid points hold expect and the padding holds 0.
     class(field_t), intent(in) :: f
     real(dp), intent(in) :: expect
     character(len=*), intent(in) :: label
 
-    real(dp), allocatable :: data(:, :, :)
+    real(dp), allocatable :: data(:, :, :), cart(:, :, :)
     integer :: d(3)
     logical :: check_pass
+
+    d = backend%allocator%get_padded_dims(DIR_C)
+    allocate (cart(d(1), d(2), d(3)))
+    call backend%get_field_data(cart, f) ! in Cartesian order
 
     d = backend%allocator%get_padded_dims(f%dir)
     allocate (data(d(1), d(2), d(3)))
     call backend%get_field_data(data, f, f%dir)
 
     check_pass = all(data == 0._dp .or. data == expect) &
-                 .and. count(data == expect) == n_real
+                 .and. count(data == expect) == n_real &
+                 .and. all(cart(1:dims(1), 1:dims(2), 1:dims(3)) == expect)
     call global_all(check_pass)
     test_pass = test_pass .and. check_pass
 

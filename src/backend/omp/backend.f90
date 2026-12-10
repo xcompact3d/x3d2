@@ -11,7 +11,7 @@ module m_omp_backend
                       X_FACE, Y_FACE, Z_FACE, VERT, BC_DIRICHLET
   use m_field, only: field_t
   use m_mesh, only: mesh_t
-  use m_ordering, only: get_index_reordering, get_index_ijk
+  use m_ordering, only: get_index_reordering
   use m_tdsops, only: dirps_t, tdsops_t
 
   use m_omp_common, only: SZ
@@ -487,9 +487,6 @@ contains
   end subroutine tds_solve_dist
 
   subroutine reorder_omp(self, u_, u, direction)
-    !! Reorders `u` into `u_`. Positions of `u_` in the x/y padding
-    !! (Cartesian i > nx or j > ny) are set to zero rather than copied, so
-    !! stale data in the padding of `u` never reaches the output (#519).
     implicit none
 
     class(omp_backend_t) :: self
@@ -500,30 +497,32 @@ contains
     integer :: i, j, k
     integer :: out_i, out_j, out_k
     integer :: base_i, base_j, base_k, str_i, str_j, str_k
-    integer :: c_k, cbase_i, cbase_j, cstr_i, cstr_j, n_valid
-    integer :: dir_from, dir_to
+    integer :: dir_from, dir_to, n_valid
+    logical :: padded
 
     dims = self%allocator%get_padded_dims(u%dir)
     cart_padded = self%allocator%get_padded_dims(DIR_C)
     cart_dims = self%mesh%get_dims(VERT)
+    padded = any(cart_dims(1:2) /= cart_padded(1:2))
     call get_dirs_from_rdr(dir_from, dir_to, direction)
+
+    ! Points in the x/y padding of the output are written as zero rather
+    ! than copied from the stale padding of the input (#519). Along the
+    ! leading index of the input only one Cartesian coordinate changes, so
+    ! the points outside the padding are its first n_valid entries: copy
+    ! those and zero the rest, with no test inside the loops.
 
     ! The reordering map is affine in the leading index only when that leading
     ! dimension is SZ (a directional field): then the index stays within one
     ! SZ block and never crosses a mod/division boundary, so evaluate the map
     ! at i=1 and i=2 once per (j, k) to recover the base and stride, then run a
-    ! plain inner loop with no per element index call. Along the SZ lanes
-    ! only one Cartesian coordinate of the input changes, with stride 1, so
-    ! the lanes outside the padding are a prefix of length n_valid: copy
-    ! those and zero the rest, with no test inside the loops. For a
-    ! DIR_C input the leading dimension is nx_padded, the single block
-    ! assumption fails (e.g. RDR_C2Z), so fall back to the exact per element
-    ! map there.
+    ! plain inner loop with no per element index call. For a DIR_C input the
+    ! leading dimension is nx_padded, the single block assumption fails (e.g.
+    ! RDR_C2Z), so fall back to the exact per element map there.
     if (dims(1) == SZ) then
       !$omp parallel do collapse(2) &
       !$omp private(i, out_i, out_j, out_k, base_i, base_j, base_k, &
-      !$omp         str_i, str_j, str_k, c_k, cbase_i, cbase_j, &
-      !$omp         cstr_i, cstr_j, n_valid)
+      !$omp         str_i, str_j, str_k, n_valid)
       do k = 1, dims(3)
         do j = 1, dims(2)
           call get_index_reordering(base_i, base_j, base_k, 1, j, k, &
@@ -531,13 +530,9 @@ contains
           call get_index_reordering(str_i, str_j, str_k, 2, j, k, &
                                     dir_from, dir_to, SZ, cart_padded)
           str_i = str_i - base_i; str_j = str_j - base_j; str_k = str_k - base_k
-          call get_index_ijk(cbase_i, cbase_j, c_k, 1, j, k, dir_from, SZ, &
-                             cart_padded(1), cart_padded(2), cart_padded(3))
-          call get_index_ijk(cstr_i, cstr_j, c_k, 2, j, k, dir_from, SZ, &
-                             cart_padded(1), cart_padded(2), cart_padded(3))
-          cstr_i = cstr_i - cbase_i; cstr_j = cstr_j - cbase_j
-          n_valid = min(n_valid_lanes(cbase_i, cstr_i, cart_dims(1)), &
-                        n_valid_lanes(cbase_j, cstr_j, cart_dims(2)))
+          n_valid = dims(1)
+          if (padded) n_valid = n_unpadded(dir_from, j, k, cart_dims, &
+                                           cart_padded)
           do i = 1, n_valid
             out_i = base_i + (i - 1)*str_i
             out_j = base_j + (i - 1)*str_j
@@ -554,11 +549,10 @@ contains
       end do
       !$omp end parallel do
     else
-      ! Only a DIR_C input gets here, so (i, j, k) is the Cartesian index
       !$omp parallel do private(i, out_i, out_j, out_k, n_valid) collapse(2)
       do k = 1, dims(3)
         do j = 1, dims(2)
-          n_valid = merge(cart_dims(1), 0, j <= cart_dims(2))
+          n_valid = n_unpadded(dir_from, j, k, cart_dims, cart_padded)
           do i = 1, n_valid
             call get_index_reordering(out_i, out_j, out_k, i, j, k, &
                                       dir_from, dir_to, SZ, cart_padded)
@@ -602,8 +596,6 @@ contains
   end subroutine sum_zintox_omp
 
   subroutine sum_intox_omp(self, u, u_, dir_to)
-    !! u += u_ for the DIR_X field u. As in reorder_omp, the x/y padding of
-    !! u is set to zero rather than summed (#519).
 
     class(omp_backend_t) :: self
     class(field_t), intent(inout) :: u
@@ -614,20 +606,24 @@ contains
     integer, dimension(3) :: dims, cart_padded, cart_dims
     integer :: i, j, k    ! Working indices
     integer :: ii, jj, kk ! Transpose indices
-    integer :: base_i, base_j, base_k, str_i, str_j, str_k
-    integer :: c_i, c_j, c_k, cbase_i, cbase_j, cstr_i, cstr_j, n_valid
+    integer :: base_i, base_j, base_k, str_i, str_j, str_k, n_valid
+    logical :: padded
 
     dir_from = DIR_X
 
     dims = self%allocator%get_padded_dims(u%dir)
     cart_padded = self%allocator%get_padded_dims(DIR_C)
     cart_dims = self%mesh%get_dims(VERT)
+    padded = any(cart_dims(1:2) /= cart_padded(1:2))
+
+    ! As in reorder_omp, the x/y padding of u is set to zero rather than
+    ! summed into (#519).
 
     ! Same trick as reorder_omp, with the same SZ guard.
     if (dims(1) == SZ) then
       !$omp parallel do collapse(2) &
       !$omp private(i, ii, jj, kk, base_i, base_j, base_k, str_i, str_j, &
-      !$omp         str_k, c_k, cbase_i, cbase_j, cstr_i, cstr_j, n_valid)
+      !$omp         str_k, n_valid)
       do k = 1, dims(3)
         do j = 1, dims(2)
           call get_index_reordering(base_i, base_j, base_k, 1, j, k, &
@@ -635,13 +631,9 @@ contains
           call get_index_reordering(str_i, str_j, str_k, 2, j, k, &
                                     dir_from, dir_to, SZ, cart_padded)
           str_i = str_i - base_i; str_j = str_j - base_j; str_k = str_k - base_k
-          call get_index_ijk(cbase_i, cbase_j, c_k, 1, j, k, dir_from, SZ, &
-                             cart_padded(1), cart_padded(2), cart_padded(3))
-          call get_index_ijk(cstr_i, cstr_j, c_k, 2, j, k, dir_from, SZ, &
-                             cart_padded(1), cart_padded(2), cart_padded(3))
-          cstr_i = cstr_i - cbase_i; cstr_j = cstr_j - cbase_j
-          n_valid = min(n_valid_lanes(cbase_i, cstr_i, cart_dims(1)), &
-                        n_valid_lanes(cbase_j, cstr_j, cart_dims(2)))
+          n_valid = dims(1)
+          if (padded) n_valid = n_unpadded(dir_from, j, k, cart_dims, &
+                                           cart_padded)
           do i = 1, n_valid
             ii = base_i + (i - 1)*str_i
             jj = base_j + (i - 1)*str_j
@@ -653,20 +645,16 @@ contains
       end do
       !$omp end parallel do
     else
-      !$omp parallel do private(i, ii, jj, kk, c_i, c_j, c_k) collapse(2)
+      !$omp parallel do private(i, ii, jj, kk, n_valid) collapse(2)
       do k = 1, dims(3)
         do j = 1, dims(2)
-          do i = 1, dims(1)
+          n_valid = n_unpadded(dir_from, j, k, cart_dims, cart_padded)
+          do i = 1, n_valid
             call get_index_reordering(ii, jj, kk, i, j, k, &
                                       dir_from, dir_to, SZ, cart_padded)
-            call get_index_ijk(c_i, c_j, c_k, i, j, k, dir_from, SZ, &
-                               cart_padded(1), cart_padded(2), cart_padded(3))
-            if (c_i <= cart_dims(1) .and. c_j <= cart_dims(2)) then
-              u%data(i, j, k) = u%data(i, j, k) + u_%data(ii, jj, kk)
-            else
-              u%data(i, j, k) = 0._dp
-            end if
+            u%data(i, j, k) = u%data(i, j, k) + u_%data(ii, jj, kk)
           end do
+          u%data(n_valid + 1:dims(1), j, k) = 0._dp
         end do
       end do
       !$omp end parallel do
@@ -674,17 +662,45 @@ contains
 
   end subroutine sum_intox_omp
 
-  pure integer function n_valid_lanes(c_base, c_str, n) result(n_valid)
-    !! Number of leading lanes of an SZ pencil whose Cartesian coordinate,
-    !! c_base + (lane - 1)*c_str with c_str 0 or 1, is at most n (#519).
-    integer, intent(in) :: c_base, c_str, n
+  pure integer function n_unpadded(dir, j, k, cart_dims, cart_padded) &
+    result(n_valid)
+    !! Number of leading entries of the line (:, j, k) of a field in layout
+    !! dir that lie outside the x/y padding (#519). The leading index runs
+    !! along x (DIR_Y, DIR_Z, DIR_C) or y (DIR_X), the other coordinate is
+    !! fixed, and only the last SZ block of a padded direction is partly
+    !! padding. Layouts as in m_ordering.
+    integer, intent(in) :: dir, j, k
+    integer, intent(in) :: cart_dims(3), cart_padded(3)
 
-    if (c_str == 0) then
-      n_valid = merge(SZ, 0, c_base <= n)
-    else
-      n_valid = max(0, min(SZ, n - c_base + 1))
-    end if
-  end function n_valid_lanes
+    integer :: nx, ny, nbx, nby
+
+    nx = cart_dims(1); ny = cart_dims(2)
+    nbx = cart_padded(1)/SZ; nby = cart_padded(2)/SZ
+
+    select case (dir)
+    case (DIR_X) ! (lane(y), x, b(y) + (z - 1)*nby)
+      n_valid = lanes(ny - mod(k - 1, nby)*SZ)
+      if (j > nx) n_valid = 0
+    case (DIR_Y) ! (lane(x), y, b(x) + (z - 1)*nbx)
+      n_valid = lanes(nx - mod(k - 1, nbx)*SZ)
+      if (j > ny) n_valid = 0
+    case (DIR_Z) ! (lane(x), z, b(x) + (y - 1)*nbx)
+      n_valid = lanes(nx - mod(k - 1, nbx)*SZ)
+      if ((k - 1)/nbx + 1 > ny) n_valid = 0
+    case default ! DIR_C: (x, y, z)
+      n_valid = nx
+      if (j > ny) n_valid = 0
+    end select
+
+  contains
+
+    pure integer function lanes(n_left)
+      integer, intent(in) :: n_left
+
+      lanes = max(0, min(SZ, n_left))
+    end function lanes
+
+  end function n_unpadded
 
   subroutine veccopy_omp(self, dst, src)
     implicit none
