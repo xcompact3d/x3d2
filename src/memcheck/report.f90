@@ -346,7 +346,11 @@ contains
       call log_info('Mode: default (formula estimate + cuFFTMp probe)')
     end select
 #else
-    call log_info('Mode: '//trim(ctx%run_mode)//' (formula estimate only)')
+    if (ctx%device%probe_ran()) then
+      call log_info('Mode: '//trim(ctx%run_mode))
+    else
+      call log_info('Mode: '//trim(ctx%run_mode)//' (formula estimate only)')
+    end if
 #endif
     call print_rule('=')
     call print_requested_line(ctx)

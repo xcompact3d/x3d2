@@ -205,7 +205,8 @@ contains
     !! and omp_poisson_buffer_bytes for one rank takes them out, so the
     !! estimate counts them once. The 2decomp state is finalised on return,
     !! the real build starts it again. stat is 1 when the peak cannot be
-    !! reset or read, and 2 when the build has no 2decomp.
+    !! reset or read, 2 when the build has no 2decomp and 3 when the
+    !! Poisson solver is not FFT.
     class(omp_memcheck_device_t), intent(in) :: self
     logical, intent(in) :: bc_is_100, bc_is_110
     integer, intent(in) :: cdims(3)
@@ -222,11 +223,15 @@ contains
     integer(i8) :: rss_before, peak, modelled
     logical :: bc_is_010, stretched_y
     character(len=160) :: msg
-    integer :: unit_n, ios
+    integer :: unit_n, ios, ios_close
 
     stat = 0
     call domain_cfg%read(nml_file=get_argument(1))
     call solver_cfg%read(nml_file=get_argument(1))
+    if (trim(solver_cfg%poisson_solver_type) /= 'FFT') then
+      stat = 3
+      return
+    end if
     mesh = mesh_t(domain_cfg%dims_global, [1, 1, 1], &
                   domain_cfg%L_global, domain_cfg%BC_x, domain_cfg%BC_y, &
                   domain_cfg%BC_z, domain_cfg%stretching, domain_cfg%beta, &
@@ -264,11 +269,16 @@ contains
           action='write', iostat=ios)
     if (ios == 0) then
       write (unit_n, '(a)', iostat=ios) '5'
-      close (unit_n)
+      close (unit_n, iostat=ios_close)
+      if (ios == 0) ios = ios_close
     end if
     rss_before = read_proc_kb('/proc/self/status', 'VmRSS')
     if (ios /= 0 .or. rss_before < 0_i8) then
       stat = 1
+      call setup%allocator%release_block(f)
+      call setup%allocator%release_block(temp)
+      call setup%allocator%destroy()
+      call decomp_2d_finalize()
       return
     end if
 
@@ -278,6 +288,9 @@ contains
     ! allocation count in the resident set size only once they are touched.
     call poisson%solve_poisson(f, temp)
     peak = read_proc_kb('/proc/self/status', 'VmHWM')
+    call setup%allocator%release_block(f)
+    call setup%allocator%release_block(temp)
+    call setup%allocator%destroy()
     deallocate (poisson)
     call decomp_2d_fft_finalize()
     call decomp_2d_finalize()
