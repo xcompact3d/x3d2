@@ -72,7 +72,8 @@ The tool has three modes.
    * - ``--build``
      - The default mode, then a real case build and one substep on one GPU
        (``<n>`` substeps with ``--extensive``). The tool measures the memory
-       with ``cudaMemGetInfo``. It prints a ``CHECK`` line that compares the
+       with ``cudaMemGetInfo``. On the OpenMP backend it runs at least two
+       substeps (see :ref:`memcheck-openmp`). It prints a ``CHECK`` line that compares the
        measurement with the estimate for ``num_gpus=1``.
 
 The tool adds the GPU-aware ADIOS2 staging buffer by formula in every mode. The
@@ -223,3 +224,28 @@ Limitations
   cuFFTMp and gets plain cuFFT.
 * ``x3d2-memcheck`` needs an MPI build (``WITH_MPI=ON``). A ``WITH_MPI=OFF``
   build does not make the target.
+
+.. _memcheck-openmp:
+
+OpenMP CPU backend
+~~~~~~~~~~~~~~~~~~
+
+The tool also builds with ``ENABLE_BACKEND=OFF`` and MPI. It then checks the
+host RAM instead of the GPU memory.
+
+* The tool reads ``MemTotal`` and ``MemAvailable`` from ``/proc/meminfo``.
+  It works on Linux only.
+* The table sweeps ``nproc_dir`` equal to ``[1,1,ng]`` for ``ng`` equal to 1,
+  2, 4 and 8. The column keeps the name ``num_gpus``.
+* The default mode runs a one-rank FFT probe. It does one Poisson solve on
+  zero data. It takes the rise of the peak resident memory, less the modelled
+  Poisson buffers, as the FFT work arrays and the FFTW plans. The tool scales
+  this by 1/``ng``. A Poisson solver that does not use the FFT skips the probe.
+* ``--static`` uses the formula only.
+* ``--build`` runs at least two substeps, because the host pages of the
+  Poisson work arrays count only after the first solve touches them. It
+  measures the peak resident memory of the rank.
+* The tool prints ``not supported`` and exits with code 2 for a stretched
+  ``y`` grid other than top-bottom, for a stretched ``y`` grid with a
+  boundary condition other than ``010``, and for a stretched ``010`` grid with
+  an even number of ``y`` vertices.
