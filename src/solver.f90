@@ -87,6 +87,7 @@ module m_solver
     procedure(transport_equation), pointer :: transeq => null()
   contains
     procedure :: transeq_species
+    procedure :: transeq_by_component
     procedure :: apply_les
     procedure :: apply_spatial_filter
     procedure :: finalise
@@ -251,9 +252,7 @@ contains
     type(flist_t), intent(inout) :: rhs(:)
     type(flist_t), intent(inout) :: variables(:)
 
-    class(field_t), pointer :: u_y, v_y, w_y, u_z, v_z, w_z, &
-      du_y, dv_y, dw_y, du_z, dv_z, dw_z, &
-      du, dv, dw, u, v, w
+    class(field_t), pointer :: du, dv, dw, u, v, w
 
     du => rhs(1)%ptr
     dv => rhs(2)%ptr
@@ -268,70 +267,9 @@ contains
     ! executes a distributed algorithm or the Thomas algorithm.
     call self%backend%transeq_x(du, dv, dw, u, v, w, self%nu, self%xdirps)
 
-    ! request fields from the allocator
-    u_y => self%backend%allocator%get_block(DIR_Y)
-    v_y => self%backend%allocator%get_block(DIR_Y)
-    w_y => self%backend%allocator%get_block(DIR_Y)
-    du_y => self%backend%allocator%get_block(DIR_Y)
-    dv_y => self%backend%allocator%get_block(DIR_Y)
-    dw_y => self%backend%allocator%get_block(DIR_Y)
-
-    ! reorder data from x orientation to y orientation
-    call self%backend%reorder(u_y, u, RDR_X2Y)
-    call self%backend%reorder(v_y, v, RDR_X2Y)
-    call self%backend%reorder(w_y, w, RDR_X2Y)
-
-    ! similar to the x direction, obtain derivatives in y.
-    call self%backend%transeq_y(du_y, dv_y, dw_y, u_y, v_y, w_y, &
-                                self%nu, self%ydirps)
-
-    ! we don't need the velocities in y orientation any more, so release
-    ! them to open up space.
-    ! It is important that this doesn't actually deallocate any memory,
-    ! it just makes the corresponding memory space available for use.
-    call self%backend%allocator%release_block(u_y)
-    call self%backend%allocator%release_block(v_y)
-    call self%backend%allocator%release_block(w_y)
-
-    call self%backend%sum_yintox(du, du_y)
-    call self%backend%sum_yintox(dv, dv_y)
-    call self%backend%sum_yintox(dw, dw_y)
-
-    call self%backend%allocator%release_block(du_y)
-    call self%backend%allocator%release_block(dv_y)
-    call self%backend%allocator%release_block(dw_y)
-
-    ! just like in y direction, get some fields for the z derivatives.
-    u_z => self%backend%allocator%get_block(DIR_Z)
-    v_z => self%backend%allocator%get_block(DIR_Z)
-    w_z => self%backend%allocator%get_block(DIR_Z)
-    du_z => self%backend%allocator%get_block(DIR_Z)
-    dv_z => self%backend%allocator%get_block(DIR_Z)
-    dw_z => self%backend%allocator%get_block(DIR_Z)
-
-    ! reorder from x to z
-    call self%backend%reorder(u_z, u, RDR_X2Z)
-    call self%backend%reorder(v_z, v, RDR_X2Z)
-    call self%backend%reorder(w_z, w, RDR_X2Z)
-
-    ! get the derivatives in z
-    call self%backend%transeq_z(du_z, dv_z, dw_z, u_z, v_z, w_z, &
-                                self%nu, self%zdirps)
-
-    ! there is no need to keep velocities in z orientation around, so release
-    call self%backend%allocator%release_block(u_z)
-    call self%backend%allocator%release_block(v_z)
-    call self%backend%allocator%release_block(w_z)
-
-    ! gather all the contributions into the x result array
-    call self%backend%sum_zintox(du, du_z)
-    call self%backend%sum_zintox(dv, dv_z)
-    call self%backend%sum_zintox(dw, dw_z)
-
-    ! release all the unnecessary blocks.
-    call self%backend%allocator%release_block(du_z)
-    call self%backend%allocator%release_block(dv_z)
-    call self%backend%allocator%release_block(dw_z)
+    ! the y and z contributions, one velocity component at a time
+    call self%transeq_by_component(rhs, variables, DIR_Y)
+    call self%transeq_by_component(rhs, variables, DIR_Z)
 
     call self%apply_les(rhs, variables)
 
@@ -341,6 +279,81 @@ contains
     end if
 
   end subroutine transeq_default
+
+  subroutine transeq_by_component(self, rhs, variables, dir)
+    !! The y or z contribution of the skew-symmetric form of the
+    !! convection-diffusion terms, summed into rhs.
+    !! Inputs from velocity grid and outputs to velocity grid.
+    !!
+    !! One velocity component is processed at a time. Only the blocks this
+    !! component needs are live: its input, its output and the convecting
+    !! component, which is the component with the index dir. The convecting
+    !! component is processed last because every component needs it.
+    !! Each component is added into rhs on its own, so the order of the
+    !! additions into one component of rhs does not change: x, y, then z.
+    implicit none
+
+    class(solver_t) :: self
+    type(flist_t), intent(inout) :: rhs(:)
+    type(flist_t), intent(inout) :: variables(:)
+    integer, intent(in) :: dir
+
+    class(field_t), pointer :: conv_d, f_d, df_d
+    type(dirps_t), pointer :: dirps
+    integer :: rdr, order(3), k, comp
+
+    if (dir == DIR_Y) then
+      rdr = RDR_X2Y
+      dirps => self%ydirps
+    else
+      rdr = RDR_X2Z
+      dirps => self%zdirps
+    end if
+
+    ! the components in increasing order, but the convecting one last
+    order(1:2) = pack([1, 2, 3], [1, 2, 3] /= dir)
+    order(3) = dir
+
+    ! request the convecting component from the allocator, reorder data from
+    ! x orientation to the orientation of dir and exchange its halo once
+    conv_d => self%backend%allocator%get_block(dir)
+    call self%backend%reorder(conv_d, variables(dir)%ptr, rdr)
+    call self%backend%transeq_halo(conv_d, dir, dirps)
+
+    do k = 1, 3
+      comp = order(k)
+
+      if (comp == dir) then
+        f_d => conv_d
+      else
+        f_d => self%backend%allocator%get_block(dir)
+        call self%backend%reorder(f_d, variables(comp)%ptr, rdr)
+        call self%backend%transeq_halo(f_d, comp, dirps)
+      end if
+
+      df_d => self%backend%allocator%get_block(dir)
+      call self%backend%transeq_component(df_d, f_d, conv_d, comp, &
+                                          self%nu, dirps)
+
+      ! we don't need the component in this orientation any more, so release
+      ! it to open up space. The convecting component is released at the end.
+      ! It is important that this doesn't actually deallocate any memory,
+      ! it just makes the corresponding memory space available for use.
+      if (comp /= dir) call self%backend%allocator%release_block(f_d)
+
+      ! gather the contribution into the x result array
+      if (dir == DIR_Y) then
+        call self%backend%sum_yintox(rhs(comp)%ptr, df_d)
+      else
+        call self%backend%sum_zintox(rhs(comp)%ptr, df_d)
+      end if
+
+      call self%backend%allocator%release_block(df_d)
+    end do
+
+    call self%backend%allocator%release_block(conv_d)
+
+  end subroutine transeq_by_component
 
   subroutine transeq_lowmem(self, rhs, variables)
     !! low memory version of the transport equation, roughly %2 slower overall
