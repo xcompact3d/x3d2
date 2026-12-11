@@ -336,10 +336,11 @@ contains
                                  zfac, np, me, n_groups)
     !! Solve the reduced system of the distributed solver exactly, one line
     !! per iteration, with the factorisation of reduced_lu_t
-    !! (m_dist_reduced). rows holds the packed rows of every rank along the
-    !! direction, rank p's first values in rows(:, 1, p + 1) and last values
-    !! in rows(:, 2, p + 1). They are rows 2p + 1 and 2p + 2 of the system,
-    !! and the solve overwrites them. x_s and x_e get this rank's unknowns.
+    !! (m_dist_reduced). rows holds the packed rows of the np slots of the
+    !! system, slot p's first values in rows(:, 1, p + 1) and last values in
+    !! rows(:, 2, p + 1). They are rows 2p + 1 and 2p + 2 of the system, and
+    !! the solve overwrites them. x_s and x_e get the unknowns of slot me,
+    !! this rank's.
     integer, intent(in) :: np, me, n_groups
     real(dp), intent(out) :: x_s(SZ, 1, n_groups), x_e(SZ, 1, n_groups)
     real(dp), intent(inout) :: rows(SZ*n_groups, 2, np)

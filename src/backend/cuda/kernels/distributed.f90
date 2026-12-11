@@ -251,10 +251,11 @@ contains
                                                     zfac, np, me, nl)
     !! Solve the reduced system of the distributed solver exactly, one thread
     !! per line, with the factorisation of reduced_lu_t (m_dist_reduced).
-    !! rows holds the packed rows of every rank along the direction, rank p's
-    !! first values in rows(:, 1, p + 1) and last values in
+    !! rows holds the packed rows of the np slots of the system, slot
+    !! p's first values in rows(:, 1, p + 1) and last values in
     !! rows(:, 2, p + 1). They are rows 2p + 1 and 2p + 2 of the system, and
-    !! the solve overwrites them. x_s and x_e get this rank's unknowns.
+    !! the solve overwrites them. x_s and x_e get the unknowns of slot me,
+    !! this rank's.
     implicit none
 
     integer, value, intent(in) :: np, me, nl
