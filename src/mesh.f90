@@ -35,6 +35,7 @@ module m_mesh
     generic :: get_n => get_n_dir, get_n_phi
 
     procedure :: get_coordinates
+    procedure :: y_stretched_weights
   end type mesh_t
 
   interface mesh_t
@@ -374,6 +375,26 @@ contains
       error stop "Unknown data_loc in get_coordinates" ! logger-exempt: pure
     end select
   end function
+
+  function y_stretched_weights(self) result(weights)
+    !! Weights of this rank's local vertex y planes for a volume mean on a
+    !! mesh with y stretching: plane j has the weight dy/(ppy*L(2)), with
+    !! dy = d(2) and ppy = vert_ds the analytic derivative of the y
+    !! stretching function, as in Incompact3d. The weight is not a cell
+    !! width. The weights sum to 1 over the global y extent, so they can be
+    !! passed to [[m_base_backend(module):y_weighted_mean(function)]].
+    class(mesh_t), intent(in) :: self
+    real(dp), allocatable :: weights(:)
+
+    integer :: dims(3)
+
+    if (.not. self%geo%stretched(2)) &
+      call abort_run('y_stretched_weights needs a mesh with y stretching.')
+
+    dims = self%get_dims(VERT)
+    weights = self%geo%d(2)/(self%geo%L(2)*self%geo%vert_ds(1:dims(2), 2))
+
+  end function y_stretched_weights
 
   pure function global_cell_dims(vert_dims, periodic) result(cell_dims)
     !! Global number of cells per direction: a periodic direction has as many

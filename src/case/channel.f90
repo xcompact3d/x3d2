@@ -60,20 +60,8 @@ contains
     class(field_t), intent(in) :: u
     real(dp) :: ub
 
-    real(dp), allocatable :: w(:)
-    integer :: j, dims(3)
-
     if (mesh%geo%stretched(2)) then
-      ! Each y plane mean has the weight dy/(ppy*L(2)), with dy = d(2). The
-      ! weight is not a cell width. ppy = vert_ds is the analytic derivative
-      ! of the y stretching function, as in Incompact3d. The local planes
-      ! carry their own vert_ds, so the weights follow the local planes.
-      dims = mesh%get_dims(VERT)
-      allocate (w(dims(2)))
-      do j = 1, dims(2)
-        w(j) = mesh%geo%d(2)/(mesh%geo%L(2)*mesh%geo%vert_ds(j, 2))
-      end do
-      ub = y_weighted_mean(backend, mesh, u, w)
+      ub = y_weighted_mean(backend, mesh, u, mesh%y_stretched_weights())
     else
       ! field_volume_integral is already reduced over all ranks.
       ub = backend%field_volume_integral(u)
