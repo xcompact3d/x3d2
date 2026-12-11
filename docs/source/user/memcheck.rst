@@ -5,8 +5,9 @@ GPU memory check
 an ``.x3d`` input file. It reports whether the case fits on the card, for one
 GPU and for larger GPU counts. Run it before you submit a job.
 
-The tool exists only in the CUDA backend. It needs cuFFTMp. Tested on an
-A100 40 GB with NVHPC 25.3 and CUDA 12.8.
+The tool exists in the CUDA backend and in the OpenMP CPU backend. The CUDA
+backend needs cuFFTMp. The CUDA backend is tested on an A100 40 GB with NVHPC
+25.3 and CUDA 12.8. The OpenMP backend is described in :ref:`memcheck-openmp`.
 
 Building
 --------
@@ -73,8 +74,8 @@ The tool has three modes.
      - The default mode, then a real case build and one substep on one GPU
        (``<n>`` substeps with ``--extensive``). The tool measures the memory
        with ``cudaMemGetInfo``. On the OpenMP backend it runs at least two
-       substeps (see :ref:`memcheck-openmp`). It prints a ``CHECK`` line that compares the
-       measurement with the estimate for ``num_gpus=1``.
+       substeps (see :ref:`memcheck-openmp`). It prints a ``CHECK`` line that
+       compares the measurement with the estimate for ``num_gpus=1``.
 
 The tool adds the GPU-aware ADIOS2 staging buffer by formula in every mode. The
 real build does not write a snapshot, so the ``CHECK`` line excludes this term.
@@ -220,15 +221,15 @@ Limitations
   with the query-only plan size plus a margin of 1 GiB. The sizes come from
   measurements on an A100 40 GB, and other cards can differ. The guard can
   under-estimate the memory. The probe can then abort for lack of memory.
-* The tool needs cuFFTMp. It aborts in every mode when an FFT plan asks for
-  cuFFTMp and gets plain cuFFT.
+* The CUDA backend needs cuFFTMp. It aborts in every mode when an FFT plan
+  asks for cuFFTMp and gets plain cuFFT.
 * ``x3d2-memcheck`` needs an MPI build (``WITH_MPI=ON``). A ``WITH_MPI=OFF``
   build does not make the target.
 
 .. _memcheck-openmp:
 
 OpenMP CPU backend
-~~~~~~~~~~~~~~~~~~
+------------------
 
 The tool also builds with ``ENABLE_BACKEND=OFF`` and MPI. It then checks the
 host RAM instead of the GPU memory.
@@ -242,6 +243,8 @@ host RAM instead of the GPU memory.
   Poisson buffers, as the FFT work arrays and the FFTW plans. The tool scales
   this by 1/``ng``. A Poisson solver that does not use the FFT skips the probe.
 * ``--static`` uses the formula only.
+* For runs on more than one rank, the formula adds the 2decomp transpose
+  buffers. A one-rank probe cannot see these buffers.
 * ``--build`` runs at least two substeps, because the host pages of the
   Poisson work arrays count only after the first solve touches them. It
   measures the peak resident memory of the rank.

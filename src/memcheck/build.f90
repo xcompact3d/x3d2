@@ -194,13 +194,10 @@ contains
     ! --extensive <n> drives n sub-stages (at least 2 on OpenMP), which
     ! re-checks the allocator only, not the per-iteration IO paths.
     n_substeps = 1
+    if (ctx%extensive_substeps > 0) n_substeps = ctx%extensive_substeps
 #ifndef CUDA
     ! The host pages of the Poisson work arrays count once the first solve
     ! touches them: the second substep peaks with them resident.
-    n_substeps = 2
-#endif
-    if (ctx%extensive_substeps > 0) n_substeps = ctx%extensive_substeps
-#ifndef CUDA
     n_substeps = max(n_substeps, 2)
 #endif
     do i_substep = 1, n_substeps
@@ -284,9 +281,9 @@ contains
 
   subroutine run_build_mode(ctx)
     !! The real build: a case build and one substep (two on OpenMP) on 1 GPU
-    !! in this process, measured with cudaMemGetInfo. The estimate stands
-    !! when the
-    !! num_gpus=1 row is DOES_NOT_FIT or the inputs are not valid.
+    !! in this process. The memory comes from VmHWM on OpenMP and from
+    !! cudaMemGetInfo on CUDA. The estimate stands when the num_gpus=1 row
+    !! is DOES_NOT_FIT or the inputs are not valid.
     type(memcheck_ctx_t), intent(inout) :: ctx
     real(dp) :: used_gib, workspace_gib_measured
     real(dp) :: pct_error, estimate_ng1_excl_io_gib
