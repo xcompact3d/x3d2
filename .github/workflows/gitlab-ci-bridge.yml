@@ -16,8 +16,14 @@ name: GitLab CI
 # pull_request_target runs the copy of this file from the base branch and has
 # access to secrets. Nothing from the pull request is executed in this job: the
 # checkout is only a source of git objects to push. The code does run on the
-# GitLab runners, so pull requests from forks are gated behind the `ci:gpu`
-# label, which a maintainer applies after reading the diff.
+# GitLab runners, so a pull request from a fork runs only on the event of a
+# maintainer applying the `ci:gpu` label, after reading the diff. A later push
+# to the fork does not run on its own: the label stays on the pull request, so
+# the maintainer reviews the new commits, then removes and re-applies the label.
+#
+# Since 2026-12-02 GitHub blocks pull_request_target in public repositories
+# unless an Actions policy allows it. The policy for this repository allows it
+# for this workflow file only.
 
 on:
   pull_request_target:
@@ -40,7 +46,7 @@ jobs:
       && (github.event.action != 'labeled' || github.event.label.name == 'ci:gpu')
       && (
            github.event.pull_request.head.repo.full_name == github.repository
-           || contains(github.event.pull_request.labels.*.name, 'ci:gpu')
+           || github.event.action == 'labeled'
          )
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -71,6 +77,11 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+          # actions/checkout refuses the head of a fork pull request under
+          # pull_request_target unless this is set. The checkout is only
+          # pushed to the mirror and never executed here, which is the case
+          # GitHub's guidance allows it for.
+          allow-unsafe-pr-checkout: true
 
       - name: Push the pull request head to the mirror
         env:

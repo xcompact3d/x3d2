@@ -440,9 +440,9 @@ function(define_backend_tests backend)
   define_test(unit/test_channel_noise.f90 ${serial} ${backend})
   define_test(unit/test_channel_noise.f90 2 ${backend})
   # The spanwise shift is local on one rank and crosses ranks on several.
-  define_test(unit/test_abl_shifted_periodic.f90 ${serial} ${backend})
+  define_test(unit/test_abl_fringe.f90 ${serial} ${backend})
   if(NOT np EQUAL serial)
-    define_test(unit/test_abl_shifted_periodic.f90 ${np} ${backend})
+    define_test(unit/test_abl_fringe.f90 ${np} ${backend})
   endif()
   define_test(unit/test_precorrect_walls.f90 ${serial} ${backend})
   define_test(unit/test_adm.f90 ${serial} ${backend})
@@ -497,6 +497,10 @@ function(define_backend_tests backend)
     set(X3D2_TEST_NAME_SUFFIX _${mode})
     define_verification_test(verification/test_filter_decomposed.f90 ${np}
                              ${backend} ${mode})
+    # Enough points per rank that each solves only a window of ranks
+    set(X3D2_TEST_NAME_SUFFIX _${mode}_window)
+    define_verification_test(verification/test_filter_decomposed.f90 ${np}
+                             ${backend} ${mode} window)
   endforeach()
   unset(X3D2_TEST_NAME_SUFFIX)
 
