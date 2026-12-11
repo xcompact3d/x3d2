@@ -16,7 +16,7 @@ program test_setget_field
 
   class(field_t), pointer :: fld, fld_c
   real(dp), dimension(:, :, :), allocatable :: arr
-  integer, dimension(3) :: shape_c
+  integer, dimension(3) :: shape_c, dims
 
   integer :: nrank, nproc
   logical :: allpass
@@ -57,10 +57,18 @@ program test_setget_field
     allpass = .false.
   end if
 
-  arr = 0.0_dp
+  ! The grid points must round-trip, and the padding (present when nx or
+  ! ny is not a multiple of SZ) must come back as zero (#519).
+  dims = mesh%get_dims(VERT)
+  arr = -1.0_dp
   call backend%get_field_data(arr, fld)
-  if (any(arr /= 1.0_dp)) then
+  if (any(arr(1:dims(1), 1:dims(2), 1:dims(3)) /= 1.0_dp)) then
     print *, "Getting/setting field data failed"
+    allpass = .false.
+  end if
+  arr(1:dims(1), 1:dims(2), 1:dims(3)) = 0.0_dp
+  if (any(arr /= 0.0_dp)) then
+    print *, "Padding was not zeroed"
     allpass = .false.
   end if
 
