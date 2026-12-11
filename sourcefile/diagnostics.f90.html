@@ -1,0 +1,1025 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="x3d2 is the current codename for what is to become Xcompact3d version 2.0.">
+    <meta name="author" content="Xcompact3d Team" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>diagnostics.f90 &ndash; x3d2</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">x3d2 </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/absint.html">Abstract Interfaces</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/namelists.html">Namelists</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/programs.html">Programs</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>diagnostics.f90
+      <small>Source File</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.5% of total for source files.">124 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/diagnostics.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+            <li class="breadcrumb-item active" aria-current="page">diagnostics.f90</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#mods-0"
+         aria-expanded="false" aria-controls="mods-0">
+         <h4 class="card-header bg-primary text-white">Modules</h4>
+      </a>
+      <div id="mods-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/m_abl_diagnostics.html">m_abl_diagnostics</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../sourcefile/diagnostics.f90.html#src">diagnostics.f90</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    <div class="col-md-9" id='text'>
+      
+      <br>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">This file depends on</h3>
+          </div>
+          <div class="card-body">
+            <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: sourcefile~~diagnostics.f90~~EfferentGraph Pages: 1 -->
+<svg id="sourcefilediagnosticsf90EfferentGraph" width="641pt" height="273pt"
+ viewBox="0.00 0.00 641.00 273.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph" class="graph" transform="scale(0.594531 0.594531) rotate(0) translate(4 455.14)">
+<title>sourcefile~~diagnostics.f90~~EfferentGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-455.14 1074.16,-455.14 1074.16,4 -4,4"/>
+<!-- sourcefile~diagnostics.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node1" class="node">
+<title>sourcefile~diagnostics.f90</title>
+<polygon fill="none" stroke="black" points="1070.16,-131.97 978.39,-131.97 978.39,-107.7 1070.16,-107.7 1070.16,-131.97"/>
+<text xml:space="preserve" text-anchor="middle" x="1024.27" y="-116.24" font-family="Helvetica,sans-Serif" font-size="10.50">diagnostics.f90</text>
+</g>
+<!-- sourcefile~backend.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node2" class="node">
+<title>sourcefile~backend.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node2"><a xlink:href="../sourcefile/backend.f90.html" xlink:title="backend.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="852.39,-278.97 774.87,-278.97 774.87,-254.7 852.39,-254.7 852.39,-278.97"/>
+<text xml:space="preserve" text-anchor="middle" x="813.63" y="-263.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">backend.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~diagnostics.f90&#45;&gt;sourcefile~backend.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge1" class="edge">
+<title>sourcefile~diagnostics.f90&#45;&gt;sourcefile~backend.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M1021.65,-132.18C1013.95,-188.27 978.8,-417.3 916.39,-434.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M914.39,-434.84C855.45,-451.4 886.07,-362.96 852.39,-311.84 846.95,-303.57 840.2,-295.11 833.93,-287.78"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="836.61,-285.53 827.37,-280.35 831.36,-290.16 836.61,-285.53"/>
+</g>
+<!-- sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node3" class="node">
+<title>sourcefile~common.f90~4</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node3"><a xlink:href="../sourcefile/common.f90~4.html" xlink:title="common.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="179.79,-250.97 100.77,-250.97 100.77,-226.7 179.79,-226.7 179.79,-250.97"/>
+<text xml:space="preserve" text-anchor="middle" x="140.28" y="-235.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">common.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~diagnostics.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge2" class="edge">
+<title>sourcefile~diagnostics.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M914.39,-79.84C820.46,-54.49 792.78,-80.84 695.48,-80.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-80.84C638.79,-82.91 631.07,-41.9 576.34,-42.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M574.34,-42.84C539.51,-43.44 303.01,-107.2 270.17,-118.84"/>
+</g>
+<!-- sourcefile~config.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node4" class="node">
+<title>sourcefile~config.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node4"><a xlink:href="../sourcefile/config.f90.html" xlink:title="config.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="726.87,-35.97 662.1,-35.97 662.1,-11.7 726.87,-11.7 726.87,-35.97"/>
+<text xml:space="preserve" text-anchor="middle" x="694.48" y="-20.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">config.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~diagnostics.f90&#45;&gt;sourcefile~config.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge3" class="edge">
+<title>sourcefile~diagnostics.f90&#45;&gt;sourcefile~config.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M994.27,-107.28C973.05,-98.51 943.36,-87.12 916.39,-79.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M914.39,-79.84C868.73,-67.52 859.3,-58.36 814.63,-42.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M812.63,-42.84C788.85,-34.58 761.08,-29.87 738.55,-27.21"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="739.11,-23.75 728.79,-26.16 738.36,-30.71 739.11,-23.75"/>
+</g>
+<!-- sourcefile~field.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node5" class="node">
+<title>sourcefile~field.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node5"><a xlink:href="../sourcefile/field.f90.html" xlink:title="field.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="457.08,-170.97 402.06,-170.97 402.06,-146.7 457.08,-146.7 457.08,-170.97"/>
+<text xml:space="preserve" text-anchor="middle" x="429.57" y="-155.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">field.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~diagnostics.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge4" class="edge">
+<title>sourcefile~diagnostics.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-80.84C638.75,-80.84 630.59,-111.53 576.34,-118.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M574.34,-118.84C537.51,-123.8 496.81,-135.76 468.14,-145.32"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="467.17,-141.95 458.83,-148.49 469.43,-148.58 467.17,-141.95"/>
+</g>
+<!-- sourcefile~les.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node6" class="node">
+<title>sourcefile~les.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node6"><a xlink:href="../sourcefile/les.f90.html" xlink:title="les.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="942.39,-131.97 888.39,-131.97 888.39,-107.7 942.39,-107.7 942.39,-131.97"/>
+<text xml:space="preserve" text-anchor="middle" x="915.39" y="-116.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">les.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~diagnostics.f90&#45;&gt;sourcefile~les.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge5" class="edge">
+<title>sourcefile~diagnostics.f90&#45;&gt;sourcefile~les.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M977.95,-119.84C969.94,-119.84 961.68,-119.84 953.91,-119.84"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="954.11,-116.34 944.11,-119.84 954.11,-123.34 954.11,-116.34"/>
+</g>
+<!-- sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node7" class="node">
+<title>sourcefile~logger.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node7"><a xlink:href="../sourcefile/logger.f90.html" xlink:title="logger.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="64.77,-250.97 0,-250.97 0,-226.7 64.77,-226.7 64.77,-250.97"/>
+<text xml:space="preserve" text-anchor="middle" x="32.38" y="-235.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">logger.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~diagnostics.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge6" class="edge">
+<title>sourcefile~diagnostics.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-434.84C579.4,-409.55 547.42,-433.84 430.57,-434.84"/>
+</g>
+<!-- sourcefile~mesh.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node8" class="node">
+<title>sourcefile~mesh.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node8"><a xlink:href="../sourcefile/mesh.f90.html" xlink:title="mesh.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="605.85,-368.97 544.83,-368.97 544.83,-344.7 605.85,-344.7 605.85,-368.97"/>
+<text xml:space="preserve" text-anchor="middle" x="575.34" y="-353.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">mesh.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~diagnostics.f90&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge7" class="edge">
+<title>sourcefile~diagnostics.f90&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M914.39,-434.84C820.73,-461.16 791.56,-450.16 695.48,-434.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-434.84C654.7,-426.24 617.92,-397.1 596.25,-376.98"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="598.93,-374.69 589.28,-370.3 594.08,-379.74 598.93,-374.69"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge9" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-156.84C660.34,-141 650.15,-172.81 614.1,-179.84 533.61,-195.53 506.52,-229.76 430.57,-198.84"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge10" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-156.84C644.1,-133.24 630.59,-111.53 576.34,-118.84"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge11" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M803.63,-254.42C785.89,-230.97 743.88,-180.44 695.48,-156.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-156.84C673.68,-147.18 668.49,-144.97 650.1,-132.84 633.18,-121.68 632.61,-113.1 614.1,-104.84 605.24,-100.88 279.88,-42.65 270.17,-42.84"/>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge12" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M797.58,-279.35C776.39,-296.04 735.84,-324.64 695.48,-334.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-334.84C668.37,-341.19 639.81,-346.59 617.17,-350.45"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="616.71,-346.98 607.42,-352.07 617.86,-353.88 616.71,-346.98"/>
+</g>
+<!-- sourcefile~allocator.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node9" class="node">
+<title>sourcefile~allocator.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node9"><a xlink:href="../sourcefile/allocator.f90.html" xlink:title="allocator.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="614.1,-170.97 536.58,-170.97 536.58,-146.7 614.1,-146.7 614.1,-170.97"/>
+<text xml:space="preserve" text-anchor="middle" x="575.34" y="-155.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">allocator.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~allocator.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge8" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~allocator.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-156.84C672.79,-146.95 647.61,-146.16 625.9,-148.37"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="625.55,-144.89 616.08,-149.63 626.44,-151.83 625.55,-144.89"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node12" class="node">
+<title>sourcefile~poisson_fft.f90~3</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node12"><a xlink:href="../sourcefile/poisson_fft.f90~3.html" xlink:title="poisson_fft.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="738.87,-268.97 650.1,-268.97 650.1,-244.7 738.87,-244.7 738.87,-268.97"/>
+<text xml:space="preserve" text-anchor="middle" x="694.48" y="-253.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">poisson_fft.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~poisson_fft.f90~3 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge13" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~poisson_fft.f90~3</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M774.6,-263.59C766.88,-262.93 758.61,-262.23 750.44,-261.53"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="750.79,-258.05 740.53,-260.68 750.2,-265.02 750.79,-258.05"/>
+</g>
+<!-- sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node13" class="node">
+<title>sourcefile~tdsops.f90~3</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node13"><a xlink:href="../sourcefile/tdsops.f90~3.html" xlink:title="tdsops.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="608.47,-288.97 542.2,-288.97 542.2,-264.7 608.47,-264.7 608.47,-288.97"/>
+<text xml:space="preserve" text-anchor="middle" x="575.34" y="-273.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">tdsops.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~backend.f90&#45;&gt;sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge14" class="edge">
+<title>sourcefile~backend.f90&#45;&gt;sourcefile~tdsops.f90~3</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M785.15,-279.32C761.7,-288.65 726.87,-299.39 695.48,-296.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M693.48,-296.84C669.08,-294.86 642.13,-290.41 620.24,-286.22"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="620.94,-282.79 610.45,-284.29 619.59,-289.66 620.94,-282.79"/>
+</g>
+<!-- sourcefile~common.f90~4&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge15" class="edge">
+<title>sourcefile~common.f90~4&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ffda00" stroke-dasharray="5,2" d="M100.45,-238.84C92.68,-238.84 84.47,-238.84 76.56,-238.84"/>
+<polygon fill="#ffda00" stroke="#ffda00" points="76.78,-235.34 66.78,-238.84 76.78,-242.34 76.78,-235.34"/>
+</g>
+<!-- sourcefile~config.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge16" class="edge">
+<title>sourcefile~config.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M428.57,-42.84C352.8,-61.69 343.77,-92.75 270.17,-118.84"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M268.17,-118.84C217.56,-136.78 176.24,-187.33 155.58,-216.79"/>
+<polygon fill="#48ff00" stroke="#48ff00" points="152.74,-214.75 150.01,-224.99 158.52,-218.69 152.74,-214.75"/>
+</g>
+<!-- sourcefile~config.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge17" class="edge">
+<title>sourcefile~config.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M661.78,-22.67C611.81,-21.59 512.06,-22.57 430.57,-42.84"/>
+<path fill="none" stroke="#48ff00" stroke-dasharray="5,2" d="M428.57,-42.84C359.3,-55.38 340.56,-41.45 270.17,-42.84"/>
+</g>
+<!-- sourcefile~field.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge18" class="edge">
+<title>sourcefile~field.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#00ff91" stroke-dasharray="5,2" d="M401.66,-148.22C363.15,-133.68 294.3,-110.29 270.17,-118.84"/>
+</g>
+<!-- sourcefile~les.f90&#45;&gt;sourcefile~backend.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge19" class="edge">
+<title>sourcefile~les.f90&#45;&gt;sourcefile~backend.f90</title>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M905.88,-132.37C888.88,-157.43 850.5,-213.98 829.33,-245.17"/>
+<polygon fill="#0091ff" stroke="#0091ff" points="826.68,-242.84 823.96,-253.08 832.48,-246.77 826.68,-242.84"/>
+</g>
+<!-- sourcefile~les.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge20" class="edge">
+<title>sourcefile~les.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M887.91,-122.25C846.54,-125.45 764.21,-129.53 695.48,-118.84"/>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M693.48,-118.84C671.81,-114.88 668.77,-106.54 650.1,-94.84 616.11,-73.54 616.44,-42.15 576.34,-42.84"/>
+</g>
+<!-- sourcefile~les.f90&#45;&gt;sourcefile~config.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge21" class="edge">
+<title>sourcefile~les.f90&#45;&gt;sourcefile~config.f90</title>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M900.4,-107.21C877.8,-87.14 833.85,-49.52 814.63,-42.84"/>
+</g>
+<!-- sourcefile~les.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge22" class="edge">
+<title>sourcefile~les.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M693.48,-118.84C642.04,-110.83 627.94,-111.89 576.34,-118.84"/>
+</g>
+<!-- sourcefile~les.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge23" class="edge">
+<title>sourcefile~les.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M900.4,-107.27C896.28,-103.21 891.92,-98.53 888.39,-93.84 868.52,-67.46 878.78,-48.69 852.39,-28.84 811.03,2.28 790.3,-8.65 738.87,-2.84 627.99,9.7 384.13,-25.68 358.56,-28.84 319.09,-33.72 309.93,-41.61 270.17,-42.84"/>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M268.17,-42.84C160.85,-42.32 76.64,-164.8 45.95,-216.38"/>
+<polygon fill="#0091ff" stroke="#0091ff" points="42.97,-214.53 40.98,-224.93 49.03,-218.04 42.97,-214.53"/>
+</g>
+<!-- sourcefile~les.f90&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge24" class="edge">
+<title>sourcefile~les.f90&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M812.63,-325.84C767.16,-351.52 746.11,-322.04 695.48,-334.84"/>
+</g>
+<!-- sourcefile~les.f90&#45;&gt;sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge25" class="edge">
+<title>sourcefile~les.f90&#45;&gt;sourcefile~tdsops.f90~3</title>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M913.06,-132.33C908.26,-170.32 887.98,-284.41 814.63,-325.84"/>
+<path fill="none" stroke="#0091ff" stroke-dasharray="5,2" d="M812.63,-325.84C765.93,-352.21 748.94,-301.18 695.48,-296.84"/>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge26" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff00da" stroke-dasharray="5,2" d="M565.69,-344.5C557.66,-332.78 545.61,-314.52 536.58,-297.84 518.02,-263.55 530.24,-243.15 500.58,-217.84 476.06,-196.91 460.43,-211 430.57,-198.84"/>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge28" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ff00da" stroke-dasharray="5,2" d="M564.92,-344.28C556.59,-332.7 544.54,-314.79 536.58,-297.84 514.18,-250.12 536.96,-222.98 500.58,-184.84 491.97,-175.81 479.94,-169.89 468.27,-166.03"/>
+<polygon fill="#ff00da" stroke="#ff00da" points="469.36,-162.7 458.78,-163.33 467.44,-169.43 469.36,-162.7"/>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge29" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff00da" stroke-dasharray="5,2" d="M562.15,-369.26C548.37,-382.62 524.71,-403.59 500.58,-415.84 471.83,-430.43 462.81,-434.56 430.57,-434.84"/>
+<path fill="none" stroke="#ff00da" stroke-dasharray="5,2" d="M428.57,-434.84C355.96,-435.46 338.94,-418.16 270.17,-394.84"/>
+</g>
+<!-- sourcefile~decomp_2decompfft.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node10" class="node">
+<title>sourcefile~decomp_2decompfft.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node10"><a xlink:href="../sourcefile/decomp_2decompfft.f90.html" xlink:title="decomp_2decompfft.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="500.58,-406.97 358.56,-406.97 358.56,-382.7 500.58,-382.7 500.58,-406.97"/>
+<text xml:space="preserve" text-anchor="middle" x="429.57" y="-391.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">decomp_2decompfft.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~decomp_2decompfft.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge27" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~decomp_2decompfft.f90</title>
+<path fill="none" stroke="#ff00da" stroke-dasharray="5,2" d="M544.55,-364.71C528.53,-368.95 508.2,-374.32 489.17,-379.35"/>
+<polygon fill="#ff00da" stroke="#ff00da" points="488.39,-375.94 479.61,-381.88 490.17,-382.7 488.39,-375.94"/>
+</g>
+<!-- sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node11" class="node">
+<title>sourcefile~mesh_content.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node11"><a xlink:href="../sourcefile/mesh_content.f90.html" xlink:title="mesh_content.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="322.56,-330.97 215.79,-330.97 215.79,-306.7 322.56,-306.7 322.56,-330.97"/>
+<text xml:space="preserve" text-anchor="middle" x="269.17" y="-315.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">mesh_content.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~mesh.f90&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge30" class="edge">
+<title>sourcefile~mesh.f90&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#ff00da" stroke-dasharray="5,2" d="M544.34,-353.09C495.78,-347.02 398.86,-334.92 334.26,-326.84"/>
+<polygon fill="#ff00da" stroke="#ff00da" points="334.84,-323.39 324.49,-325.62 333.98,-330.34 334.84,-323.39"/>
+</g>
+<!-- sourcefile~allocator.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge31" class="edge">
+<title>sourcefile~allocator.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M556.19,-171.39C528.48,-188.9 474.24,-216.62 430.57,-198.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M428.57,-198.84C398.71,-186.68 387.8,-193.41 358.56,-179.84 315.27,-159.74 315.16,-102.89 270.17,-118.84"/>
+</g>
+<!-- sourcefile~allocator.f90&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge32" class="edge">
+<title>sourcefile~allocator.f90&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M536.19,-158.84C515.37,-158.84 489.67,-158.84 468.83,-158.84"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="469.02,-155.34 459.02,-158.84 469.02,-162.34 469.02,-155.34"/>
+</g>
+<!-- sourcefile~decomp_2decompfft.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge33" class="edge">
+<title>sourcefile~decomp_2decompfft.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M358.38,-404.44C330.28,-405.84 298.04,-404.29 270.17,-394.84"/>
+</g>
+<!-- sourcefile~decomp_2decompfft.f90&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge34" class="edge">
+<title>sourcefile~decomp_2decompfft.f90&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#cbff00" stroke-dasharray="5,2" d="M391.42,-382.29C380.67,-378.33 369.02,-373.7 358.56,-368.84 338.44,-359.48 316.73,-347.24 299.87,-337.21"/>
+<polygon fill="#cbff00" stroke="#cbff00" points="301.72,-334.24 291.35,-332.08 298.11,-340.23 301.72,-334.24"/>
+</g>
+<!-- sourcefile~mesh_content.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge35" class="edge">
+<title>sourcefile~mesh_content.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M248.35,-306.34C227.49,-293.19 194.44,-272.35 170.57,-257.3"/>
+<polygon fill="#00ff66" stroke="#00ff66" points="172.57,-254.43 162.25,-252.06 168.84,-260.35 172.57,-254.43"/>
+</g>
+<!-- sourcefile~mesh_content.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge36" class="edge">
+<title>sourcefile~mesh_content.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#00ff66" stroke-dasharray="5,2" d="M229.39,-306.27C204.32,-298.23 170.94,-287.69 141.28,-278.84"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge37" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M574.34,-236.84C566.38,-234.61 438.22,-201.95 430.57,-198.84"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~field.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge38" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~field.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M649.62,-251.54C627.41,-248.31 600.18,-243.5 576.34,-236.84"/>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M574.34,-236.84C535.71,-226.04 536.07,-203.53 500.58,-184.84 490.45,-179.5 478.97,-174.75 468.29,-170.82"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="469.55,-167.55 458.96,-167.53 467.23,-174.16 469.55,-167.55"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge39" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M672.14,-269.37C656.46,-278.19 634.45,-289.81 614.1,-297.84 604.87,-301.48 279.58,-398.03 270.17,-394.84"/>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M268.17,-394.84C196.77,-367.64 214.18,-301.74 141.28,-278.84"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~mesh.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge40" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~mesh.f90</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M681.35,-269.22C666.2,-284.42 639.22,-310.66 614.1,-330.84 611.18,-333.18 608.06,-335.54 604.92,-337.83"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="602.96,-334.92 596.8,-343.54 606.99,-340.65 602.96,-334.92"/>
+</g>
+<!-- sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~tdsops.f90~3 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge41" class="edge">
+<title>sourcefile~poisson_fft.f90~3&#45;&gt;sourcefile~tdsops.f90~3</title>
+<path fill="none" stroke="#0066ff" stroke-dasharray="5,2" d="M649.86,-264.29C640.05,-265.96 629.63,-267.74 619.81,-269.42"/>
+<polygon fill="#0066ff" stroke="#0066ff" points="619.41,-265.93 610.14,-271.07 620.58,-272.83 619.41,-265.93"/>
+</g>
+<!-- sourcefile~tdsops.f90~3&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge42" class="edge">
+<title>sourcefile~tdsops.f90~3&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M555.15,-264.38C549.08,-260.24 542.43,-255.5 536.58,-250.84 519.6,-237.32 519.59,-228.31 500.58,-217.84 472.34,-202.28 460.43,-211 430.57,-198.84"/>
+</g>
+<!-- sourcefile~tdsops.f90~3&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge44" class="edge">
+<title>sourcefile~tdsops.f90~3&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M541.75,-276.27C512.58,-276.01 468.67,-276.21 430.57,-278.84"/>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M428.57,-278.84C301.19,-287.63 263.63,-315.35 141.28,-278.84"/>
+</g>
+<!-- sourcefile~tdsops.f90~3&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge45" class="edge">
+<title>sourcefile~tdsops.f90~3&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M428.57,-278.84C389.59,-281.53 346.7,-292.9 315.39,-302.84"/>
+<polygon fill="#cc00ff" stroke="#cc00ff" points="314.69,-299.39 306.26,-305.81 316.85,-306.05 314.69,-299.39"/>
+</g>
+<!-- sourcefile~dist_reduced.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_node14" class="node">
+<title>sourcefile~dist_reduced.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~EfferentGraph_node14"><a xlink:href="../sourcefile/dist_reduced.f90.html" xlink:title="dist_reduced.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="479.2,-250.97 379.93,-250.97 379.93,-226.7 479.2,-226.7 479.2,-250.97"/>
+<text xml:space="preserve" text-anchor="middle" x="429.57" y="-235.24" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">dist_reduced.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~tdsops.f90~3&#45;&gt;sourcefile~dist_reduced.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge43" class="edge">
+<title>sourcefile~tdsops.f90~3&#45;&gt;sourcefile~dist_reduced.f90</title>
+<path fill="none" stroke="#cc00ff" stroke-dasharray="5,2" d="M541.72,-268.22C526.21,-264.12 507.19,-259.09 489.3,-254.36"/>
+<polygon fill="#cc00ff" stroke="#cc00ff" points="490.37,-251.02 479.8,-251.85 488.58,-257.79 490.37,-251.02"/>
+</g>
+<!-- sourcefile~dist_reduced.f90&#45;&gt;sourcefile~common.f90~4 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge46" class="edge">
+<title>sourcefile~dist_reduced.f90&#45;&gt;sourcefile~common.f90~4</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M379.62,-237.87C348.29,-237.64 306.78,-238.06 270.17,-240.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M268.17,-240.84C242.99,-242.75 214.92,-242.54 191.59,-241.74"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="191.85,-238.25 181.72,-241.35 191.58,-245.24 191.85,-238.25"/>
+</g>
+<!-- sourcefile~dist_reduced.f90&#45;&gt;sourcefile~logger.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge47" class="edge">
+<title>sourcefile~dist_reduced.f90&#45;&gt;sourcefile~logger.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M268.17,-240.84C209.47,-245.28 197.69,-295.67 141.28,-278.84"/>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M139.28,-278.84C117.3,-272.28 93.34,-263.38 73.79,-255.65"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="75.11,-252.41 64.53,-251.93 72.51,-258.9 75.11,-252.41"/>
+</g>
+<!-- sourcefile~dist_reduced.f90&#45;&gt;sourcefile~mesh_content.f90 -->
+<g id="sourcefile~~diagnostics.f90~~EfferentGraph_edge48" class="edge">
+<title>sourcefile~dist_reduced.f90&#45;&gt;sourcefile~mesh_content.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M390.59,-251.43C380.04,-255.33 368.71,-259.91 358.56,-264.84 337.33,-275.15 314.64,-289.08 297.56,-300.21"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="295.89,-297.12 289.47,-305.55 299.75,-302.96 295.89,-297.12"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pansourcefilediagnosticsf90EfferentGraph = svgPanZoom('#sourcefilediagnosticsf90EfferentGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#EfferentGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="EfferentGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="200pt" height="32pt"
+ viewBox="0.00 0.00 200.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 195.52,-28.27 195.52,4 -4,4"/>
+<!-- Source File -->
+<g id="node1" class="node">
+<title>Source File</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Source File</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="191.52,-24.27 87.75,-24.27 87.75,0 191.52,0 191.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="139.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a file to a file which it depends on. A file
+is dependent upon another if the latter must be compiled before the former
+can be.
+</p>
+ Where possible, edges connecting nodes are
+given different colours to make them easier to distinguish in
+large graphs.</div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Files dependent on this one</h3>
+          </div>
+          <div class="card-body">
+            <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: sourcefile~~diagnostics.f90~~AfferentGraph Pages: 1 -->
+<svg id="sourcefilediagnosticsf90AfferentGraph" width="571pt" height="74pt"
+ viewBox="0.00 0.00 571.00 74.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 70.27)">
+<title>sourcefile~~diagnostics.f90~~AfferentGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-70.27 566.83,-70.27 566.83,4 -4,4"/>
+<!-- sourcefile~diagnostics.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_node1" class="node">
+<title>sourcefile~diagnostics.f90</title>
+<polygon fill="none" stroke="black" points="91.77,-44.27 0,-44.27 0,-20 91.77,-20 91.77,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="45.88" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50">diagnostics.f90</text>
+</g>
+<!-- sourcefile~abl.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_node2" class="node">
+<title>sourcefile~abl.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~AfferentGraph_node2"><a xlink:href="../sourcefile/abl.f90.html" xlink:title="abl.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="181.77,-44.27 127.77,-44.27 127.77,-20 181.77,-20 181.77,-44.27"/>
+<text xml:space="preserve" text-anchor="middle" x="154.77" y="-28.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">abl.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~abl.f90&#45;&gt;sourcefile~diagnostics.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_edge1" class="edge">
+<title>sourcefile~abl.f90&#45;&gt;sourcefile~diagnostics.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M127.35,-32.13C120.04,-32.13 111.81,-32.13 103.49,-32.13"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="103.65,-28.64 93.65,-32.14 103.65,-35.64 103.65,-28.64"/>
+</g>
+<!-- sourcefile~build.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_node3" class="node">
+<title>sourcefile~build.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~AfferentGraph_node3"><a xlink:href="../sourcefile/build.f90.html" xlink:title="build.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="422.68,-24.27 364.66,-24.27 364.66,0 422.68,0 422.68,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="393.67" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">build.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~abl.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_edge2" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~abl.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M364.57,-14.51C321.97,-18.1 241,-24.94 193.37,-28.96"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="193.2,-25.46 183.53,-29.79 193.79,-32.44 193.2,-25.46"/>
+</g>
+<!-- sourcefile~case_factory.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_node4" class="node">
+<title>sourcefile~case_factory.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~AfferentGraph_node4"><a xlink:href="../sourcefile/case_factory.f90.html" xlink:title="case_factory.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="315.54,-64.27 217.77,-64.27 217.77,-40 315.54,-40 315.54,-64.27"/>
+<text xml:space="preserve" text-anchor="middle" x="266.65" y="-48.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">case_factory.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~build.f90&#45;&gt;sourcefile~case_factory.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_edge5" class="edge">
+<title>sourcefile~build.f90&#45;&gt;sourcefile~case_factory.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M364.31,-21.21C350.49,-25.63 333.47,-31.08 317.58,-36.16"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="316.71,-32.77 308.25,-39.15 318.84,-39.43 316.71,-32.77"/>
+</g>
+<!-- sourcefile~case_factory.f90&#45;&gt;sourcefile~abl.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_edge3" class="edge">
+<title>sourcefile~case_factory.f90&#45;&gt;sourcefile~abl.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M217.46,-43.36C209.42,-41.9 201.18,-40.4 193.45,-38.99"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="194.15,-35.56 183.69,-37.22 192.9,-42.45 194.15,-35.56"/>
+</g>
+<!-- sourcefile~memcheck.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_node5" class="node">
+<title>sourcefile~memcheck.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~AfferentGraph_node5"><a xlink:href="../sourcefile/memcheck.f90.html" xlink:title="memcheck.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="562.83,-24.27 471.81,-24.27 471.81,0 562.83,0 562.83,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="517.32" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">memcheck.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~memcheck.f90&#45;&gt;sourcefile~build.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_edge4" class="edge">
+<title>sourcefile~memcheck.f90&#45;&gt;sourcefile~build.f90</title>
+<path fill="none" stroke="#ff0000" stroke-dasharray="5,2" d="M471.37,-12.13C459.19,-12.13 446.09,-12.13 434.23,-12.13"/>
+<polygon fill="#ff0000" stroke="#ff0000" points="434.37,-8.64 424.37,-12.14 434.37,-15.64 434.37,-8.64"/>
+</g>
+<!-- sourcefile~xcompact.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_node6" class="node">
+<title>sourcefile~xcompact.f90</title>
+<g id="a_sourcefile~~diagnostics.f90~~AfferentGraph_node6"><a xlink:href="../sourcefile/xcompact.f90.html" xlink:title="xcompact.f90">
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="435.81,-66.27 351.54,-66.27 351.54,-42 435.81,-42 435.81,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="393.67" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">xcompact.f90</text>
+</a>
+</g>
+</g>
+<!-- sourcefile~xcompact.f90&#45;&gt;sourcefile~case_factory.f90 -->
+<g id="sourcefile~~diagnostics.f90~~AfferentGraph_edge6" class="edge">
+<title>sourcefile~xcompact.f90&#45;&gt;sourcefile~case_factory.f90</title>
+<path fill="none" stroke="#00ffff" stroke-dasharray="5,2" d="M351.05,-53.47C343.42,-53.35 335.32,-53.22 327.29,-53.09"/>
+<polygon fill="#00ffff" stroke="#00ffff" points="327.6,-49.59 317.54,-52.93 327.48,-56.59 327.6,-49.59"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#AfferentGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="AfferentGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="200pt" height="32pt"
+ viewBox="0.00 0.00 200.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 195.52,-28.27 195.52,4 -4,4"/>
+<!-- Source File -->
+<g id="node1" class="node">
+<title>Source File</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Source File</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="191.52,-24.27 87.75,-24.27 87.75,0 191.52,0 191.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="139.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a file to a file which it depends on. A file
+is dependent upon another if the latter must be compiled before the former
+can be.
+</p>
+ Where possible, edges connecting nodes are
+given different colours to make them easier to distinguish in
+large graphs.</div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+<br>
+      <section>
+        <h2><span class="anchor" id="src"></span>Source Code</h2>
+        <div class="hl codehilite"><pre><span></span><a id="ln-1" name="ln-1" href="#ln-1"></a><span class="k">module </span><span class="n">m_abl_diagnostics</span>
+<a id="ln-2" name="ln-2" href="#ln-2"></a><span class="w">  </span><span class="c">!! Horizontal/time profile diagnostics for the neutral ABL validation.</span>
+<a id="ln-3" name="ln-3" href="#ln-3"></a><span class="w">  </span><span class="c">!!</span>
+<a id="ln-4" name="ln-4" href="#ln-4"></a><span class="w">  </span><span class="c">!! This is deliberately separate from `abl_t`: the ABL driver owns physics,</span>
+<a id="ln-5" name="ln-5" href="#ln-5"></a><span class="w">  </span><span class="c">!! while this case-owned object owns validation state and CSV output.</span>
+<a id="ln-6" name="ln-6" href="#ln-6"></a><span class="w">  </span><span class="k">use </span><span class="n">m_mpi</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">MPI_COMM_WORLD</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_Allreduce</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_IN_PLACE</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_INTEGER</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-7" name="ln-7" href="#ln-7"></a><span class="w">                   </span><span class="n">MPI_SUM</span>
+<a id="ln-8" name="ln-8" href="#ln-8"></a>
+<a id="ln-9" name="ln-9" href="#ln-9"></a><span class="w">  </span><span class="k">use </span><span class="n">m_base_backend</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">base_backend_t</span>
+<a id="ln-10" name="ln-10" href="#ln-10"></a><span class="w">  </span><span class="k">use </span><span class="n">m_common</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">DIR_X</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_X3D2_DP</span><span class="p">,</span><span class="w"> </span><span class="n">VERT</span>
+<a id="ln-11" name="ln-11" href="#ln-11"></a><span class="w">  </span><span class="k">use </span><span class="n">m_config</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">abl_config_t</span>
+<a id="ln-12" name="ln-12" href="#ln-12"></a><span class="w">  </span><span class="k">use </span><span class="n">m_field</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">field_t</span>
+<a id="ln-13" name="ln-13" href="#ln-13"></a><span class="w">  </span><span class="k">use </span><span class="n">m_logger</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">abort_run</span>
+<a id="ln-14" name="ln-14" href="#ln-14"></a><span class="w">  </span><span class="k">use </span><span class="n">m_les</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">neutral_drag_coefficient</span><span class="p">,</span><span class="w"> </span><span class="n">abl_wall_sample_location</span>
+<a id="ln-15" name="ln-15" href="#ln-15"></a><span class="w">  </span><span class="k">use </span><span class="n">m_mesh</span><span class="p">,</span><span class="w"> </span><span class="k">only</span><span class="p">:</span><span class="w"> </span><span class="n">mesh_t</span>
+<a id="ln-16" name="ln-16" href="#ln-16"></a>
+<a id="ln-17" name="ln-17" href="#ln-17"></a><span class="w">  </span><span class="k">implicit none</span>
+<a id="ln-18" name="ln-18" href="#ln-18"></a>
+<a id="ln-19" name="ln-19" href="#ln-19"></a><span class="k">  private</span>
+<a id="ln-20" name="ln-20" href="#ln-20"></a><span class="k">  public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">abl_diagnostics_t</span><span class="p">,</span><span class="w"> </span><span class="n">neutral_log_law</span><span class="p">,</span><span class="w"> </span><span class="n">friction_velocity</span>
+<a id="ln-21" name="ln-21" href="#ln-21"></a>
+<a id="ln-22" name="ln-22" href="#ln-22"></a><span class="w">  </span><span class="k">type</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">abl_diagnostics_t</span>
+<a id="ln-23" name="ln-23" href="#ln-23"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">base_backend_t</span><span class="p">),</span><span class="w"> </span><span class="k">pointer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">null</span><span class="p">()</span>
+<a id="ln-24" name="ln-24" href="#ln-24"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">mesh_t</span><span class="p">),</span><span class="w"> </span><span class="k">pointer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mesh</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">null</span><span class="p">()</span>
+<a id="ln-25" name="ln-25" href="#ln-25"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">abl_config_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">cfg</span>
+<a id="ln-26" name="ln-26" href="#ln-26"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">profile_sum</span><span class="p">(:,</span><span class="w"> </span><span class="p">:)</span>
+<a id="ln-27" name="ln-27" href="#ln-27"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">wall_stress_sum</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0._dp</span>
+<a id="ln-28" name="ln-28" href="#ln-28"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">first_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0._dp</span>
+<a id="ln-29" name="ln-29" href="#ln-29"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">sample_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<a id="ln-30" name="ln-30" href="#ln-30"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">last_iter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
+<a id="ln-31" name="ln-31" href="#ln-31"></a><span class="w">  </span><span class="k">contains</span>
+<a id="ln-32" name="ln-32" href="#ln-32"></a><span class="k">    procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">sample</span>
+<a id="ln-33" name="ln-33" href="#ln-33"></a><span class="w">    </span><span class="k">procedure</span><span class="p">,</span><span class="w"> </span><span class="k">private</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">write_profile</span>
+<a id="ln-34" name="ln-34" href="#ln-34"></a><span class="w">  </span><span class="k">end type </span><span class="n">abl_diagnostics_t</span>
+<a id="ln-35" name="ln-35" href="#ln-35"></a>
+<a id="ln-36" name="ln-36" href="#ln-36"></a><span class="w">  </span><span class="k">interface </span><span class="n">abl_diagnostics_t</span>
+<a id="ln-37" name="ln-37" href="#ln-37"></a><span class="w">    </span><span class="k">module procedure </span><span class="n">init</span>
+<a id="ln-38" name="ln-38" href="#ln-38"></a><span class="w">  </span><span class="k">end interface </span><span class="n">abl_diagnostics_t</span>
+<a id="ln-39" name="ln-39" href="#ln-39"></a>
+<a id="ln-40" name="ln-40" href="#ln-40"></a><span class="k">contains</span>
+<a id="ln-41" name="ln-41" href="#ln-41"></a>
+<a id="ln-42" name="ln-42" href="#ln-42"></a><span class="k">  function </span><span class="n">init</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span><span class="w"> </span><span class="n">mesh</span><span class="p">,</span><span class="w"> </span><span class="n">cfg</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">diagnostics</span><span class="p">)</span>
+<a id="ln-43" name="ln-43" href="#ln-43"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">base_backend_t</span><span class="p">),</span><span class="w"> </span><span class="k">target</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">backend</span>
+<a id="ln-44" name="ln-44" href="#ln-44"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">mesh_t</span><span class="p">),</span><span class="w"> </span><span class="k">target</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mesh</span>
+<a id="ln-45" name="ln-45" href="#ln-45"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">abl_config_t</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">cfg</span>
+<a id="ln-46" name="ln-46" href="#ln-46"></a><span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">abl_diagnostics_t</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">diagnostics</span>
+<a id="ln-47" name="ln-47" href="#ln-47"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dims</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="ln-48" name="ln-48" href="#ln-48"></a>
+<a id="ln-49" name="ln-49" href="#ln-49"></a><span class="w">    </span><span class="n">diagnostics</span><span class="p">%</span><span class="n">backend</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">backend</span>
+<a id="ln-50" name="ln-50" href="#ln-50"></a><span class="w">    </span><span class="n">diagnostics</span><span class="p">%</span><span class="n">mesh</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">mesh</span>
+<a id="ln-51" name="ln-51" href="#ln-51"></a><span class="w">    </span><span class="n">diagnostics</span><span class="p">%</span><span class="n">cfg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cfg</span>
+<a id="ln-52" name="ln-52" href="#ln-52"></a>
+<a id="ln-53" name="ln-53" href="#ln-53"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cfg</span><span class="p">%</span><span class="n">profile_start_iter</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<a id="ln-54" name="ln-54" href="#ln-54"></a><span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">mesh</span><span class="p">%</span><span class="n">par</span><span class="p">%</span><span class="n">nproc_dir</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-55" name="ln-55" href="#ln-55"></a><span class="w">      </span><span class="k">call </span><span class="n">abort_run</span><span class="p">(</span><span class="s1">'ABL profile diagnostics require an undecomposed y &amp;</span>
+<a id="ln-56" name="ln-56" href="#ln-56"></a><span class="s1">                     &amp;direction.'</span><span class="p">)</span>
+<a id="ln-57" name="ln-57" href="#ln-57"></a><span class="w">    </span><span class="n">dims</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mesh</span><span class="p">%</span><span class="n">get_global_dims</span><span class="p">(</span><span class="n">VERT</span><span class="p">)</span>
+<a id="ln-58" name="ln-58" href="#ln-58"></a><span class="w">    </span><span class="k">allocate</span><span class="w"> </span><span class="p">(</span><span class="n">diagnostics</span><span class="p">%</span><span class="n">profile_sum</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">dims</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span><span class="w"> </span><span class="n">source</span><span class="o">=</span><span class="mf">0._dp</span><span class="p">)</span>
+<a id="ln-59" name="ln-59" href="#ln-59"></a><span class="w">  </span><span class="k">end function </span><span class="n">init</span>
+<a id="ln-60" name="ln-60" href="#ln-60"></a>
+<a id="ln-61" name="ln-61" href="#ln-61"></a><span class="w">  </span><span class="k">pure </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="k">function </span><span class="n">neutral_log_law</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">u_star</span><span class="p">,</span><span class="w"> </span><span class="n">kappa</span><span class="p">,</span><span class="w"> </span><span class="n">z0</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">u_log</span><span class="p">)</span>
+<a id="ln-62" name="ln-62" href="#ln-62"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">u_star</span><span class="p">,</span><span class="w"> </span><span class="n">kappa</span><span class="p">,</span><span class="w"> </span><span class="n">z0</span>
+<a id="ln-63" name="ln-63" href="#ln-63"></a>
+<a id="ln-64" name="ln-64" href="#ln-64"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">0._dp</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">z0</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">0._dp</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">kappa</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mf">0._dp</span><span class="p">)</span><span class="w"> </span><span class="k">then</span>
+<a id="ln-65" name="ln-65" href="#ln-65"></a><span class="k">      </span><span class="n">u_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0._dp</span>
+<a id="ln-66" name="ln-66" href="#ln-66"></a><span class="w">    </span><span class="k">else</span>
+<a id="ln-67" name="ln-67" href="#ln-67"></a><span class="k">      </span><span class="n">u_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u_star</span><span class="o">/</span><span class="n">kappa</span><span class="o">*</span><span class="nb">log</span><span class="p">(</span><span class="n">y</span><span class="o">/</span><span class="n">z0</span><span class="p">)</span>
+<a id="ln-68" name="ln-68" href="#ln-68"></a><span class="w">    </span><span class="k">end if</span>
+<a id="ln-69" name="ln-69" href="#ln-69"></a><span class="k">  end function </span><span class="n">neutral_log_law</span>
+<a id="ln-70" name="ln-70" href="#ln-70"></a>
+<a id="ln-71" name="ln-71" href="#ln-71"></a><span class="w">  </span><span class="k">pure </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="k">function </span><span class="n">friction_velocity</span><span class="p">(</span><span class="n">tau_x</span><span class="p">,</span><span class="w"> </span><span class="n">tau_z</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">u_star</span><span class="p">)</span>
+<a id="ln-72" name="ln-72" href="#ln-72"></a><span class="w">    </span><span class="c">!! Friction velocity from the magnitude of a mean wall-stress vector.</span>
+<a id="ln-73" name="ln-73" href="#ln-73"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tau_x</span><span class="p">,</span><span class="w"> </span><span class="n">tau_z</span>
+<a id="ln-74" name="ln-74" href="#ln-74"></a>
+<a id="ln-75" name="ln-75" href="#ln-75"></a><span class="w">    </span><span class="n">u_star</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">sqrt</span><span class="p">(</span><span class="nb">sqrt</span><span class="p">(</span><span class="n">tau_x</span><span class="o">**</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tau_z</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+<a id="ln-76" name="ln-76" href="#ln-76"></a><span class="w">  </span><span class="k">end function </span><span class="n">friction_velocity</span>
+<a id="ln-77" name="ln-77" href="#ln-77"></a>
+<a id="ln-78" name="ln-78" href="#ln-78"></a><span class="w">  </span><span class="k">subroutine </span><span class="n">sample</span><span class="p">(</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="n">iter</span><span class="p">,</span><span class="w"> </span><span class="nb">time</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">)</span>
+<a id="ln-79" name="ln-79" href="#ln-79"></a><span class="w">    </span><span class="c">!! Accumulate the horizontally averaged velocity and wall stress. The</span>
+<a id="ln-80" name="ln-80" href="#ln-80"></a><span class="w">    </span><span class="c">!! plane averages are formed on the device, so only one value per y-plane</span>
+<a id="ln-81" name="ln-81" href="#ln-81"></a><span class="w">    </span><span class="c">!! is copied back rather than the whole velocity field.</span>
+<a id="ln-82" name="ln-82" href="#ln-82"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">abl_diagnostics_t</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">self</span>
+<a id="ln-83" name="ln-83" href="#ln-83"></a><span class="w">    </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">iter</span>
+<a id="ln-84" name="ln-84" href="#ln-84"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="nb">time</span>
+<a id="ln-85" name="ln-85" href="#ln-85"></a><span class="nb">    </span><span class="k">class</span><span class="p">(</span><span class="n">field_t</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">w</span>
+<a id="ln-86" name="ln-86" href="#ln-86"></a>
+<a id="ln-87" name="ln-87" href="#ln-87"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">field_t</span><span class="p">),</span><span class="w"> </span><span class="k">pointer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">stress</span>
+<a id="ln-88" name="ln-88" href="#ln-88"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">profile</span><span class="p">(:,</span><span class="w"> </span><span class="p">:),</span><span class="w"> </span><span class="n">sums</span><span class="p">(:)</span>
+<a id="ln-89" name="ln-89" href="#ln-89"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">wall_stress</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">sampling_height</span><span class="p">,</span><span class="w"> </span><span class="n">sample_weight</span><span class="p">,</span><span class="w"> </span><span class="n">drag_coeff</span>
+<a id="ln-90" name="ln-90" href="#ln-90"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dims</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="n">plane_count</span><span class="p">,</span><span class="w"> </span><span class="n">ierr</span><span class="p">,</span><span class="w"> </span><span class="n">sample_plane</span>
+<a id="ln-91" name="ln-91" href="#ln-91"></a>
+<a id="ln-92" name="ln-92" href="#ln-92"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">profile_start_iter</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<a id="ln-93" name="ln-93" href="#ln-93"></a><span class="k">    if</span><span class="w"> </span><span class="p">(</span><span class="n">iter</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">profile_start_iter</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">iter</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">last_iter</span><span class="p">)</span><span class="w"> </span><span class="k">return</span>
+<a id="ln-94" name="ln-94" href="#ln-94"></a>
+<a id="ln-95" name="ln-95" href="#ln-95"></a><span class="k">    </span><span class="n">dims</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">mesh</span><span class="p">%</span><span class="n">get_dims</span><span class="p">(</span><span class="n">VERT</span><span class="p">)</span>
+<a id="ln-96" name="ln-96" href="#ln-96"></a><span class="w">    </span><span class="k">allocate</span><span class="w"> </span><span class="p">(</span><span class="n">profile</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">dims</span><span class="p">(</span><span class="mi">2</span><span class="p">)),</span><span class="w"> </span><span class="n">sums</span><span class="p">(</span><span class="n">dims</span><span class="p">(</span><span class="mi">2</span><span class="p">)))</span>
+<a id="ln-97" name="ln-97" href="#ln-97"></a>
+<a id="ln-98" name="ln-98" href="#ln-98"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">field_plane_sums</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">)</span>
+<a id="ln-99" name="ln-99" href="#ln-99"></a><span class="w">    </span><span class="n">profile</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">:)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sums</span>
+<a id="ln-100" name="ln-100" href="#ln-100"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">field_plane_sums</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span>
+<a id="ln-101" name="ln-101" href="#ln-101"></a><span class="w">    </span><span class="n">profile</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="p">:)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sums</span>
+<a id="ln-102" name="ln-102" href="#ln-102"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">field_plane_sums</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">)</span>
+<a id="ln-103" name="ln-103" href="#ln-103"></a><span class="w">    </span><span class="n">profile</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="p">:)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sums</span>
+<a id="ln-104" name="ln-104" href="#ln-104"></a>
+<a id="ln-105" name="ln-105" href="#ln-105"></a><span class="w">    </span><span class="c">! Apply the same pointwise drag law used by the SGS wall boundary, then</span>
+<a id="ln-106" name="ln-106" href="#ln-106"></a><span class="w">    </span><span class="c">! average its stress over the horizontal plane. Averaging velocity first</span>
+<a id="ln-107" name="ln-107" href="#ln-107"></a><span class="w">    </span><span class="c">! would underreport the nonlinear stress in a turbulent field.</span>
+<a id="ln-108" name="ln-108" href="#ln-108"></a><span class="w">    </span><span class="k">call </span><span class="n">abl_wall_sample_location</span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">mesh</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">dsampling</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-109" name="ln-109" href="#ln-109"></a><span class="w">                                  </span><span class="n">sample_plane</span><span class="p">,</span><span class="w"> </span><span class="n">sample_weight</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-110" name="ln-110" href="#ln-110"></a><span class="w">                                  </span><span class="n">sampling_height</span><span class="p">)</span>
+<a id="ln-111" name="ln-111" href="#ln-111"></a><span class="w">    </span><span class="n">drag_coeff</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">neutral_drag_coefficient</span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">kappa</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">z0</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-112" name="ln-112" href="#ln-112"></a><span class="w">                                          </span><span class="n">sampling_height</span><span class="p">)</span>
+<a id="ln-113" name="ln-113" href="#ln-113"></a><span class="w">    </span><span class="n">stress</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">allocator</span><span class="p">%</span><span class="n">get_block</span><span class="p">(</span><span class="n">DIR_X</span><span class="p">,</span><span class="w"> </span><span class="n">VERT</span><span class="p">)</span>
+<a id="ln-114" name="ln-114" href="#ln-114"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">field_set_abl_wall_stress</span><span class="p">(</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-115" name="ln-115" href="#ln-115"></a><span class="w">      </span><span class="n">stress</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="n">sample_plane</span><span class="p">,</span><span class="w"> </span><span class="n">sample_weight</span><span class="p">,</span><span class="w"> </span><span class="n">sample_plane</span><span class="p">,</span><span class="w"> </span><span class="n">drag_coeff</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-116" name="ln-116" href="#ln-116"></a><span class="w">      </span><span class="mi">1</span><span class="p">)</span>
+<a id="ln-117" name="ln-117" href="#ln-117"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">field_plane_sums</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span><span class="w"> </span><span class="n">stress</span><span class="p">)</span>
+<a id="ln-118" name="ln-118" href="#ln-118"></a><span class="w">    </span><span class="n">wall_stress</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sums</span><span class="p">(</span><span class="n">sample_plane</span><span class="p">)</span>
+<a id="ln-119" name="ln-119" href="#ln-119"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">field_set_abl_wall_stress</span><span class="p">(</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-120" name="ln-120" href="#ln-120"></a><span class="w">      </span><span class="n">stress</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="n">sample_plane</span><span class="p">,</span><span class="w"> </span><span class="n">sample_weight</span><span class="p">,</span><span class="w"> </span><span class="n">sample_plane</span><span class="p">,</span><span class="w"> </span><span class="n">drag_coeff</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-121" name="ln-121" href="#ln-121"></a><span class="w">      </span><span class="mi">3</span><span class="p">)</span>
+<a id="ln-122" name="ln-122" href="#ln-122"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">field_plane_sums</span><span class="p">(</span><span class="n">sums</span><span class="p">,</span><span class="w"> </span><span class="n">stress</span><span class="p">)</span>
+<a id="ln-123" name="ln-123" href="#ln-123"></a><span class="w">    </span><span class="n">wall_stress</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sums</span><span class="p">(</span><span class="n">sample_plane</span><span class="p">)</span>
+<a id="ln-124" name="ln-124" href="#ln-124"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">backend</span><span class="p">%</span><span class="n">allocator</span><span class="p">%</span><span class="n">release_block</span><span class="p">(</span><span class="n">stress</span><span class="p">)</span>
+<a id="ln-125" name="ln-125" href="#ln-125"></a>
+<a id="ln-126" name="ln-126" href="#ln-126"></a><span class="w">    </span><span class="n">plane_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dims</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">dims</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<a id="ln-127" name="ln-127" href="#ln-127"></a><span class="w">    </span><span class="k">call </span><span class="n">MPI_Allreduce</span><span class="p">(</span><span class="n">MPI_IN_PLACE</span><span class="p">,</span><span class="w"> </span><span class="n">profile</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">profile</span><span class="p">),</span><span class="w"> </span><span class="n">MPI_X3D2_DP</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-128" name="ln-128" href="#ln-128"></a><span class="w">                       </span><span class="n">MPI_SUM</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_COMM_WORLD</span><span class="p">,</span><span class="w"> </span><span class="n">ierr</span><span class="p">)</span>
+<a id="ln-129" name="ln-129" href="#ln-129"></a><span class="w">    </span><span class="k">call </span><span class="n">MPI_Allreduce</span><span class="p">(</span><span class="n">MPI_IN_PLACE</span><span class="p">,</span><span class="w"> </span><span class="n">wall_stress</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">wall_stress</span><span class="p">),</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-130" name="ln-130" href="#ln-130"></a><span class="w">                       </span><span class="n">MPI_X3D2_DP</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_SUM</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_COMM_WORLD</span><span class="p">,</span><span class="w"> </span><span class="n">ierr</span><span class="p">)</span>
+<a id="ln-131" name="ln-131" href="#ln-131"></a><span class="w">    </span><span class="k">call </span><span class="n">MPI_Allreduce</span><span class="p">(</span><span class="n">MPI_IN_PLACE</span><span class="p">,</span><span class="w"> </span><span class="n">plane_count</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_INTEGER</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-132" name="ln-132" href="#ln-132"></a><span class="w">                       </span><span class="n">MPI_SUM</span><span class="p">,</span><span class="w"> </span><span class="n">MPI_COMM_WORLD</span><span class="p">,</span><span class="w"> </span><span class="n">ierr</span><span class="p">)</span>
+<a id="ln-133" name="ln-133" href="#ln-133"></a><span class="w">    </span><span class="n">profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">profile</span><span class="o">/</span><span class="kt">real</span><span class="p">(</span><span class="n">plane_count</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">)</span>
+<a id="ln-134" name="ln-134" href="#ln-134"></a><span class="w">    </span><span class="n">wall_stress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">wall_stress</span><span class="o">/</span><span class="kt">real</span><span class="p">(</span><span class="n">plane_count</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">)</span>
+<a id="ln-135" name="ln-135" href="#ln-135"></a>
+<a id="ln-136" name="ln-136" href="#ln-136"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">sample_count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">sample_count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+<a id="ln-137" name="ln-137" href="#ln-137"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">sample_count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">first_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">time</span>
+<a id="ln-138" name="ln-138" href="#ln-138"></a><span class="nb">    </span><span class="n">self</span><span class="p">%</span><span class="n">profile_sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">profile_sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">profile</span>
+<a id="ln-139" name="ln-139" href="#ln-139"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">wall_stress_sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">wall_stress_sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">wall_stress</span>
+<a id="ln-140" name="ln-140" href="#ln-140"></a><span class="w">    </span><span class="n">self</span><span class="p">%</span><span class="n">last_iter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iter</span>
+<a id="ln-141" name="ln-141" href="#ln-141"></a>
+<a id="ln-142" name="ln-142" href="#ln-142"></a><span class="w">    </span><span class="k">call </span><span class="n">self</span><span class="p">%</span><span class="n">write_profile</span><span class="p">(</span><span class="nb">time</span><span class="p">)</span>
+<a id="ln-143" name="ln-143" href="#ln-143"></a><span class="w">  </span><span class="k">end subroutine </span><span class="n">sample</span>
+<a id="ln-144" name="ln-144" href="#ln-144"></a>
+<a id="ln-145" name="ln-145" href="#ln-145"></a><span class="w">  </span><span class="k">subroutine </span><span class="n">write_profile</span><span class="p">(</span><span class="n">self</span><span class="p">,</span><span class="w"> </span><span class="nb">time</span><span class="p">)</span>
+<a id="ln-146" name="ln-146" href="#ln-146"></a><span class="w">    </span><span class="k">class</span><span class="p">(</span><span class="n">abl_diagnostics_t</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">self</span>
+<a id="ln-147" name="ln-147" href="#ln-147"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="nb">time</span>
+<a id="ln-148" name="ln-148" href="#ln-148"></a>
+<a id="ln-149" name="ln-149" href="#ln-149"></a><span class="nb">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">profile</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">profile_sum</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
+<a id="ln-150" name="ln-150" href="#ln-150"></a><span class="w">    </span><span class="kt">real</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tau</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">diagnosed_u_star</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">u_log</span>
+<a id="ln-151" name="ln-151" href="#ln-151"></a><span class="w">    </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span>
+<a id="ln-152" name="ln-152" href="#ln-152"></a>
+<a id="ln-153" name="ln-153" href="#ln-153"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">mesh</span><span class="p">%</span><span class="n">par</span><span class="p">%</span><span class="n">is_root</span><span class="p">())</span><span class="w"> </span><span class="k">return</span>
+<a id="ln-154" name="ln-154" href="#ln-154"></a>
+<a id="ln-155" name="ln-155" href="#ln-155"></a><span class="k">    </span><span class="n">profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">profile_sum</span><span class="o">/</span><span class="kt">real</span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">sample_count</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">)</span>
+<a id="ln-156" name="ln-156" href="#ln-156"></a><span class="w">    </span><span class="n">tau</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">wall_stress_sum</span><span class="o">/</span><span class="kt">real</span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">sample_count</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">)</span>
+<a id="ln-157" name="ln-157" href="#ln-157"></a><span class="w">    </span><span class="n">diagnosed_u_star</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">friction_velocity</span><span class="p">(</span><span class="n">tau</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">tau</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<a id="ln-158" name="ln-158" href="#ln-158"></a>
+<a id="ln-159" name="ln-159" href="#ln-159"></a><span class="w">    </span><span class="k">open</span><span class="w"> </span><span class="p">(</span><span class="n">newunit</span><span class="o">=</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="k">file</span><span class="o">=</span><span class="nb">trim</span><span class="p">(</span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">profile_file</span><span class="p">),</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-160" name="ln-160" href="#ln-160"></a><span class="w">          </span><span class="n">status</span><span class="o">=</span><span class="s1">'replace'</span><span class="p">,</span><span class="w"> </span><span class="n">action</span><span class="o">=</span><span class="s1">'write'</span><span class="p">)</span>
+<a id="ln-161" name="ln-161" href="#ln-161"></a><span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A,I0)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# sample_count = '</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">sample_count</span>
+<a id="ln-162" name="ln-162" href="#ln-162"></a><span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A,ES20.12)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# time_start = '</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">first_time</span>
+<a id="ln-163" name="ln-163" href="#ln-163"></a><span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A,ES20.12)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# time_end = '</span><span class="p">,</span><span class="w"> </span><span class="nb">time</span>
+<a id="ln-164" name="ln-164" href="#ln-164"></a><span class="nb">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A,ES20.12)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# imposed_u_star = '</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">u_star</span>
+<a id="ln-165" name="ln-165" href="#ln-165"></a><span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A,ES20.12)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# diagnosed_u_star = '</span><span class="p">,</span><span class="w"> </span><span class="n">diagnosed_u_star</span>
+<a id="ln-166" name="ln-166" href="#ln-166"></a><span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A,ES20.12)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# mean_tau_x = '</span><span class="p">,</span><span class="w"> </span><span class="n">tau</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<a id="ln-167" name="ln-167" href="#ln-167"></a><span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A,ES20.12)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# mean_tau_z = '</span><span class="p">,</span><span class="w"> </span><span class="n">tau</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<a id="ln-168" name="ln-168" href="#ln-168"></a><span class="w">    </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(A)'</span><span class="p">)</span><span class="w"> </span><span class="s1">'# y,u_mean,v_mean,w_mean,u_log'</span>
+<a id="ln-169" name="ln-169" href="#ln-169"></a><span class="w">    </span><span class="k">do </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<a id="ln-170" name="ln-170" href="#ln-170"></a><span class="w">      </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">mesh</span><span class="p">%</span><span class="n">geo</span><span class="p">%</span><span class="n">vert_coords</span><span class="p">(</span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<a id="ln-171" name="ln-171" href="#ln-171"></a><span class="w">      </span><span class="n">u_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">neutral_log_law</span><span class="p">(</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-172" name="ln-172" href="#ln-172"></a><span class="w">              </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">u_star</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">kappa</span><span class="p">,</span><span class="w"> </span><span class="n">self</span><span class="p">%</span><span class="n">cfg</span><span class="p">%</span><span class="n">z0</span><span class="p">)</span>
+<a id="ln-173" name="ln-173" href="#ln-173"></a><span class="w">      </span><span class="k">write</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">,</span><span class="w"> </span><span class="s1">'(ES20.12,4(",",ES20.12))'</span><span class="p">)</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="ln-174" name="ln-174" href="#ln-174"></a><span class="w">        </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">profile</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">),</span><span class="w"> </span><span class="n">profile</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">),</span><span class="w"> </span><span class="n">profile</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">),</span><span class="w"> </span><span class="n">u_log</span>
+<a id="ln-175" name="ln-175" href="#ln-175"></a><span class="w">    </span><span class="k">end do</span>
+<a id="ln-176" name="ln-176" href="#ln-176"></a><span class="k">    close</span><span class="w"> </span><span class="p">(</span><span class="n">unit</span><span class="p">)</span>
+<a id="ln-177" name="ln-177" href="#ln-177"></a><span class="w">  </span><span class="k">end subroutine </span><span class="n">write_profile</span>
+<a id="ln-178" name="ln-178" href="#ln-178"></a>
+<a id="ln-179" name="ln-179" href="#ln-179"></a><span class="k">end module </span><span class="n">m_abl_diagnostics</span>
+</pre></div>
+
+      </section>
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              x3d2
+ was developed by Xcompact3d Team<br>              &copy; 2026 
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
