@@ -313,25 +313,44 @@ contains
                             b(SZ, n_f, n_groups_pad*n_i), &
                             c(SZ, n_f, n_groups_pad*n_i)
 
-    integer :: i, j, b_i, b_j
+    real(dp), allocatable :: partial(:, :)
+    real(dp) :: pencil_sum
+    integer :: i, j, b_i, b_j, n_groups
 
-    s = 0._dp
+    ! Each (i, b_j, b_i) cell sums its own j loop into partial, then the host
+    ! sums partial in a fixed order, so the result does not depend on the
+    ! order in which the device threads combine their contributions.
+    n_groups = (n_j - 1)/SZ + 1
+    allocate (partial(SZ*n_groups, n_i))
+
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp reduction(+:s) map(tofrom:s) OMP_DEVICE_ADDR(a, b, c)
-    do b_j = 1, (n_j - 1)/SZ + 1
-      do b_i = 1, n_i
+    !$omp private(pencil_sum) map(from: partial) OMP_DEVICE_ADDR(a, b, c)
+    do b_i = 1, n_i
+      do b_j = 1, n_groups
         do i = 1, SZ
+          pencil_sum = 0._dp
           if (i + (b_j - 1)*SZ <= n_j) then
             do j = 1, n
-              s = s + a(i, j, b_j + (b_i - 1)*n_groups_pad)**2 &
-                  + b(i, j, b_j + (b_i - 1)*n_groups_pad)**2 &
-                  + c(i, j, b_j + (b_i - 1)*n_groups_pad)**2
+              pencil_sum = pencil_sum &
+                           + a(i, j, b_j + (b_i - 1)*n_groups_pad)**2 &
+                           + b(i, j, b_j + (b_i - 1)*n_groups_pad)**2 &
+                           + c(i, j, b_j + (b_i - 1)*n_groups_pad)**2
             end do
           end if
+          partial(i + (b_j - 1)*SZ, b_i) = pencil_sum
         end do
       end do
     end do
     !$omp end target teams distribute parallel do
+
+    s = 0._dp
+    do b_i = 1, n_i
+      do j = 1, size(partial, dim=1)
+        s = s + partial(j, b_i)
+      end do
+    end do
+
+    deallocate (partial)
 
   end function vector_norm_squared
 
