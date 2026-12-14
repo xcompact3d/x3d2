@@ -395,11 +395,14 @@ contains
     ! the 3 velocity components and for each species, held for the whole run.
     nolds = nolds_of(time_intg)
 
-    ! lowmem_transeq: base is the same for both paths. The transeq_lowmem
-    ! routine uses the per-component y and z path of transeq_by_component.
-    ! It also releases the x velocities early, so its transeq pass needs
-    ! 9 blocks plus the extras below. It is not the peak, which comes from
-    ! another pass, so the lowmem_transeq flag does not change the result.
+    ! lowmem_transeq: the transeq_lowmem routine uses the per-component y
+    ! and z path of transeq_by_component. It also releases the x velocities
+    ! early, so its transeq pass needs 9 blocks plus the extras below. For
+    ! the tgv input (AB3) the peak of the pressure gradient is 15 blocks, of
+    ! the divergence 13 and of the lowmem transeq pass 15, so the transeq
+    ! pass is the peak. Measured on 1024^3 with 4 GPUs: 15 blocks, i.e. base 9.
+    ! The base of the other cases with lowmem_transeq on is not measured and
+    ! stays on the regular value.
 
     ! output_vorticity/output_qcriterion: measured 2026-09-09 on
     ! examples/TGV/input.x3d (256^3, num_gpus=1, base case=20):
@@ -452,6 +455,7 @@ contains
 
     ! The transeq pass is the peak, unless LES or a derived field output has
     ! a higher count outside it, counted from base_other.
+    if (lowmem_transeq .and. trim(flow_case_name) == 'tgv') base = 9
     n = base + n_extra
     if (les_on .or. n_derived > 0) &
       n = max(n, base_other + n_extra + n_derived + merge(7, 0, les_on))
