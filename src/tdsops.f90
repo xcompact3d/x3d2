@@ -344,6 +344,7 @@ contains
                                0.75_dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_s(:, 2) = self%coeffs_s(:, 2)/delta
       case ('compact10_penta')
+        ! TODO: This is not tested in the compact10_penta test, not flagged when an error was present.
         ! compact10_penta: rows 1-2 use compact one-sided closures (same α,β as
         ! interior; 4th-order). Ghost halos unused for Dirichlet (u_s=0).
         self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
@@ -782,7 +783,7 @@ contains
           self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
                                 2._dp/d2, &
                                 -5._dp/d2, 4._dp/d2, -1._dp/d2, 0._dp]
-        case ('compact10penta')
+        case ('compact10_penta')
           ! Note: In the absence of having seen an alternative formulation for the pentadiagonal case, this has been included.
           ! TODO: Check whether these are in fact correct.
           ! first line
