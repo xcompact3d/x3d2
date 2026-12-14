@@ -246,62 +246,24 @@ contains
       y_stagder_c2v, y_interpl_c2v, &
       z_stagder_c2v, z_interpl_c2v
 
-    class(field_t), pointer :: t_a, t_b
-
     if (dpdx%dir /= DIR_X .or. dpdy%dir /= DIR_X .or. dpdz%dir /= DIR_X &
         .or. p%dir /= DIR_Z) then
       call abort_run('Error in gradient_c2v input/output field dirs: outputs &
                      &must be in DIR_X, input must be in DIR_Z layout.')
     end if
 
-    ! Each component is computed in its own chain, so that at most two
-    ! temporary blocks are live at any time. The z interpolation of p is
-    ! repeated for dpdx and dpdy, which gives the same values.
+    ! Each component is computed in its own interpl_c2v chain, so that at
+    ! most two temporary blocks are live at any time. The z interpolation of
+    ! p is repeated for dpdx and dpdy, which gives the same values.
 
-    ! dpdx: interpolation in z and y, staggered derivative in x
-    t_a => self%backend%allocator%get_block(DIR_Z)
-    call self%backend%tds_solve(t_a, p, z_interpl_c2v)
-    t_b => self%backend%allocator%get_block(DIR_Y)
-    call self%backend%reorder(t_b, t_a, RDR_Z2Y)
-    call self%backend%allocator%release_block(t_a)
-    t_a => self%backend%allocator%get_block(DIR_Y)
-    call self%backend%tds_solve(t_a, t_b, y_interpl_c2v)
-    call self%backend%allocator%release_block(t_b)
-    t_b => self%backend%allocator%get_block(DIR_X)
-    call self%backend%reorder(t_b, t_a, RDR_Y2X)
-    call self%backend%allocator%release_block(t_a)
-    call self%backend%tds_solve(dpdx, t_b, x_stagder_c2v)
-    call self%backend%allocator%release_block(t_b)
+    ! dpdx: staggered derivative in x, interpolation in y and z
+    call self%interpl_c2v(dpdx, p, x_stagder_c2v, y_interpl_c2v, z_interpl_c2v)
 
-    ! dpdy: interpolation in z and x, staggered derivative in y
-    t_a => self%backend%allocator%get_block(DIR_Z)
-    call self%backend%tds_solve(t_a, p, z_interpl_c2v)
-    t_b => self%backend%allocator%get_block(DIR_Y)
-    call self%backend%reorder(t_b, t_a, RDR_Z2Y)
-    call self%backend%allocator%release_block(t_a)
-    t_a => self%backend%allocator%get_block(DIR_Y)
-    call self%backend%tds_solve(t_a, t_b, y_stagder_c2v)
-    call self%backend%allocator%release_block(t_b)
-    t_b => self%backend%allocator%get_block(DIR_X)
-    call self%backend%reorder(t_b, t_a, RDR_Y2X)
-    call self%backend%allocator%release_block(t_a)
-    call self%backend%tds_solve(dpdy, t_b, x_interpl_c2v)
-    call self%backend%allocator%release_block(t_b)
+    ! dpdy: staggered derivative in y, interpolation in x and z
+    call self%interpl_c2v(dpdy, p, x_interpl_c2v, y_stagder_c2v, z_interpl_c2v)
 
-    ! dpdz: staggered derivative in z, interpolation in y and x
-    t_a => self%backend%allocator%get_block(DIR_Z)
-    call self%backend%tds_solve(t_a, p, z_stagder_c2v)
-    t_b => self%backend%allocator%get_block(DIR_Y)
-    call self%backend%reorder(t_b, t_a, RDR_Z2Y)
-    call self%backend%allocator%release_block(t_a)
-    t_a => self%backend%allocator%get_block(DIR_Y)
-    call self%backend%tds_solve(t_a, t_b, y_interpl_c2v)
-    call self%backend%allocator%release_block(t_b)
-    t_b => self%backend%allocator%get_block(DIR_X)
-    call self%backend%reorder(t_b, t_a, RDR_Y2X)
-    call self%backend%allocator%release_block(t_a)
-    call self%backend%tds_solve(dpdz, t_b, x_interpl_c2v)
-    call self%backend%allocator%release_block(t_b)
+    ! dpdz: staggered derivative in z, interpolation in x and y
+    call self%interpl_c2v(dpdz, p, x_interpl_c2v, y_interpl_c2v, z_stagder_c2v)
 
   end subroutine gradient_c2v
 
