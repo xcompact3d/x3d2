@@ -343,7 +343,7 @@ contains
                                0._dp, &
                                0.75_dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_s(:, 2) = self%coeffs_s(:, 2)/delta
-      case ('compact10penta')
+      case ('compact10_penta')
         ! compact10_penta: rows 1-2 use compact one-sided closures (same α,β as
         ! interior; 4th-order). Ghost halos unused for Dirichlet (u_s=0).
         self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
@@ -414,7 +414,7 @@ contains
                                         0._dp, &
                                         0.75_dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_e(:, n_halo - 1) = self%coeffs_e(:, n_halo - 1)/delta
-      case ('compact10penta')
+      case ('compact10_penta')
         ! compact10_penta: rows N, N-1 use compact one-sided closures (mirrored).
         self%coeffs_e(:, n_halo) = [17._dp/80._dp, -67._dp/60._dp, &
                                     9._dp/4._dp, -71._dp/20._dp, &
