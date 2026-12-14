@@ -395,11 +395,11 @@ contains
     ! the 3 velocity components and for each species, held for the whole run.
     nolds = nolds_of(time_intg)
 
-    ! lowmem_transeq: TODO, not yet calibrated - it dispatches to a distinct
-    ! code path (transeq_lowmem, src/solver.f90:223-224,410-526) with a
-    ! different get_block call pattern than the regular transeq measured
-    ! above. base is not adjusted for it (unverified placeholder: assumes
-    ! the regular-path base, which may over- or under-count).
+    ! lowmem_transeq: base is the same for both paths. The transeq_lowmem
+    ! routine uses the per-component y and z path of transeq_by_component.
+    ! It also releases the x velocities early, so its transeq pass needs
+    ! 9 blocks plus the extras below. It is not the peak, which comes from
+    ! another pass, so the lowmem_transeq flag does not change the result.
 
     ! output_vorticity/output_qcriterion: measured 2026-09-09 on
     ! examples/TGV/input.x3d (256^3, num_gpus=1, base case=20):
