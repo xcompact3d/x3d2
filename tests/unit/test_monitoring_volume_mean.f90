@@ -13,7 +13,11 @@ program test_monitoring_volume_mean
   !!
   !! The mesh has y stretching. Check 1 compares volume_mean_norm_squared
   !! with a host reference that has its own MPI_Allreduce and does not use the
-  !! backend. Check 2 compares it with the exact value. The uniform mesh path
+  !! backend. Check 2 compares it with the exact value. These fields vanish at
+  !! the walls, so they do not see the weight of the wall planes. Check 3
+  !! takes a = 1, b = c = 0, with 'top-bottom' and 'bottom' stretching: the
+  !! mean must be 1 to round-off, which needs the trapezoid rule's half
+  !! weight on the two wall planes. The uniform mesh path
   !! is vector_norm_squared over the point count, which test_kinetic_energy
   !! covers.
 
@@ -44,25 +48,31 @@ program test_monitoring_volume_mean
   ! end corrections of the trapezoid rule vanish to order h**2. 2*h**2, with
   ! h = 1/(ny - 1), is a loose bound.
   real(dp), parameter :: tol_quad = 2._dp/real(ny - 1, dp)**2
-  character(len=10), parameter :: uni = 'uniform', tb = 'top-bottom'
+  character(len=10), parameter :: uni = 'uniform', tb = 'top-bottom', &
+                                  bot = 'bottom'
   character(len=8), parameter :: periodic(2) = ['periodic', 'periodic']
   character(len=9), parameter :: walls(2) = ['dirichlet', 'dirichlet']
 
-  real(dp) :: mean, mean_ref, err_ref, err_quad
-  integer :: nvert, ierr, nrank, nproc
+  real(dp) :: mean, mean_ref, err_ref, err_quad, mean_tb1, mean_bot1, &
+              mean_unused
+  integer :: nvert, nvert_unused, ierr, nrank, nproc
   logical :: test_pass
 
   call MPI_Init(ierr)
   call MPI_Comm_rank(MPI_COMM_WORLD, nrank, ierr)
   call MPI_Comm_size(MPI_COMM_WORLD, nproc, ierr)
 
-  call run_case(mean, mean_ref, nvert)
+  call run_case(tb, .false., mean, mean_ref, nvert)
+  call run_case(tb, .true., mean_tb1, mean_unused, nvert_unused)
+  call run_case(bot, .true., mean_bot1, mean_unused, nvert_unused)
   err_ref = abs(mean - mean_ref)
   err_quad = abs(mean - mean_exact)
   test_pass = nvert == ny
   test_pass = test_pass .and. finite(mean) .and. finite(mean_ref)
   test_pass = test_pass .and. err_ref <= tol_ref*mean_exact
   test_pass = test_pass .and. err_quad < tol_quad
+  test_pass = test_pass .and. abs(mean_tb1 - 1._dp) <= tol_ref
+  test_pass = test_pass .and. abs(mean_bot1 - 1._dp) <= tol_ref
 
   if (nrank == 0) then
     print '(a,i0,a,i0)', 'ranks: ', nproc, ', vertex planes: ', nvert
@@ -72,6 +82,10 @@ program test_monitoring_volume_mean
       '  tol: ', tol_ref*mean_exact
     print '(a,es25.16e3,a,es25.16e3)', '|mean - exact|:  ', err_quad, &
       '  tol: ', tol_quad
+    print '(a,es25.16e3,a,es25.16e3)', '|top-bottom 1-1|:', &
+      abs(mean_tb1 - 1._dp), '  tol: ', tol_ref
+    print '(a,es25.16e3,a,es25.16e3)', '|bottom 1 - 1|:  ', &
+      abs(mean_bot1 - 1._dp), '  tol: ', tol_ref
   end if
 
   call MPI_Allreduce(MPI_IN_PLACE, test_pass, 1, MPI_LOGICAL, MPI_LAND, &
@@ -97,7 +111,11 @@ contains
     finite = ieee_is_finite(x) .and. .not. ieee_is_nan(x)
   end function finite
 
-  subroutine run_case(mean, mean_ref, nvert)
+  subroutine run_case(stretching, constant, mean, mean_ref, nvert)
+    !! Mean of a**2 + b**2 + c**2 on a mesh with the given y stretching, for
+    !! the fields in the header or, if constant, for a = 1, b = c = 0.
+    character(*), intent(in) :: stretching
+    logical, intent(in) :: constant
     real(dp), intent(out) :: mean, mean_ref
     integer, intent(out) :: nvert
 
@@ -108,12 +126,13 @@ contains
     class(field_t), pointer :: a, b, c
     real(dp), allocatable :: host_a(:, :, :), host_b(:, :, :), &
                              host_c(:, :, :)
-    real(dp) :: x, y, z, plane
-    integer :: dims(3), dims_padded(3), i, j, k
+    real(dp) :: x, y, z, plane, weight
+    integer :: dims(3), dims_padded(3), i, j, k, j_glob
 
     mesh = mesh_t([nx, ny, nz], [1, nproc, 1], [4._dp, 2._dp, 2._dp], &
                   periodic, walls, periodic, &
-                  stretching=[uni, tb, uni], beta=[0._dp, beta, 0._dp])
+                  stretching=[character(len=10) :: uni, stretching, uni], &
+                  beta=[0._dp, beta, 0._dp])
 
     call runtime%init(mesh)
     allocator => runtime%allocator
@@ -143,6 +162,11 @@ contains
                             *(1._dp + cos(2._dp*pi*x/mesh%geo%L(1)))
           host_b(i, j, k) = y**2*(2._dp - y)
           host_c(i, j, k) = y*(2._dp - y)*sin(2._dp*pi*z/mesh%geo%L(3))
+          if (constant) then
+            host_a(i, j, k) = 1._dp
+            host_b(i, j, k) = 0._dp
+            host_c(i, j, k) = 0._dp
+          end if
         end do
       end do
     end do
@@ -157,15 +181,17 @@ contains
     mean = volume_mean_norm_squared(backend, mesh, a, b, c)
 
     ! Host reference: each local plane mean has the weight
-    ! d(2)/(vert_ds*L(2)).
+    ! d(2)/(vert_ds*L(2)), halved on the two wall planes.
     mean_ref = 0._dp
     do j = 1, dims(2)
+      j_glob = j + mesh%par%n_offset(2)
+      weight = mesh%geo%d(2)/(mesh%geo%vert_ds(j, 2)*mesh%geo%L(2))
+      if (j_glob == 1 .or. j_glob == ny) weight = 0.5_dp*weight
       plane = sum(host_a(1:dims(1), j, 1:dims(3))**2 &
                   + host_b(1:dims(1), j, 1:dims(3))**2 &
                   + host_c(1:dims(1), j, 1:dims(3))**2) &
               /real(nx*nz, dp)
-      mean_ref = mean_ref &
-                 + plane*mesh%geo%d(2)/(mesh%geo%vert_ds(j, 2)*mesh%geo%L(2))
+      mean_ref = mean_ref + plane*weight
     end do
     call MPI_Allreduce(MPI_IN_PLACE, mean_ref, 1, MPI_X3D2_DP, MPI_SUM, &
                        MPI_COMM_WORLD, ierr)
