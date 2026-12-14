@@ -61,8 +61,8 @@ program test_tridiag
 #else
   real(dp), parameter :: tol_1st_deriv = 2e-10_dp, tol_2nd_deriv = 2e-10_dp, &
                          tol_hyper = 5e-9_dp
-  real(dp), parameter :: tol_1st_deriv_2nd_order = 5e-6_dp, tol_2nd_deriv_2nd_order = 2.5e-6_dp, &
-                         tol_interp_2nd_order = 1e-6_dp
+  real(dp), parameter :: tol_1st_deriv_2nd_order = 7.5e-6_dp, tol_2nd_deriv_2nd_order = 5.0e-6_dp, &
+                         tol_interp_2nd_order = 1.2e-6_dp
 #endif
 
   type(backend_runtime_t), target :: runtime

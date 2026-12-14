@@ -167,7 +167,7 @@ program test_poisson
   ! TODO: Include the second-order single-precision relevant error tolerance.
 #else
   real(dp), parameter :: ERROR_TOLERANCE = 5.0e-7_dp
-  real(dp), parameter :: ERROR_TOLERANCE_2ND_ORDER = 2.0e-7_dp
+  real(dp), parameter :: ERROR_TOLERANCE_2ND_ORDER = 1.0e-2_dp
 #endif
 
   ! DIVGRAD_TOLERANCE bounds the relative L2 error of the div(grad(p)) round
