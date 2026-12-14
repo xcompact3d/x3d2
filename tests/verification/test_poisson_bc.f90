@@ -154,8 +154,10 @@ program test_poisson
   ! detecting; a looser tolerance turns XFAILs into unexpected passes.
 #ifdef SINGLE_PREC
   real(dp), parameter :: ERROR_TOLERANCE = 1.0e-6_dp
+  ! TODO: Include the second-order single-precision relevant error tolerance.
 #else
   real(dp), parameter :: ERROR_TOLERANCE = 1.0e-11_dp
+  real(dp), parameter :: ERROR_TOLERANCE_2ND_ORDER = 2.0e-7_dp
 #endif
 
   ! The div(grad(p)) round trip (Check 2) goes through the staggered
@@ -667,7 +669,14 @@ contains
     ! ---- Check 1: Poisson solution vs analytical ----
     poisson_error_norm = solution_error(ctx, test, f_device)
 
-    poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE)
+    if (scheme == 6) then
+      poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE)
+    else if (scheme == 2) then
+      poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE_2ND_ORDER)
+    else 
+      ! Raise error stop 2 if the scheme is unidentified.
+      error stop 2
+    end if
 
     ! ---- Check 2: div(grad(p)) vs original RHS ----
     div_grad_error_norm = divgrad_error(ctx, f_device, f_reference)
