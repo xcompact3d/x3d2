@@ -294,9 +294,6 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
   # OMP_TGT_VENDOR (AMD, NVIDIA or INTEL) is worked out from the compiler and
   # BACKEND_ARCH in the root CMakeLists.txt.
   add_definitions("-DOMP_TGT_${OMP_TGT_VENDOR}")
-  # Every compiler the backend supports (Flang, GNU, Cray, ifx) takes the
-  # OpenMP 5.1 has_device_addr on a dummy array (see backend/omptgt/common.f90).
-  add_definitions("-DOMP_DEVICE_ADDR=has_device_addr")
   if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU" OR
      ${CMAKE_Fortran_COMPILER_ID} STREQUAL "LLVMFlang" OR
      ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Flang")

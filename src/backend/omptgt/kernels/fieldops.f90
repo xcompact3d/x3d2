@@ -4,7 +4,7 @@ module m_omptgt_kernels_fieldops
   !! cuda/kernels/reorder.f90.
   !!
   !! Arrays are explicit-shape or assumed-size dummies named in
-  !! `OMP_DEVICE_ADDR` (see m_omptgt_common). Pointwise kernels see a field as
+  !! `has_device_addr` (see m_omptgt_common). Pointwise kernels see a field as
   !! a flat array of `n` points, as the CUDA ones sweep the whole block.
   !! Kernels on the pencil layout index a DIR_X/Y/Z field as (SZ, n, groups) in
   !! the layout of m_ordering, which is not the one the CUDA kernels use: a
@@ -49,7 +49,7 @@ contains
 
     integer :: i
 
-    !$omp target teams distribute parallel do OMP_DEVICE_ADDR(dst, src)
+    !$omp target teams distribute parallel do has_device_addr(dst, src)
     do i = 1, n
       dst(i) = src(i)
     end do
@@ -65,7 +65,7 @@ contains
 
     integer :: i
 
-    !$omp target teams distribute parallel do OMP_DEVICE_ADDR(x, y)
+    !$omp target teams distribute parallel do has_device_addr(x, y)
     do i = 1, n
       y(i) = alpha*x(i) + beta*y(i)
     end do
@@ -80,7 +80,7 @@ contains
 
     integer :: i
 
-    !$omp target teams distribute parallel do OMP_DEVICE_ADDR(x, y)
+    !$omp target teams distribute parallel do has_device_addr(x, y)
     do i = 1, n
       y(i) = y(i)*x(i)
     end do
@@ -95,7 +95,7 @@ contains
 
     integer :: i
 
-    !$omp target teams distribute parallel do OMP_DEVICE_ADDR(f)
+    !$omp target teams distribute parallel do has_device_addr(f)
     do i = 1, n
       f(i) = alpha*f(i)
     end do
@@ -110,7 +110,7 @@ contains
 
     integer :: i
 
-    !$omp target teams distribute parallel do OMP_DEVICE_ADDR(f)
+    !$omp target teams distribute parallel do has_device_addr(f)
     do i = 1, n
       f(i) = f(i) + const
     end do
@@ -128,7 +128,7 @@ contains
     integer :: i
 
     !$omp target teams distribute parallel do &
-    !$omp OMP_DEVICE_ADDR(vort, dudy, dudz, dvdx, dvdz, dwdx, dwdy)
+    !$omp has_device_addr(vort, dudy, dudz, dvdx, dvdz, dwdx, dwdy)
     do i = 1, n
       vort(i) = sqrt((dwdy(i) - dvdz(i))**2 + (dudz(i) - dwdx(i))**2 &
                      + (dvdx(i) - dudy(i))**2)
@@ -148,7 +148,7 @@ contains
     integer :: i
 
     !$omp target teams distribute parallel do &
-    !$omp OMP_DEVICE_ADDR(qcrit, dudx, dudy, dudz, dvdx, dvdy, dvdz, dwdx, &
+    !$omp has_device_addr(qcrit, dudx, dudy, dudz, dvdx, dvdy, dvdz, dwdx, &
     !$omp                 dwdy, dwdz)
     do i = 1, n
       qcrit(i) = -0.5_dp*(dudx(i)*dudx(i) + dvdy(i)*dvdy(i) &
@@ -172,7 +172,7 @@ contains
     integer :: i
 
     !$omp target teams distribute parallel do &
-    !$omp OMP_DEVICE_ADDR(nut, mixing_length_sq, dudx, dudy, dudz, dvdx, &
+    !$omp has_device_addr(nut, mixing_length_sq, dudx, dudy, dudz, dvdx, &
     !$omp                 dvdy, dvdz, dwdx, dwdy, dwdz)
     do i = 1, n
       if (mixing_length_sq(i) > 0._dp) then
@@ -200,7 +200,7 @@ contains
     integer :: i
 
     !$omp target teams distribute parallel do &
-    !$omp OMP_DEVICE_ADDR(stress, nut, gradient_a, gradient_b)
+    !$omp has_device_addr(stress, nut, gradient_a, gradient_b)
     do i = 1, n
       if (nut(i) > 0._dp) then
         stress(i) = nut(i)*(scale_a*gradient_a(i) + scale_b*gradient_b(i))
@@ -227,7 +227,7 @@ contains
     integer :: i, j, b
 
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp OMP_DEVICE_ADDR(u_send_s, u_send_e, u)
+    !$omp has_device_addr(u_send_s, u_send_e, u)
     do b = 1, n_groups
       do j = 1, 4
         do i = 1, SZ
@@ -257,7 +257,7 @@ contains
 
     s = 0._dp
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp reduction(+:s) map(tofrom:s) OMP_DEVICE_ADDR(x, y)
+    !$omp reduction(+:s) map(tofrom:s) has_device_addr(x, y)
     do b_j = 1, (n_j - 1)/SZ + 1
       do b_i = 1, n_i
         do i = 1, SZ
@@ -294,7 +294,7 @@ contains
 
     s = 0._dp
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp reduction(+:s) map(tofrom:s) OMP_DEVICE_ADDR(x, y)
+    !$omp reduction(+:s) map(tofrom:s) has_device_addr(x, y)
     do k = 1, d3
       do j = 1, d2
         do i = 1, d1
@@ -324,7 +324,7 @@ contains
     allocate (partial(SZ*n_groups, n_i))
 
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp private(pencil_sum) map(from: partial) OMP_DEVICE_ADDR(a, b, c)
+    !$omp private(pencil_sum) map(from: partial) has_device_addr(a, b, c)
     do b_i = 1, n_i
       do b_j = 1, n_groups
         do i = 1, SZ
@@ -375,7 +375,7 @@ contains
 
     !$omp target teams distribute parallel do collapse(3) &
     !$omp private(k, l, l_run, sum_a, sum_b, sum_c) &
-    !$omp OMP_DEVICE_ADDR(s, g, label, a, b, c)
+    !$omp has_device_addr(s, g, label, a, b, c)
     do b_j = 1, (n_j - 1)/SZ + 1
       do b_i = 1, n_i
         do i = 1, SZ
@@ -438,7 +438,7 @@ contains
     integer :: i, j, k, l, b_i, b_j
 
     !$omp target teams distribute parallel do collapse(3) private(k, l) &
-    !$omp OMP_DEVICE_ADDR(coeffs, g, label, a, b, c)
+    !$omp has_device_addr(coeffs, g, label, a, b, c)
     do b_j = 1, (n_j - 1)/SZ + 1
       do b_i = 1, n_i
         do i = 1, SZ
@@ -472,7 +472,7 @@ contains
     sum_f = 0._dp
     !$omp target teams distribute parallel do collapse(3) &
     !$omp reduction(max:max_f) reduction(+:sum_f) map(tofrom:max_f, sum_f) &
-    !$omp OMP_DEVICE_ADDR(f)
+    !$omp has_device_addr(f)
     do b_j = 1, (n_j - 1)/SZ + 1
       do b_i = 1, n_i
         do i = 1, SZ
@@ -499,7 +499,7 @@ contains
 
     s = 0._dp
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp reduction(+:s) map(tofrom:s) OMP_DEVICE_ADDR(f)
+    !$omp reduction(+:s) map(tofrom:s) has_device_addr(f)
     do b_j = 1, (n_j - 1)/SZ + 1
       do b_i = 1, n_i
         do i = 1, SZ
@@ -528,7 +528,7 @@ contains
     sum_f = 0._dp
     !$omp target teams distribute parallel do collapse(3) &
     !$omp reduction(max:max_f) reduction(+:sum_f) map(tofrom:max_f, sum_f) &
-    !$omp OMP_DEVICE_ADDR(f)
+    !$omp has_device_addr(f)
     do b_j = 1, (n_j - 1)/SZ + 1
       do b_i = 1, n_i
         do i = 1, SZ
@@ -556,7 +556,7 @@ contains
     sum_f = 0._dp
     !$omp target teams distribute parallel do collapse(3) &
     !$omp reduction(+:sum_f) map(tofrom:sum_f) map(to:w, wz) &
-    !$omp OMP_DEVICE_ADDR(f)
+    !$omp has_device_addr(f)
     do b_j = 1, (n_j - 1)/SZ + 1
       do b_i = 1, n_i
         do i = 1, SZ
@@ -589,7 +589,7 @@ contains
     integer :: i, y_block, z, b
 
     !$omp target teams distribute parallel do collapse(3) private(b) &
-    !$omp OMP_DEVICE_ADDR(f)
+    !$omp has_device_addr(f)
     do z = 1, nz
       do y_block = 1, (ny - 1)/SZ + 1
         do i = 1, SZ
@@ -623,7 +623,7 @@ contains
     integer :: i, y_block, z, b
 
     !$omp target teams distribute parallel do collapse(3) private(b) &
-    !$omp OMP_DEVICE_ADDR(f, f_start)
+    !$omp has_device_addr(f, f_start)
     do z = 1, nz
       do y_block = 1, (ny - 1)/SZ + 1
         do i = 1, SZ
@@ -652,7 +652,7 @@ contains
     integer :: i, y_block, z, b
 
     !$omp target teams distribute parallel do collapse(3) private(b) &
-    !$omp OMP_DEVICE_ADDR(f)
+    !$omp has_device_addr(f)
     do z = 1, nz
       do y_block = 1, (ny - 1)/SZ + 1
         do i = 1, SZ
@@ -679,7 +679,7 @@ contains
     integer :: i, y_block, z, b
 
     !$omp target teams distribute parallel do collapse(3) private(b) &
-    !$omp OMP_DEVICE_ADDR(f, p_start, p_end)
+    !$omp has_device_addr(f, p_start, p_end)
     do z = 1, nz
       do y_block = 1, (ny - 1)/SZ + 1
         do i = 1, SZ
@@ -707,7 +707,7 @@ contains
     integer :: i, y_block, z, b
 
     !$omp target teams distribute parallel do collapse(3) private(b) &
-    !$omp OMP_DEVICE_ADDR(f, g)
+    !$omp has_device_addr(f, g)
     do z = 1, nz
       do y_block = 1, (ny - 1)/SZ + 1
         do i = 1, SZ
@@ -737,7 +737,7 @@ contains
     i_top = mod(ny - 1, SZ) + 1
     yb_top = (ny - 1)/SZ + 1
 
-    !$omp target teams distribute parallel do collapse(2) OMP_DEVICE_ADDR(f)
+    !$omp target teams distribute parallel do collapse(2) has_device_addr(f)
     do z = 1, nz
       do j = 1, nx
         if (set_start) f(1, j, 1 + (z - 1)*n_yb_pad) = c_start
@@ -758,7 +758,7 @@ contains
 
     integer :: i, j, y_block
 
-    !$omp target teams distribute parallel do collapse(3) OMP_DEVICE_ADDR(f)
+    !$omp target teams distribute parallel do collapse(3) has_device_addr(f)
     do y_block = 1, (ny - 1)/SZ + 1
       do j = 1, nx
         do i = 1, SZ
@@ -787,7 +787,7 @@ contains
     yb_top = (ny - 1)/SZ + 1
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(f, f_start)
+    !$omp has_device_addr(f, f_start)
     do z = 1, nz
       do j = 1, nx
         f(1, j, 1 + (z - 1)*n_yb_pad) = f_start(1, j, 1 + (z - 1)*n_yb_pad)
@@ -814,7 +814,7 @@ contains
     yb_top = (ny - 1)/SZ + 1
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(f, p_start, p_end)
+    !$omp has_device_addr(f, p_start, p_end)
     do z = 1, nz
       do j = 1, nx
         f(1, j, 1 + (z - 1)*n_yb_pad) = p_start(j, z)
@@ -838,7 +838,7 @@ contains
     i_top = mod(ny - 1, SZ) + 1
     yb_top = (ny - 1)/SZ + 1
 
-    !$omp target teams distribute parallel do collapse(2) OMP_DEVICE_ADDR(f, g)
+    !$omp target teams distribute parallel do collapse(2) has_device_addr(f, g)
     do z = 1, nz
       do j = 1, nx
         if (set_start) then
@@ -867,7 +867,7 @@ contains
     i_p = mod(plane - 1, SZ) + 1
     yb_p = (plane - 1)/SZ + 1
 
-    !$omp target teams distribute parallel do collapse(2) OMP_DEVICE_ADDR(f)
+    !$omp target teams distribute parallel do collapse(2) has_device_addr(f)
     do z = 1, nz
       do j = 1, nx
         f(i_p, j, yb_p + (z - 1)*n_yb_pad) = c
@@ -901,7 +901,7 @@ contains
     yb_st = (stress_plane - 1)/SZ + 1
 
     !$omp target teams distribute parallel do collapse(2) private(us, ws) &
-    !$omp OMP_DEVICE_ADDR(stress, u, w)
+    !$omp has_device_addr(stress, u, w)
     do z = 1, nz
       do j = 1, nx
         us = (1._dp - upper_weight)*u(i_sa, j, yb_sa + (z - 1)*n_yb_pad) &
@@ -931,7 +931,7 @@ contains
     integer :: i, j, k
 
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp OMP_DEVICE_ADDR(band, f)
+    !$omp has_device_addr(band, f)
     do k = 1, nz
       do j = 1, ny
         do i = 1, nband
@@ -956,7 +956,7 @@ contains
     integer :: i, j, k, jj, g
 
     !$omp target teams distribute parallel do collapse(3) private(jj, g) &
-    !$omp OMP_DEVICE_ADDR(f, band, lambda)
+    !$omp has_device_addr(f, band, lambda)
     do k = 1, nz
       do j = 1, ny
         do i = 1, nband
@@ -982,7 +982,7 @@ contains
     integer :: j, z, k
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(partial, f)
+    !$omp has_device_addr(partial, f)
     do z = 1, nz
       do j = 1, ny
         partial(j, z) = 0._dp
@@ -1006,7 +1006,7 @@ contains
 
     integer :: j, z
 
-    !$omp target teams distribute parallel do OMP_DEVICE_ADDR(sums, partial)
+    !$omp target teams distribute parallel do has_device_addr(sums, partial)
     do j = 1, ny
       sums(j) = 0._dp
       do z = 1, nz
@@ -1099,7 +1099,7 @@ contains
     integer :: lane, x, yb, z
 
     !$omp target teams distribute parallel do collapse(4) &
-    !$omp OMP_DEVICE_ADDR(u_o, u_i)
+    !$omp has_device_addr(u_o, u_i)
     do z = 1, nz
       do yb = 1, ny/SZ
         do x = 1, nx
@@ -1128,7 +1128,7 @@ contains
     integer :: lane, xb, y, z
 
     !$omp target teams distribute parallel do collapse(4) &
-    !$omp OMP_DEVICE_ADDR(u_o, u_i)
+    !$omp has_device_addr(u_o, u_i)
     do z = 1, nz
       do xb = 1, nx/SZ
         do y = 1, ny
@@ -1154,7 +1154,7 @@ contains
     integer :: lane, xb, y_lane, yb, z
 
     !$omp target teams distribute parallel do collapse(5) &
-    !$omp OMP_DEVICE_ADDR(u_o, u_i)
+    !$omp has_device_addr(u_o, u_i)
     do yb = 1, ny/SZ
       do z = 1, nz
         do xb = 1, nx/SZ
@@ -1180,7 +1180,7 @@ contains
     integer :: x, y, z
 
     !$omp target teams distribute parallel do collapse(3) &
-    !$omp OMP_DEVICE_ADDR(u_o, u_i)
+    !$omp has_device_addr(u_o, u_i)
     do z = 1, nz
       do y = 1, ny
         do x = 1, nx
@@ -1211,7 +1211,7 @@ contains
     !$omp target teams distribute parallel do &
     !$omp private(fx, fy, fz, w, sa, sb, sc, o1, o2, o3, x0, y0, z0, &
     !$omp         lx, ly, lz, i, k) &
-    !$omp map(to: points, d, grid) map(from: vals) OMP_DEVICE_ADDR(a, b, c)
+    !$omp map(to: points, d, grid) map(from: vals) has_device_addr(a, b, c)
     do p = 1, n_points
       fx = points(1, p)/d(1)
       fy = points(2, p)/d(2)
@@ -1284,7 +1284,7 @@ contains
 
     !$omp target teams distribute parallel do collapse(3) &
     !$omp private(dz2, dyz2, dist2, kern, g_x, g_y, g_z, x, y, z, i, k) &
-    !$omp map(to: src, box, d, grid) OMP_DEVICE_ADDR(a, b, c)
+    !$omp map(to: src, box, d, grid) has_device_addr(a, b, c)
     do s = 1, n_src
       do kz = 0, n_box_z - 1
         do ky = 0, n_box_y - 1

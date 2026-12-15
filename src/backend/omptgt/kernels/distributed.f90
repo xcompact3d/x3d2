@@ -12,7 +12,7 @@ module m_omptgt_kernels_dist
   !! `teams loop` meets a procedure call.
   !!
   !! Arrays are explicit-shape or assumed-size dummies named in
-  !! `OMP_DEVICE_ADDR` (see m_omptgt_common). Fields are (SZ, n, n_groups),
+  !! `has_device_addr` (see m_omptgt_common). Fields are (SZ, n, n_groups),
   !! halo buffers (SZ, 4, n_groups) and the 2x2-system buffers
   !! (SZ, 1, n_groups). The boundary stencils are 9 wide (n_halo = 4).
   use m_common, only: dp
@@ -140,7 +140,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, send_u_s, send_u_e, u, u_s, u_e, coeffs_s, &
+    !$omp has_device_addr(du, send_u_s, send_u_e, u, u_s, u_e, coeffs_s, &
     !$omp                 coeffs_e, coeffs, ffr, fbc, faf)
     do b = 1, n_groups
       do i = 1, SZ
@@ -220,7 +220,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, recv_u_s, recv_u_e, dist_sa, dist_sc, strch)
+    !$omp has_device_addr(du, recv_u_s, recv_u_e, dist_sa, dist_sc, strch)
     do b = 1, n_groups
       do i = 1, SZ
         call der_univ_subs_line(i, b, n, du, recv_u_s, recv_u_e, n_tds, &
@@ -277,7 +277,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, x_s, x_e, dist_sa, dist_sc, strch)
+    !$omp has_device_addr(du, x_s, x_e, dist_sa, dist_sc, strch)
     do b = 1, n_groups
       do i = 1, SZ
         call der_univ_subs_exact_line(i, b, n, du, x_s, x_e, n_tds, &
@@ -321,7 +321,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(rows, d_s, d_e)
+    !$omp has_device_addr(rows, d_s, d_e)
     do b = 1, n_groups
       do i = 1, SZ
         rows((b - 1)*SZ + i, 1) = d_s(i, 1, b)
@@ -350,7 +350,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(x_s, x_e, rows, lo, den, cp, z)
+    !$omp has_device_addr(x_s, x_e, rows, lo, den, cp, z)
     do b = 1, n_groups
       do i = 1, SZ
         call solve_reduced_line(i, b, SZ*n_groups, x_s, x_e, rows, lo, den, &
@@ -438,7 +438,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, dud, d2u, send_du_s, send_du_e, send_dud_s, &
+    !$omp has_device_addr(du, dud, d2u, send_du_s, send_du_e, send_dud_s, &
     !$omp                 send_dud_e, send_d2u_s, send_d2u_e, u, u_s, u_e, &
     !$omp                 v, v_s, v_e, du_coeffs_s, du_coeffs_e, du_coeffs, &
     !$omp                 du_fw, du_bw, du_af, dud_coeffs_s, dud_coeffs_e, &
@@ -637,7 +637,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(r_du, conv, dud, d2u, recv_du_s, recv_du_e, &
+    !$omp has_device_addr(r_du, conv, dud, d2u, recv_du_s, recv_du_e, &
     !$omp                 recv_dud_s, recv_dud_e, recv_d2u_s, recv_d2u_e, &
     !$omp                 du_sa, du_sc, du_strch, dud_sa, dud_sc, dud_strch, &
     !$omp                 d2u_sa, d2u_sc, d2u_strch, d2u_strch_cor)
@@ -812,7 +812,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, u, u_s, u_e, coeffs_s, coeffs_e, coeffs, &
+    !$omp has_device_addr(du, u, u_s, u_e, coeffs_s, coeffs_e, coeffs, &
     !$omp                 ffr, faf, fsa, fbw)
     do b = 1, n_groups
       do i = 1, SZ
@@ -846,7 +846,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, u, u_s, u_e, coeffs_s, coeffs_e, coeffs, &
+    !$omp has_device_addr(du, u, u_s, u_e, coeffs_s, coeffs_e, coeffs, &
     !$omp                 ffr, faf, fsa, fbw, z)
     do b = 1, n_groups
       do i = 1, SZ
