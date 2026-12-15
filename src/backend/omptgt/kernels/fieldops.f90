@@ -25,7 +25,8 @@ module m_omptgt_kernels_fieldops
             field_max_sum, volume_integral, slice_max_sum, &
             x_slice_weighted_sum
   public :: labelled_sums, labelled_axpy
-  public :: field_set_x_face, field_set_y_face, field_set_y_plane, &
+  public :: field_set_x_face, field_set_y_face, field_set_z_face, &
+            field_set_y_plane, &
             field_set_abl_wall_stress, field_set_x_face_from_field, &
             field_get_x_band, field_blend_x_band, &
             field_set_y_face_from_field, &
