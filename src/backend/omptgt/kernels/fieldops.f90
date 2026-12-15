@@ -1316,7 +1316,11 @@ contains
             if (x < 1 .or. x > grid(1)) cycle
             dist2 = dyz2 + (src(1, s) - g_x*d(1))**2
             if (dist2 > r_cut**2) cycle
+#if defined(OMP_TGT_NVIDIA)
+            kern = device_exp(-dist2*inv_eps2)
+#else
             kern = exp(-dist2*inv_eps2)
+#endif
             !$omp atomic update
             a(i, x, k) = a(i, x, k) + src(4, s)*kern
             !$omp atomic update
@@ -1330,5 +1334,55 @@ contains
     !$omp end target teams distribute parallel do
 
   end subroutine add_gaussian_sources
+
+#if defined(OMP_TGT_NVIDIA)
+  pure real(dp) function device_exp(x) result(y)
+    !$omp declare target
+    !! exp(x) for device code on NVIDIA GPUs. Flang (22) turns the exp
+    !! intrinsic into llvm.exp, which the NVPTX backend can only lower to a
+    !! call into a GPU libm, and fails to compile without one. This needs no
+    !! library: x = k*ln2 + r with |r| <= ln2/2 (Cody-Waite, ln2_hi short
+    !! enough that k*ln2_hi is exact), exp(r) from its Taylor series to r**13
+    !! (truncation below 1e-17 relative), and 2**k from its bit pattern.
+    !! Results below the smallest normal number are flushed to zero and those
+    !! above huge() saturate to it; NaN is not handled. The constants follow
+    !! the kind of dp, so the single precision build works too.
+    use iso_fortran_env, only: int32, int64
+
+    real(dp), intent(in) :: x
+
+    integer, parameter :: ik = merge(int64, int32, storage_size(1._dp) == 64)
+    integer, parameter :: n_mant = digits(1._dp) - 1
+    integer, parameter :: bias = maxexponent(1._dp) - 1
+    integer, parameter :: n_taylor = 13
+    real(dp), parameter :: ln2 = 0.693147180559945309417232_dp
+    real(dp), parameter :: ln2_hi = 0.693145751953125_dp
+    real(dp), parameter :: ln2_lo = 1.428606820309417232e-6_dp
+    real(dp), parameter :: inv_ln2 = 1.442695040888963407359924_dp
+    real(dp), parameter :: inv_i(n_taylor) = &
+                           [(1._dp/real(i_, dp), integer :: i_ = 1, n_taylor)]
+
+    real(dp) :: r, p
+    integer :: k, i
+
+    if (x < (1 - bias)*ln2) then
+      y = 0._dp
+    else if (x > bias*ln2) then
+      y = huge(x)
+    else
+      ! anint, not nint: flang lowers nint to llvm.lround, which NVPTX
+      ! cannot select either
+      k = int(anint(x*inv_ln2))
+      r = (x - k*ln2_hi) - k*ln2_lo
+      ! Horner form of 1 + r/1*(1 + r/2*(1 + ... (1 + r/13)))
+      p = 1._dp
+      do i = n_taylor, 1, -1
+        p = 1._dp + p*r*inv_i(i)
+      end do
+      y = p*transfer(shiftl(int(k + bias, ik), n_mant), x)
+    end if
+
+  end function device_exp
+#endif
 
 end module m_omptgt_kernels_fieldops
