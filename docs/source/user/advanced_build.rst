@@ -42,9 +42,10 @@ its own.
 OpenMP Target Offload Backend
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Requires a compiler reporting OpenMP 4.5 or newer. Cray, GNU, NVHPC/PGI,
-Flang and Intel ifx are all supported; classic ifort cannot offload and is
-rejected at configure time. Each enables offload differently, and the build
+Requires a compiler reporting OpenMP 4.5 or newer. Cray, GNU, Flang and Intel
+ifx are supported; classic ifort cannot offload and is rejected at configure
+time. NVHPC/PGI is rejected too: NVIDIA GPUs are targeted with LLVM Flang
+instead, and nvfortran remains the compiler of the CUDA backend. Each enables offload differently, and the build
 detects the compiler and applies what it needs, so no manual offload flags are
 required with any of them.
 
@@ -62,16 +63,14 @@ required with any of them.
    * - GNU
      - ``-fopenmp`` and ``--offload-arch=<arch>``.
      - ``gfx<model>``. Configuring fails on any other form.
-   * - NVHPC, PGI
-     - ``-mp=gpu -gpu=<arch>``, replacing the host-only ``-mp`` that CMake's
-       ``FindOpenMP`` supplies. Without that substitution the target regions
-       compile but run on the host against device pointers.
-     - ``ccXX``, nvfortran's compute-capability name. Configuring fails on
-       any other form.
    * - Flang
-     - ``-fopenmp --offload-arch=<arch>``, plus ``-fopenmp-version=50`` (see
+     - ``-fopenmp --offload-arch=<arch>``, plus ``-fopenmp-version=51`` (see
        `Building with Flang`_ below).
-     - ``gfx<model>``. Configuring fails on any other form.
+     - ``gfx<model>`` for AMD, or ``ccXX`` / ``sm_XX`` for NVIDIA (``cc80``
+       is passed on as ``sm_80``). Configuring fails on any other form.
+       NVIDIA needs an LLVM built with the NVPTX target and the CUDA offload
+       runtime, and a CUDA toolkit the driver can find (e.g. ``ptxas`` on
+       ``PATH``).
    * - Intel ifx
      - ``-fopenmp-targets=spir64`` for ``BACKEND_ARCH=spir64``, otherwise
        ``-fopenmp-targets=spir64_gen -Xopenmp-target-backend "-device <arch>"``,
@@ -89,10 +88,11 @@ set at configure time:
    -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=gfx942
 
 Vendor selection is automatic: the build defines ``OMP_TGT_NVIDIA`` for
-NVHPC/PGI, ``OMP_TGT_AMD`` for Cray, GNU and Flang, and ``OMP_TGT_INTEL`` for
-ifx, which selects the vendor-appropriate ``SZ`` parameter in
-``src/backend/omptgt/common.f90``. Note that the GNU and Flang paths assume an
-AMD target.
+Flang with an NVIDIA ``BACKEND_ARCH``, ``OMP_TGT_AMD`` for Flang with a
+``gfx`` one and for Cray and GNU, and ``OMP_TGT_INTEL`` for ifx, which selects
+the vendor-appropriate ``SZ`` parameter in ``src/backend/omptgt/common.f90``.
+Note that the Cray path assumes an AMD target. Every supported compiler names
+device arrays with the OpenMP 5.1 ``has_device_addr`` clause.
 
 The double-precision build needs FP64 on the device, which Intel's integrated
 and most Arc GPUs lack: kernels then fail to load with ``Double type is not
@@ -122,7 +122,7 @@ OpenMP version flag
 Flang defaults to parsing OpenMP 3.1, which rejects both ``declare target`` in
 a pure procedure (added in OpenMP 4.5) and the ``loop`` construct (added in
 OpenMP 5.0) that the sources use. The build always adds
-``-fopenmp-version=50`` for Flang, for both the CPU and ``OMP_TGT`` backends,
+``-fopenmp-version=51`` for Flang, for both the CPU and ``OMP_TGT`` backends,
 so this does not need to be set manually.
 
 Locating the OpenMP runtime (``libomp.so``)
@@ -304,10 +304,10 @@ To use the built-in ADIOS2 (default behaviour):
 CUDA Architecture for the ADIOS2 Build
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The built-in ADIOS2 is compiled with CUDA support for either GPU backend
-(``ENABLE_BACKEND=CUDA`` or ``ENABLE_BACKEND=OMP_TGT``) when the Fortran
-compiler is NVHPC or PGI, since both offload through CUDA. The AMD, Cray and
-Intel ``OMP_TGT`` paths use another compiler and get the plain CPU build.
+The built-in ADIOS2 is compiled with CUDA support for the CUDA backend
+(``ENABLE_BACKEND=CUDA``) only. ``OMP_TGT`` reaches ADIOS2 through the
+host-staged path on every vendor, NVIDIA with Flang included, and gets the
+plain CPU build.
 
 It reuses ``BACKEND_ARCH``, stripped to the bare compute
 capability that ``CMAKE_CUDA_ARCHITECTURES`` expects, so ``-DBACKEND_ARCH=cc80``

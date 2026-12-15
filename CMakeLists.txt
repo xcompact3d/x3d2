@@ -134,6 +134,19 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
       "The OMP_TGT backend needs ifx (IntelLLVM): classic ifort cannot offload. "
       "Build the CPU backend with ENABLE_BACKEND=OFF.")
   endif()
+  # NVIDIA GPUs are reached through LLVM Flang (an LLVM built with the NVPTX
+  # target and the CUDA offload runtime), not nvfortran.  nvfortran stays the
+  # compiler of the CUDA backend.
+  if(CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_Fortran_COMPILER_ID STREQUAL "PGI")
+    message(FATAL_ERROR
+      "The OMP_TGT backend no longer builds with nvfortran (NVHPC/PGI). "
+      "For an NVIDIA GPU, build it with LLVM Flang (CMAKE_Fortran_COMPILER=flang, "
+      "or an MPI wrapper around it) and BACKEND_ARCH=ccXX or sm_XX; "
+      "use ENABLE_BACKEND=CUDA to build with nvfortran.")
+  endif()
+  if(NOT "${BACKEND_CUDA_VERSION}" STREQUAL "")
+    message(WARNING "BACKEND_CUDA_VERSION applies to the CUDA backend (NVHPC) only and is ignored with OMP_TGT")
+  endif()
   # FindOpenMP's version probe fails to compile with ifx (OpenMP_Fortran_VERSION
   # comes back empty), and every ifx that offloads implements OpenMP 5.x.
   if("${OpenMP_Fortran_VERSION}" STREQUAL "" AND
@@ -142,17 +155,36 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
   elseif("${OpenMP_Fortran_VERSION}" VERSION_LESS "4.5")
     message(FATAL_ERROR "OpenMP Fortran version ${OpenMP_Fortran_VERSION} is detected, but at least 4.5 is required with OMP_TGT.")
   endif()
-  if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU" OR
-     ${CMAKE_Fortran_COMPILER_ID} STREQUAL "LLVMFlang" OR
-     ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Flang")
+
+  # OMP_TGT_VENDOR selects the OMP_TGT_<vendor> macro (and with it SZ in
+  # backend/omptgt/common.f90); OMP_TGT_OFFLOAD_ARCH is what --offload-arch
+  # gets for the compilers that take it (GNU and Flang, see src/ and tests/).
+  set(OMP_TGT_OFFLOAD_ARCH "${BACKEND_ARCH}")
+  if(CMAKE_Fortran_COMPILER_ID STREQUAL "LLVMFlang" OR
+     CMAKE_Fortran_COMPILER_ID STREQUAL "Flang")
+    # Flang offloads to either vendor; BACKEND_ARCH says which.  ccXX is the
+    # spelling the CUDA backend uses, so it is accepted here too and turned
+    # into the sm_XX that --offload-arch expects.
+    if(BACKEND_ARCH MATCHES "^gfx[0-9]+[a-f]?$")
+      set(OMP_TGT_VENDOR "AMD")
+    elseif(BACKEND_ARCH MATCHES "^cc([0-9]+[a-z]?)$")
+      set(OMP_TGT_VENDOR "NVIDIA")
+      set(OMP_TGT_OFFLOAD_ARCH "sm_${CMAKE_MATCH_1}")
+    elseif(BACKEND_ARCH MATCHES "^sm_[0-9]+[a-z]?$")
+      set(OMP_TGT_VENDOR "NVIDIA")
+    else()
+      message(FATAL_ERROR
+        "With Flang, BACKEND_ARCH must be gfxXXX for an AMD GPU or ccXX / sm_XX for an NVIDIA GPU")
+    endif()
+  elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
     if(NOT BACKEND_ARCH MATCHES "^gfx[0-9]+[a-f]?$")
       message(FATAL_ERROR "For AMD GPU, BACKEND_ARCH must be specified as gfxXXX")
     endif()
-    if(NOT "${BACKEND_CUDA_VERSION}" STREQUAL "")
-      message(WARNING "BACKEND_CUDA_VERSION applies to NVHPC only and is ignored with ${CMAKE_Fortran_COMPILER_ID}")
-    endif()
-  endif()
-  if(CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
+    set(OMP_TGT_VENDOR "AMD")
+  elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "Cray")
+    set(OMP_TGT_VENDOR "AMD") # Assume AMD GPU
+  elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
+    set(OMP_TGT_VENDOR "INTEL")
     # BACKEND_ARCH=spir64 builds SPIR-V that the GPU driver compiles at first
     # launch (JIT) and runs on any Intel GPU.  Any other value names the device
     # to compile for ahead of time with ocloc, e.g. pvc (Data Center GPU Max)
@@ -160,9 +192,6 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
     if(NOT BACKEND_ARCH MATCHES "^[A-Za-z0-9_.-]+$")
       message(FATAL_ERROR
         "For Intel GPU, BACKEND_ARCH must be spir64 (JIT) or an ocloc device name, e.g. pvc")
-    endif()
-    if(NOT "${BACKEND_CUDA_VERSION}" STREQUAL "")
-      message(WARNING "BACKEND_CUDA_VERSION applies to NVHPC only and is ignored with ${CMAKE_Fortran_COMPILER_ID}")
     endif()
     if(BACKEND_ARCH STREQUAL "spir64")
       set(_intel_offload_flags "-fopenmp-targets=spir64")
@@ -172,30 +201,17 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
         "SHELL:-Xopenmp-target-backend \"-device ${BACKEND_ARCH}\"")
     endif()
     # The offload targets must reach every compile and the final link, so hang
-    # them on the imported target as the NVHPC branch below does.
+    # them on the imported target.
     set_property(TARGET OpenMP::OpenMP_Fortran APPEND PROPERTY
       INTERFACE_COMPILE_OPTIONS ${_intel_offload_flags})
     set_property(TARGET OpenMP::OpenMP_Fortran APPEND PROPERTY
       INTERFACE_LINK_OPTIONS ${_intel_offload_flags})
+  else()
+    message(FATAL_ERROR
+      "The OMP_TGT backend does not support ${CMAKE_Fortran_COMPILER_ID}: "
+      "use Flang, GNU, Cray or ifx")
   endif()
-  if(CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_Fortran_COMPILER_ID STREQUAL "PGI")
-    if(NOT BACKEND_ARCH MATCHES "^cc[0-9]+$")
-      message(FATAL_ERROR "For Nvidia GPU, BACKEND_ARCH must be specified as ccXX")
-    endif()
-    # FindOpenMP supplies -mp, which targets the CPU with NVHPC.  Compile and
-    # link target regions for the GPU when this backend is selected.
-    set_target_properties(OpenMP::OpenMP_Fortran PROPERTIES
-      INTERFACE_COMPILE_OPTIONS "-mp=gpu;${NVHPC_GPU_FLAG}"
-      INTERFACE_LINK_OPTIONS "-mp=gpu;${NVHPC_GPU_FLAG}")
-    # FindOpenMP can pull CUDA runtime libraries into the target in an order
-    # that nvlink rejects.  Let -mp=gpu add them in the correct order.
-    get_target_property(_omp_fortran_libs OpenMP::OpenMP_Fortran INTERFACE_LINK_LIBRARIES)
-    if(_omp_fortran_libs)
-      list(FILTER _omp_fortran_libs EXCLUDE REGEX "cuda")
-      set_target_properties(OpenMP::OpenMP_Fortran PROPERTIES
-        INTERFACE_LINK_LIBRARIES "${_omp_fortran_libs}")
-    endif()
-  endif()
+  message(STATUS "OMP_TGT backend: ${OMP_TGT_VENDOR} GPU, offload arch ${OMP_TGT_OFFLOAD_ARCH}")
 endif()
 
 # Give the imported target the link option FindOpenMP omits: every target that

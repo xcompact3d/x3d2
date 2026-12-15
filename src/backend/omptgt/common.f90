@@ -11,12 +11,12 @@ module m_omptgt_common
   !! it implicitly, copying the whole array into a fresh device buffer and
   !! back on every launch.
   !!
-  !! `OMP_DEVICE_ADDR` is a preprocessor macro set per compiler in
-  !! src/CMakeLists.txt, because no one spelling is accepted everywhere:
-  !! OpenMP 5.1 says `has_device_addr`, and its compilers (GNU, Flang, Cray,
-  !! ifx) allow `is_device_ptr` only on `type(c_ptr)`; NVHPC rejects
-  !! `has_device_addr` but takes the OpenMP 4.5 form, `is_device_ptr` on a
-  !! dummy array. The preprocessors expand macros in `!$omp` lines.
+  !! `OMP_DEVICE_ADDR` is a preprocessor macro set in src/CMakeLists.txt.
+  !! Every compiler the backend supports (GNU, Flang, Cray, ifx) takes the
+  !! OpenMP 5.1 `has_device_addr` and allows `is_device_ptr` only on
+  !! `type(c_ptr)`; the macro keeps one place to change should a compiler
+  !! need the OpenMP 4.5 form, `is_device_ptr` on a dummy array, as NVHPC
+  !! did. The preprocessors expand macros in `!$omp` lines.
   use iso_c_binding, only: c_ptr, c_loc, c_f_pointer, c_associated, &
                            c_size_t, c_sizeof
   use omp_lib, only: omp_target_alloc, omp_target_free, omp_target_memcpy, &
