@@ -361,7 +361,10 @@ contains
     !! along its pencil and flushes a run when the label changes, so the
     !! atomics scale with the label changes rather than the points. Atomics
     !! instead of reduction(+:s), which flang cannot do on the GPU for an
-    !! array whose shape is only known at run time.
+    !! array whose shape is only known at run time. Labels are rounded with
+    !! int(anint()) rather than nint, here and in labelled_axpy: flang lowers
+    !! nint to llvm.lround, which the NVPTX backend turns into a call to
+    !! lround that it cannot select (LLVM 22).
     integer, intent(in) :: n_label, n_f, n, n_i, n_groups_pad, n_j
     real(dp), intent(inout) :: s(3, n_label)
     real(dp), intent(in) :: g(SZ, n_f, n_groups_pad*n_i), &
@@ -386,7 +389,7 @@ contains
             sum_b = 0._dp
             sum_c = 0._dp
             do j = 1, n
-              l = nint(label(i, j, k))
+              l = int(anint(label(i, j, k)))
               if (l < 1 .or. l > n_label) l = 0
               if (l /= l_run) then
                 if (l_run /= 0) then
@@ -445,7 +448,7 @@ contains
           if (i + (b_j - 1)*SZ <= n_j) then
             k = b_j + (b_i - 1)*n_groups_pad
             do j = 1, n
-              l = nint(label(i, j, k))
+              l = int(anint(label(i, j, k)))
               if (l < 1 .or. l > n_label) cycle
               a(i, j, k) = a(i, j, k) + coeffs(1, l)*g(i, j, k)
               b(i, j, k) = b(i, j, k) + coeffs(2, l)*g(i, j, k)
