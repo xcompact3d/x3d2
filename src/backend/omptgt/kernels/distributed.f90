@@ -419,8 +419,10 @@ contains
                                d2u(SZ, n, n_groups)
     real(dp), intent(inout) :: send_du_s(SZ, 1, n_groups), &
                                send_du_e(SZ, 1, n_groups), &
-                               send_dud_s(SZ, 1, *), send_dud_e(SZ, 1, *), &
-                               send_d2u_s(SZ, 1, *), send_d2u_e(SZ, 1, *)
+                               send_dud_s(SZ, 1, n_groups), &
+                               send_dud_e(SZ, 1, n_groups), &
+                               send_d2u_s(SZ, 1, n_groups), &
+                               send_d2u_e(SZ, 1, n_groups)
     real(dp), intent(in) :: u(SZ, n, n_groups), u_s(SZ, 4, n_groups), &
                             u_e(SZ, 4, n_groups)
     real(dp), intent(in) :: v(SZ, n, n_groups), v_s(SZ, 4, n_groups), &
@@ -626,9 +628,11 @@ contains
     real(dp), intent(in) :: conv(SZ, n, n_groups), dud(SZ, n, n_groups), &
                             d2u(SZ, n, n_groups)
     real(dp), intent(in) :: recv_du_s(SZ, 1, n_groups), &
-                            recv_du_e(SZ, 1, n_groups), recv_dud_s(SZ, 1, *), &
-                            recv_dud_e(SZ, 1, *), recv_d2u_s(SZ, 1, *), &
-                            recv_d2u_e(SZ, 1, *)
+                            recv_du_e(SZ, 1, n_groups), &
+                            recv_dud_s(SZ, 1, n_groups), &
+                            recv_dud_e(SZ, 1, n_groups), &
+                            recv_d2u_s(SZ, 1, n_groups), &
+                            recv_d2u_e(SZ, 1, n_groups)
     real(dp), intent(in) :: du_sa(n_tds), du_sc(n_tds), du_strch(n_tds), &
                             dud_sa(n_tds), dud_sc(n_tds), dud_strch(n_tds), &
                             d2u_sa(n_tds), d2u_sc(n_tds), d2u_strch(n_tds), &
