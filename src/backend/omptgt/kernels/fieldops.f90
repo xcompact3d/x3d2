@@ -1343,16 +1343,15 @@ contains
     !! call into a GPU libm, and fails to compile without one. This needs no
     !! library: x = k*ln2 + r with |r| <= ln2/2 (Cody-Waite, ln2_hi short
     !! enough that k*ln2_hi is exact), exp(r) from its Taylor series to r**13
-    !! (truncation below 1e-17 relative), and 2**k from its bit pattern.
+    !! (truncation below 1e-17 relative), and 2**k by repeated squaring, which
+    !! is exact for powers of two. Only plain arithmetic is used: intrinsics
+    !! such as transfer or scale are calls into the Fortran runtime, which
+    !! flang does not provide on the GPU (undefined _FortranATransfer).
     !! Results below the smallest normal number are flushed to zero and those
     !! above huge() saturate to it; NaN is not handled. The constants follow
     !! the kind of dp, so the single precision build works too.
-    use iso_fortran_env, only: int32, int64
-
     real(dp), intent(in) :: x
 
-    integer, parameter :: ik = merge(int64, int32, storage_size(1._dp) == 64)
-    integer, parameter :: n_mant = digits(1._dp) - 1
     integer, parameter :: bias = maxexponent(1._dp) - 1
     integer, parameter :: n_taylor = 13
     real(dp), parameter :: ln2 = 0.693147180559945309417232_dp
@@ -1362,8 +1361,8 @@ contains
     real(dp), parameter :: inv_i(n_taylor) = &
                            [(1._dp/real(i_, dp), integer :: i_ = 1, n_taylor)]
 
-    real(dp) :: r, p
-    integer :: k, i
+    real(dp) :: r, p, base, pow2
+    integer :: k, i, m
 
     if (x < (1 - bias)*ln2) then
       y = 0._dp
@@ -1379,7 +1378,17 @@ contains
       do i = n_taylor, 1, -1
         p = 1._dp + p*r*inv_i(i)
       end do
-      y = p*transfer(shiftl(int(k + bias, ik), n_mant), x)
+      ! 2**k, with |k| <= bias, so every product stays a normal number;
+      ! base is only squared while bits of m remain, so it cannot overflow
+      pow2 = 1._dp
+      base = merge(2._dp, 0.5_dp, k >= 0)
+      m = abs(k)
+      do while (m > 0)
+        if (iand(m, 1) == 1) pow2 = pow2*base
+        m = shiftr(m, 1)
+        if (m > 0) base = base*base
+      end do
+      y = p*pow2
     end if
 
   end function device_exp
