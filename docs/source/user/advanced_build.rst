@@ -42,7 +42,8 @@ its own.
 OpenMP Target Offload Backend
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Requires a compiler reporting OpenMP 4.5 or newer. Cray, GNU, Flang and Intel
+Requires a compiler implementing OpenMP 5.0 or newer (gfortran reports
+4.5 but implements the constructs used, and is accepted). Cray, GNU, Flang and Intel
 ifx are supported; classic ifort cannot offload and is rejected at configure
 time. NVHPC/PGI is rejected too: NVIDIA GPUs are targeted with LLVM Flang
 instead, and nvfortran remains the compiler of the CUDA backend. Each enables offload differently, and the build

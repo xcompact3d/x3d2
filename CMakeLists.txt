@@ -147,13 +147,20 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
   if(NOT "${BACKEND_CUDA_VERSION}" STREQUAL "")
     message(WARNING "BACKEND_CUDA_VERSION applies to the CUDA backend (NVHPC) only and is ignored with OMP_TGT")
   endif()
-  # FindOpenMP's version probe fails to compile with ifx (OpenMP_Fortran_VERSION
-  # comes back empty), and every ifx that offloads implements OpenMP 5.x.
+  # The sources use OpenMP 5.0 constructs (`loop`, among others), so 5.0 is
+  # the minimum.  FindOpenMP reads the version from omp_lib's openmp_version,
+  # which two compilers under-report: its probe fails to compile with ifx
+  # (OpenMP_Fortran_VERSION comes back empty), and every ifx that offloads
+  # implements OpenMP 5.x; gfortran's libgomp still says 201511 (4.5) while
+  # accepting the 5.x constructs used here.
   if("${OpenMP_Fortran_VERSION}" STREQUAL "" AND
      CMAKE_Fortran_COMPILER_ID STREQUAL "IntelLLVM")
     message(STATUS "OpenMP Fortran version not detected with ifx: assuming 5.x")
-  elseif("${OpenMP_Fortran_VERSION}" VERSION_LESS "4.5")
-    message(FATAL_ERROR "OpenMP Fortran version ${OpenMP_Fortran_VERSION} is detected, but at least 4.5 is required with OMP_TGT.")
+  elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU" AND
+         "${OpenMP_Fortran_VERSION}" VERSION_EQUAL "4.5")
+    message(STATUS "gfortran reports OpenMP 4.5 but implements the 5.x constructs used by OMP_TGT")
+  elseif("${OpenMP_Fortran_VERSION}" VERSION_LESS "5.0")
+    message(FATAL_ERROR "OpenMP Fortran version ${OpenMP_Fortran_VERSION} is detected, but at least 5.0 is required with OMP_TGT.")
   endif()
 
   # OMP_TGT_VENDOR selects the OMP_TGT_<vendor> macro (and with it SZ in

@@ -163,7 +163,7 @@ used.
        compiler.
    * - ``OMP_TGT``
      - Cray, GNU, Flang, Intel ifx
-     - OpenMP target offload backend. Requires an OpenMP 4.5 or newer
+     - OpenMP target offload backend. Requires an OpenMP 5.0 or newer
        compiler. NVIDIA GPUs are targeted with LLVM Flang; nvfortran
        (NVHPC) is rejected for this backend. It offloads every operation the CUDA backend implements
        natively (transport equation, tridiagonal and pentadiagonal solves,
