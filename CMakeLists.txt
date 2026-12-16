@@ -139,10 +139,10 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
   # compiler of the CUDA backend.
   if(CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_Fortran_COMPILER_ID STREQUAL "PGI")
     message(FATAL_ERROR
-      "The OMP_TGT backend no longer builds with nvfortran (NVHPC/PGI). "
-      "For an NVIDIA GPU, build it with LLVM Flang (CMAKE_Fortran_COMPILER=flang, "
-      "or an MPI wrapper around it) and BACKEND_ARCH=ccXX or sm_XX; "
-      "use ENABLE_BACKEND=CUDA to build with nvfortran.")
+      "The OMP_TGT backend does not support nvfortran (NVHPC/PGI). "
+      "For an NVIDIA GPU, use Flang 23 or newer: set CMAKE_Fortran_COMPILER "
+      "to flang, or to an MPI wrapper around it, with BACKEND_ARCH=ccXX or sm_XX. "
+      "To build with nvfortran, use ENABLE_BACKEND=CUDA instead.")
   endif()
   if(NOT "${BACKEND_CUDA_VERSION}" STREQUAL "")
     message(WARNING "BACKEND_CUDA_VERSION applies to the CUDA backend (NVHPC) only and is ignored with OMP_TGT")
