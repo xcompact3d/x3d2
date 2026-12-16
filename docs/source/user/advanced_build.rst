@@ -68,9 +68,10 @@ required with any of them.
        `Building with Flang`_ below).
      - ``gfx<model>`` for AMD, or ``ccXX`` / ``sm_XX`` for NVIDIA (``cc80``
        is passed on as ``sm_80``). Configuring fails on any other form.
-       NVIDIA needs an LLVM built with the NVPTX target and the CUDA offload
-       runtime, and a CUDA toolkit the driver can find (e.g. ``ptxas`` on
-       ``PATH``).
+       NVIDIA needs Flang 23 or newer, built with the NVPTX target and the
+       CUDA offload runtime, and a CUDA toolkit the driver can find (e.g.
+       ``ptxas`` on ``PATH``; without it the build fails with a PTX 4.2
+       error).
    * - Intel ifx
      - ``-fopenmp-targets=spir64`` for ``BACKEND_ARCH=spir64``, otherwise
        ``-fopenmp-targets=spir64_gen -Xopenmp-target-backend "-device <arch>"``,
@@ -113,7 +114,10 @@ Minimum version
 Compiling the OpenMP target offload backend (``ENABLE_BACKEND=OMP_TGT``)
 requires **flang-22 or newer**. Earlier releases cannot compile the OpenMP
 constructs used by the offload sources, even with the version flag described
-below. A CPU-only build (``ENABLE_BACKEND=OFF``) has no such requirement
+below. Offloading to an NVIDIA GPU requires **flang-23 or newer**, and
+configuring fails with an older one: flang-22 cannot compile math intrinsics
+such as ``exp`` for NVIDIA, while flang-23 maps them onto CUDA's libdevice.
+A CPU-only build (``ENABLE_BACKEND=OFF``) has no such requirement
 beyond a Flang release recent enough to support ``-std=f2018``.
 
 OpenMP version flag

@@ -176,6 +176,15 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
       message(FATAL_ERROR
         "With Flang, BACKEND_ARCH must be gfxXXX for an AMD GPU or ccXX / sm_XX for an NVIDIA GPU")
     endif()
+    # Flang 22 cannot compile math intrinsics such as exp for NVIDIA: it emits
+    # llvm.exp, which the NVPTX backend fails on ("Cannot select:
+    # NVPTXISD::CALL").  Flang 23 lowers them to CUDA's libdevice instead.
+    if(OMP_TGT_VENDOR STREQUAL "NVIDIA" AND
+       CMAKE_Fortran_COMPILER_VERSION VERSION_LESS "23")
+      message(FATAL_ERROR
+        "The OMP_TGT backend on an NVIDIA GPU needs Flang 23 or newer; "
+        "${CMAKE_Fortran_COMPILER} is ${CMAKE_Fortran_COMPILER_VERSION}")
+    endif()
   elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
     if(NOT BACKEND_ARCH MATCHES "^gfx[0-9]+[a-f]?$")
       message(FATAL_ERROR "For AMD GPU, BACKEND_ARCH must be specified as gfxXXX")
