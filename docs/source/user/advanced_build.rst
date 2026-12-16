@@ -72,7 +72,7 @@ required with any of them.
        NVIDIA needs Flang 23 or newer, built with the NVPTX target and the
        CUDA offload runtime, and a CUDA toolkit the driver can find (e.g.
        ``ptxas`` on ``PATH``; without it the build fails with a PTX 4.2
-       error).
+       error). See `Building LLVM Flang for GPU offloading`_.
    * - Intel ifx
      - ``-fopenmp-targets=spir64`` for ``BACKEND_ARCH=spir64``, otherwise
        ``-fopenmp-targets=spir64_gen -Xopenmp-target-backend "-device <arch>"``,
@@ -154,6 +154,133 @@ build at it directly instead:
 .. code-block:: bash
 
    -DFLANG_OPENMP_RUNTIME_DIR=/path/to/directory/containing/libomp.so
+
+Building LLVM Flang for GPU offloading
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A Flang that offloads needs more than the ``flang`` driver: the OpenMP runtime
+for the host, the offload runtime with the plugin for the GPU vendor, and the
+OpenMP device runtime built for the GPU itself. Packaged LLVM releases often
+lack the GPU parts, so building LLVM from source is the reliable way to get
+them. The commands below build LLVM 23.1.8 into a separate install prefix.
+Change the paths to match where the source is unpacked.
+
+Prerequisites:
+
+- A recent C/C++ compiler (``clang`` or ``gcc``) and CMake.
+- For NVIDIA, the CUDA toolkit, with its ``bin`` directory on ``PATH`` both
+  while building LLVM and whenever Flang compiles x3d2. Flang finds CUDA
+  through ``ptxas`` and uses CUDA's libdevice for math functions such as
+  ``exp`` on the GPU.
+- For AMD, ROCm. Its device libraries supply the GPU math functions, and its
+  HSA runtime runs the kernels.
+- Time, disk and memory: Flang and MLIR take hours to build, need tens of GB
+  of disk, and need several GB of memory per link job.
+
+**NVIDIA** (``BACKEND_ARCH=ccXX`` or ``sm_XX``):
+
+.. code-block:: bash
+
+   cmake -S $HOME/llvm-23.1.8/llvm -B $HOME/llvm-23.1.8/build-nvidia \
+     -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_INSTALL_PREFIX=$HOME/llvm-23.1.8/install-nvidia \
+     -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+     -DLLVM_ENABLE_PROJECTS="clang;lld;mlir;flang" \
+     -DLLVM_ENABLE_RUNTIMES="compiler-rt;openmp;offload;flang-rt" \
+     -DLLVM_TARGETS_TO_BUILD="host;NVPTX" \
+     -DLLVM_RUNTIME_TARGETS="default;nvptx64-nvidia-cuda" \
+     -DRUNTIMES_nvptx64-nvidia-cuda_LLVM_ENABLE_RUNTIMES="openmp;libc" \
+     -DRUNTIMES_nvptx64-nvidia-cuda_LIBOMP_FORTRAN_MODULES=OFF
+
+**AMD** (``BACKEND_ARCH=gfxXXX``):
+
+.. code-block:: bash
+
+   cmake -S $HOME/llvm-23.1.8/llvm -B $HOME/llvm-23.1.8/build-amd \
+     -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_INSTALL_PREFIX=$HOME/llvm-23.1.8/install-amd \
+     -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+     -DLLVM_ENABLE_PROJECTS="clang;lld;mlir;flang" \
+     -DLLVM_ENABLE_RUNTIMES="compiler-rt;openmp;offload;flang-rt" \
+     -DLLVM_TARGETS_TO_BUILD="host;AMDGPU" \
+     -DLLVM_RUNTIME_TARGETS="default;amdgcn-amd-amdhsa" \
+     -DRUNTIMES_amdgcn-amd-amdhsa_LLVM_ENABLE_RUNTIMES="openmp" \
+     -DRUNTIMES_amdgcn-amd-amdhsa_LIBOMP_FORTRAN_MODULES=OFF
+
+To target both vendors from one install, list both architectures in
+``LLVM_TARGETS_TO_BUILD`` and both triples in ``LLVM_RUNTIME_TARGETS``, and
+give each triple its own pair of ``RUNTIMES_<triple>_...`` options.
+
+Then build and install in one step, shown here for NVIDIA (use
+``build-amd`` for AMD). Set ``-j`` to about the core count, and lower it if a
+link runs out of memory:
+
+.. code-block:: bash
+
+   cmake --build $HOME/llvm-23.1.8/build-nvidia --target install -j 32
+
+Notes on these options:
+
+- ``CMAKE_BUILD_TYPE=Release`` matters: a Debug LLVM compiles x3d2 several
+  times slower. Check the installed compiler with ``flang --version``. A
+  ``Build config: +unoptimized, +assertions`` line means a Debug build. That
+  line can also mean ``install`` was never run after a Release build, leaving
+  an older compiler in the prefix.
+- ``RUNTIMES_<triple>_LIBOMP_FORTRAN_MODULES=OFF`` stops the GPU runtimes
+  build from compiling OpenMP's Fortran module (``omp_lib``) for the GPU.
+  Without it, that build fails with ``Cannot parse module file for module
+  'iso_c_binding'``, because Flang's intrinsic modules exist for the host
+  only. x3d2 does not need a GPU copy: both halves of an offloading compile
+  read the host ``omp_lib.mod``. Keep the ``RUNTIMES_<triple>_`` prefix.
+  Without it the option also removes the host ``omp_lib.mod``, which both
+  the CPU and the ``OMP_TGT`` backends need.
+- The NVIDIA command also builds LLVM's C library for the GPU (``libc`` in
+  ``RUNTIMES_nvptx64-nvidia-cuda_LLVM_ENABLE_RUNTIMES``), as the tested build
+  did. Flang 23 may not need it, because it maps math functions onto CUDA's
+  libdevice, but a build without it has not been tested. The AMD build works
+  without it.
+
+Before building x3d2, check that the new compiler offloads. Save this
+program as ``t_omp.f90``:
+
+.. code-block:: fortran
+
+   program t
+     use omp_lib
+     real(8) :: x(100)
+     integer :: n(100), i
+     x = 1
+     print *, "devices:", omp_get_num_devices()
+     !$omp target teams distribute parallel do map(tofrom:x, n)
+     do i = 1, 100
+       x(i) = exp(-x(i)*i)
+       n(i) = nint(i*0.6d0)
+     end do
+     print *, x(50), exp(-50d0), n(50)
+   end program t
+
+Compile and run it with the GPU's architecture, e.g. ``sm_90`` for an H100 or
+``gfx942`` for an MI300X:
+
+.. code-block:: bash
+
+   $HOME/llvm-23.1.8/install-nvidia/bin/flang -fopenmp -fopenmp-version=51 \
+     --offload-arch=sm_90 -O3 t_omp.f90 -o t_omp && ./t_omp
+
+It should report at least one device, the same number twice, and ``30``.
+An error saying that PTX version 4.2 does not support the target means
+Flang did not find CUDA. Put the CUDA toolkit's ``bin`` directory on
+``PATH`` and try again.
+
+Finally, build x3d2 with this Flang. MPI's Fortran modules are specific to
+the compiler that built them, so the MPI wrapper passed as
+``CMAKE_Fortran_COMPILER`` must come from an MPI built with this Flang:
+
+.. code-block:: bash
+
+   export PATH=$HOME/llvm-23.1.8/install-nvidia/bin:$PATH
+   cmake -S . -B build -DCMAKE_Fortran_COMPILER=mpif90 \
+     -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=sm_90
 
 Building without MPI
 --------------------
