@@ -225,7 +225,8 @@ contains
           .and. tdsops%dist_sa(n_tds) > tol) then
          ! The subdomain size can differ between ranks, so each reports its own.
          call log_warn('There are '//str(n_tds)//' points in a subdomain, ' &
-                       //'it may be too few! The entry the distributed solver ' &
+                       //'it may be too few! The entry the distributed &
+                         &solver ' &
                        //'disregards in the '//operation//' operation is: ' &
                        //str(tdsops%dist_sa(n_tds))//'. It may result in ' &
                        //'numerical errors with the distributed solver!', &
@@ -248,7 +249,8 @@ contains
       integer :: i, n, n_halo
       logical :: symmetry
 
-      if (self%n_halo < 2) call abort_run('First derivative require n_halo >= 2')
+      if (self%n_halo < 2) call abort_run('First derivative require &
+              &n_halo >= 2')
 
       if (present(sym)) then
          symmetry = sym
@@ -441,14 +443,16 @@ contains
             self%coeffs_e(:, n_halo - 1) = [0._dp, 17._dp/240._dp, &
                                             -13._dp/24._dp, 3._dp/40._dp, &
                                             -103._dp/120._dp, &
-                                            301._dp/240._dp, 0._dp, 0._dp, 0._dp]
+                                            301._dp/240._dp, 0._dp, 0._dp, &
+                                            0._dp]
             self%coeffs_e(:, n_halo - 1) = self%coeffs_e(:, n_halo - 1)/delta
          case ('compact2')
             ! Last line: The Dirichlet BC with second-order constraints as detailed in Lele, 1992, equation 4.1.1.
             ! TODO: Is there a better choice for these? Go through the Thomas and distributed algorithms to check.
             self%dist_sa(n) = 0._dp
             self%dist_sc(n) = 0._dp
-            self%coeffs_e(:, n_halo) = [0._dp, 0._dp, -1._dp/6._dp, -2._dp/3._dp, &
+            self%coeffs_e(:, n_halo) = [0._dp, 0._dp, -1._dp/6._dp, &
+                                        -2._dp/3._dp, &
                                         1._dp, &
                                         0._dp, 0._dp, 0._dp, 0._dp]
             self%coeffs_e(:, n_halo) = self%coeffs_e(:, n_halo)/delta
@@ -497,7 +501,8 @@ contains
       integer :: i, n, n_halo
       logical :: symmetry
 
-      if (self%n_halo < 3) call abort_run('Low-pass filter requires n_halo >= 3')
+      if (self%n_halo < 3) call abort_run('Low-pass filter requires n_halo &
+              &>= 3')
       if (abs(af) >= 0.5_dp) &
          call abort_run('Low-pass filter needs -0.5 < af < 0.5')
 
@@ -1102,7 +1107,8 @@ contains
       real(dp) :: alpha, aci, bci
       integer :: i, n, n_halo
 
-      if (self%n_halo < 2) call abort_run('Staggared deriv require n_halo >= 2')
+      if (self%n_halo < 2) call abort_run('Staggared deriv require n_halo &
+              &>= 2')
 
       ! alpha is alcai
 
@@ -1171,7 +1177,8 @@ contains
                                    bci, 0._dp, 0._dp, 0._dp]
          end select
       case (BC_DIRICHLET)
-         call abort_run('Dirichlet BC is not supported for midpoint derivatives!')
+         call abort_run('Dirichlet BC is not supported for midpoint &
+                 &derivatives!')
       end select
 
       select case (bc_end)
@@ -1195,7 +1202,8 @@ contains
                                             0._dp, 0._dp, 0._dp, 0._dp]
          end select
       case (BC_DIRICHLET)
-         call abort_run('Dirichlet BC is not supported for midpoint derivatives!')
+         call abort_run('Dirichlet BC is not supported for &
+                 &midpoint derivatives!')
       end select
 
       call self%preprocess_thom(dist_b)
