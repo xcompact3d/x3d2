@@ -102,7 +102,7 @@ program x3d2_poisson_solver
       interpl_scheme = "classic"
       stagder_scheme = "compact6"
     case default
-      error stop "Only second- and sixth-order Poisson solver schemes are available."
+      call abort_run("Only second- and sixth-order Poisson solver schemes are available.", collective=.true.)
   end select
 
   call setup%init(mesh)
