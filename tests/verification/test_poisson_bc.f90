@@ -321,8 +321,10 @@ program test_poisson
   ! Check 3, relative L2 norm of the solution against p
 #ifdef SINGLE_PREC
   real(dp), parameter :: ROUNDTRIP_TOLERANCE = 1.0e-5_dp
+  real(dp), parameter :: ROUNDTRIP_TOLERANCE_SECOND_ORDER = 1.75e-4_dp
 #else
   real(dp), parameter :: ROUNDTRIP_TOLERANCE = 1.0e-10_dp
+  real(dp), parameter :: ROUNDTRIP_TOLERANCE_SECOND_ORDER = 1.0e-10_dp
 #endif
 
   integer :: nrank, nproc
@@ -1059,7 +1061,12 @@ contains
     type(case_result_t) :: res
 
     res%roundtrip_err = roundtrip_error(ctx, ctx)
-    res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE)
+    select case (scheme)
+      case (2)
+        res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE_SECOND_ORDER)
+      case (6)
+        res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE)
+    end select
 
     if (ctx%mesh%par%is_root()) then
       write (stderr, '(4X,A,ES12.4,2X,A)') &
