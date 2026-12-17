@@ -26,10 +26,14 @@ module m_omptgt_common
 
   !> Number of points a pencil group stacks together in the leading
   !! dimension, set to the width the target hardware issues a wavefront at so
-  !! that one group fills one wavefront. The last branch covers a build that
-  !! selects no vendor.
-#if defined(OMP_TGT_AMD)
+  !! that one group fills one wavefront. AMD has two widths: GCN and CDNA
+  !! (gfx9xx) run wave64, RDNA (gfx10xx and later) wave32; the root
+  !! CMakeLists.txt defines OMP_TGT_AMD_CDNA or OMP_TGT_AMD_RDNA from
+  !! BACKEND_ARCH. The last branch covers a build that selects no vendor.
+#if defined(OMP_TGT_AMD_CDNA)
   integer, parameter :: SZ = 64
+#elif defined(OMP_TGT_AMD_RDNA)
+  integer, parameter :: SZ = 32
 #elif defined(OMP_TGT_NVIDIA)
   integer, parameter :: SZ = 32
 #elif defined(OMP_TGT_INTEL)

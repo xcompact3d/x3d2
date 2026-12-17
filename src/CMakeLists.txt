@@ -294,6 +294,11 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
   # OMP_TGT_VENDOR (AMD, NVIDIA or INTEL) is worked out from the compiler and
   # BACKEND_ARCH in the root CMakeLists.txt.
   add_definitions("-DOMP_TGT_${OMP_TGT_VENDOR}")
+  # OMP_TGT_AMD_CDNA (wave64) or OMP_TGT_AMD_RDNA (wave32) selects SZ in
+  # backend/omptgt/common.f90 (see the root CMakeLists.txt)
+  if(OMP_TGT_AMD_FAMILY)
+    add_definitions("-DOMP_TGT_AMD_${OMP_TGT_AMD_FAMILY}")
+  endif()
   if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU" OR
      ${CMAKE_Fortran_COMPILER_ID} STREQUAL "LLVMFlang" OR
      ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Flang")

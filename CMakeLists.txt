@@ -227,7 +227,24 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
       "The OMP_TGT backend does not support ${CMAKE_Fortran_COMPILER_ID}: "
       "use Flang, GNU, Cray or ifx")
   endif()
-  message(STATUS "OMP_TGT backend: ${OMP_TGT_VENDOR} GPU, offload arch ${OMP_TGT_OFFLOAD_ARCH}")
+
+  # The pencil group width SZ (backend/omptgt/common.f90) matches the width
+  # the GPU runs a wavefront at, and AMD has two: GCN and CDNA (gfx9xx:
+  # MI100, MI200, MI300) run wave64, RDNA (gfx10xx, gfx11xx, gfx12xx:
+  # Radeon) wave32.  OMP_TGT_AMD_FAMILY selects the OMP_TGT_AMD_<family>
+  # macro that picks between them.  Cray takes its target from craype-accel
+  # and may leave BACKEND_ARCH in another form; that counts as CDNA.
+  set(OMP_TGT_AMD_FAMILY "")
+  if(OMP_TGT_VENDOR STREQUAL "AMD")
+    if(BACKEND_ARCH MATCHES "^gfx1[0-9][0-9][0-9]")
+      set(OMP_TGT_AMD_FAMILY "RDNA")
+    else()
+      set(OMP_TGT_AMD_FAMILY "CDNA")
+    endif()
+    message(STATUS "OMP_TGT backend: AMD ${OMP_TGT_AMD_FAMILY} GPU, offload arch ${OMP_TGT_OFFLOAD_ARCH}")
+  else()
+    message(STATUS "OMP_TGT backend: ${OMP_TGT_VENDOR} GPU, offload arch ${OMP_TGT_OFFLOAD_ARCH}")
+  endif()
 endif()
 
 # Give the imported target the link option FindOpenMP omits: every target that

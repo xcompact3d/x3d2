@@ -91,10 +91,40 @@ set at configure time:
 
 Vendor selection is automatic: the build defines ``OMP_TGT_NVIDIA`` for
 Flang with an NVIDIA ``BACKEND_ARCH``, ``OMP_TGT_AMD`` for Flang with a
-``gfx`` one and for Cray and GNU, and ``OMP_TGT_INTEL`` for ifx, which selects
-the vendor-appropriate ``SZ`` parameter in ``src/backend/omptgt/common.f90``.
+``gfx`` one and for Cray and GNU, and ``OMP_TGT_INTEL`` for ifx.
 Note that the Cray path assumes an AMD target. Every supported compiler names
 device arrays with the OpenMP 5.1 ``has_device_addr`` clause.
+
+The pencil group width ``SZ``, set in ``src/backend/omptgt/common.f90``, is
+matched to the width the GPU runs a wavefront (warp) at, so that one group
+fills one wavefront:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 15 40
+
+   * - Target
+     - ``SZ``
+     - ``BACKEND_ARCH``
+   * - NVIDIA
+     - 32
+     - ``ccXX`` / ``sm_XX``
+   * - AMD GCN and CDNA (MI100, MI200, MI300)
+     - 64
+     - ``gfx9xx``, e.g. ``gfx90a``, ``gfx942``
+   * - AMD RDNA (Radeon)
+     - 32
+     - ``gfx10xx``, ``gfx11xx``, ``gfx12xx``, e.g. ``gfx1100``
+   * - Intel
+     - 16
+     - any
+
+RDNA runs wavefronts 32 wide, while GCN and CDNA run them 64 wide. From
+``BACKEND_ARCH`` the build defines ``OMP_TGT_AMD_RDNA`` for an RDNA target
+and ``OMP_TGT_AMD_CDNA`` for any other AMD one (including Cray, whose
+``BACKEND_ARCH`` may not be a ``gfx`` name), and ``common.f90`` picks ``SZ``
+from them. ``SZ`` affects performance only: no kernel relies on it matching
+the hardware.
 
 The double-precision build needs FP64 on the device, which Intel's integrated
 and most Arc GPUs lack: kernels then fail to load with ``Double type is not
