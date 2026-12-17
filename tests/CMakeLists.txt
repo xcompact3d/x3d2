@@ -529,14 +529,14 @@ function(define_backend_tests backend)
     if(${backend} STREQUAL cuda)
       foreach(stretch bottom centred top-bottom)
         set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
-        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch})
+        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
       endforeach()
       set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom)
+      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom --scheme 6)
       if(WITH_MPI)
         foreach(stretch bottom centred)
           set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch}_abort)
-          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
           set_tests_properties(
             test_poisson_bc_${backend}_2_pdp_${stretch}_abort PROPERTIES
             PASS_REGULAR_EXPRESSION "supports only top-bottom y stretching"
@@ -547,7 +547,7 @@ function(define_backend_tests backend)
       # The other BC codes stop at the abort of the solver
       foreach(bc ppp dpp ddp)
         set(X3D2_TEST_NAME_SUFFIX _${bc}_centred_abort)
-        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --stretch centred)
+        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --stretch centred --scheme 6)
         set_tests_properties(
           test_poisson_bc_${backend}_1_${bc}_centred_abort PROPERTIES
           PASS_REGULAR_EXPRESSION "supports stretching in y-direction only"
@@ -556,8 +556,8 @@ function(define_backend_tests backend)
       endforeach()
     elseif(is_omp)
       set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
-      define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch top-bottom --scheme ${scheme})
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom --scheme ${scheme})
+      define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch top-bottom --scheme 6)
+      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom --scheme 6)
     endif()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart
     foreach (scheme 2 6)
@@ -586,7 +586,7 @@ function(define_backend_tests backend)
         # The 111 case folds z where it is whole: the z-pencil of the cell-dims
         # decomposition (OpenMP) or the cuFFTMp Y-slab (CUDA) once z is split
         set(X3D2_TEST_NAME_SUFFIX _ddd_${scheme})
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd)
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd --scheme ${scheme})
         if(is_omp)
           set(X3D2_TEST_NAME_SUFFIX _ddd_ysplit_${scheme})
           define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd --nproc_dir 1,2,1 --scheme ${scheme})
