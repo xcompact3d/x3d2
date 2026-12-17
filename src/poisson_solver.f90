@@ -61,7 +61,8 @@ program x3d2_poisson_solver
    ! real(dp) :: l2_err = 0.0_dp
    character(len=9) :: bc_x_name, bc_y_name, bc_z_name
    character(len=9) :: BC_x(2), BC_y(2), BC_z(2)
-   character(len=8) :: deriv1_scheme, deriv2_scheme, interpl_scheme, stagder_scheme
+   character(len=8) :: deriv1_scheme, deriv2_scheme, &
+                       interpl_scheme, stagder_scheme
    integer :: repeat_count, irep
    ! `t0` and `t1` hold raw `MPI_Wtime` readings in double precision.
    ! The code subtracts them in double precision.
@@ -102,7 +103,8 @@ program x3d2_poisson_solver
       interpl_scheme = "classic"
       stagder_scheme = "compact6"
    case default
-      call abort_run("Only second- and sixth-order Poisson solver schemes are available.", collective=.true.)
+      call abort_run('Only second- and sixth-order Poisson solver schemes are &
+              &available.', collective=.true.)
    end select
 
    call setup%init(mesh)
@@ -262,7 +264,8 @@ contains
       ! Every rank parses the same arguments, so all of them reach this call.
       call abort_run( &
         'Usage: x3d2_poisson_solver nx ny nz [bc_x bc_y bc_z] &
-        &[--repeat N] [--scheme <order>]  (bc in {periodic,dirichlet}, dirichlet dims odd)', &
+        &[--repeat N] [--scheme <order>]  (bc in {periodic,dirichlet}, &
+                &dirichlet dims odd)', &
         collective=.true.)
    end subroutine usage_error
 
@@ -336,7 +339,8 @@ contains
       ! It is also far above the double-precision rounding of the same mean.
       if (abs(global_mean) > &
           100.0_dp*epsilon(1.0_dp)*max(local_max, tiny(1.0_dp))) then
-         call log_warn('Right-hand side mean is '//str(global_mean, '(ES12.4)') &
+         call log_warn('Right-hand side mean is &
+                 &'//str(global_mean, '(ES12.4)') &
                        //'; the solver needs a zero-mean right-hand side for &
                        &these boundary conditions, and the mean component is &
                        &discarded.')
