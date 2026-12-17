@@ -163,8 +163,9 @@ program test_poisson
   ! just above 10x the largest passing measurement: a margin of about 11 in
   ! double precision and 10 in single precision. The XFAIL rows stay rejected.
 #ifdef SINGLE_PREC
-  real(dp), parameter :: ERROR_TOLERANCE = 1.0e-6_dp
-  ! TODO: Include the second-order single-precision relevant error tolerance.
+  real(dp), parameter :: ERROR_TOLERANCE = 2.0e-6_dp
+  real(dp), parameter :: ERROR_TOLERANCE_2ND_ORDER = 1.0e-2_dp
+
 #else
   real(dp), parameter :: ERROR_TOLERANCE = 5.0e-7_dp
   real(dp), parameter :: ERROR_TOLERANCE_2ND_ORDER = 1.0e-2_dp

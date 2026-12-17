@@ -56,8 +56,10 @@ program test_tridiag
   ! precision tol_hyper is below 1, so it rejects zero output (error 1) and a
   ! sign flip (error 2).
 #ifdef SINGLE_PREC
-  real(dp), parameter :: tol_1st_deriv = 5e-4_dp, tol_2nd_deriv = 2e-1_dp, tol_hypervisc = 5e-1_dp
- ! TODO: Implement second-order single-precision checks.
+  real(dp), parameter :: tol_1st_deriv = 5e-4_dp, tol_2nd_deriv = 2e-1_dp, tol_hyper = 5e-1_dp
+  real(dp), parameter :: tol_1st_deriv_2nd_order = 5e-5_dp, tol_2nd_deriv_2nd_order = 5e-3_dp, &
+                         tol_interp_2nd_order = 5e-5_dp
+
 #else
   real(dp), parameter :: tol_1st_deriv = 2e-10_dp, tol_2nd_deriv = 2e-10_dp, &
                          tol_hyper = 5e-9_dp
