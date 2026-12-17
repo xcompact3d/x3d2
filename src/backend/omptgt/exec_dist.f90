@@ -4,8 +4,11 @@ module m_omptgt_exec_dist
   !! and only the first n_groups groups are processed.
   use m_logger, only: abort_run
   use m_common, only: dp
+  use m_mesh_content, only: par_t
   use m_omptgt_common, only: SZ
+  use m_omptgt_dist_reduced, only: solve_reduced_exact_omptgt
   use m_omptgt_kernels_dist, only: der_univ_dist, der_univ_subs, &
+                                   der_univ_subs_exact, &
                                    der_penta_full, der_penta_periodic, &
                                    transeq_3fused_dist, transeq_3fused_subs
   use m_omptgt_sendrecv, only: sendrecv_fields, sendrecv_3fields
@@ -17,22 +20,27 @@ contains
 
   subroutine exec_dist_tds_compact( &
     du, u, u_recv_s, u_recv_e, du_send_s, du_send_e, du_recv_s, du_recv_e, &
-    tdsops, nproc, pprev, pnext, n_groups &
+    tdsops, par, dir, n_groups &
     )
+    !! Distributed compact solve along dir. The reduced system that couples
+    !! the ranks is solved with the neighbour-only 2x2 approximation, or
+    !! exactly on the device where tdsops%dist_exact asks for it (see
+    !! m_dist_reduced and m_omptgt_dist_reduced).
     implicit none
 
     ! du = d(u)
     real(dp), pointer, contiguous, dimension(:, :, :), intent(in) :: &
       du, u, u_recv_s, u_recv_e
-    ! Scratch for the 2x2 boundary systems
+    ! Scratch for the boundary systems
     real(dp), pointer, contiguous, dimension(:, :, :), intent(in) :: &
       du_send_s, du_send_e, du_recv_s, du_recv_e
     type(omptgt_tdsops_t), intent(in) :: tdsops
-    integer, intent(in) :: nproc, pprev, pnext, n_groups
+    type(par_t), intent(in) :: par
+    integer, intent(in) :: dir, n_groups
 
     integer :: n_data
 
-    n_data = SZ*1*n_groups
+    n_data = SZ*n_groups
 
     call der_univ_dist( &
       du, du_send_s, du_send_e, u, u_recv_s, u_recv_e, &
@@ -42,15 +50,27 @@ contains
       size(u, 2), n_groups &
       )
 
-    ! halo exchange for 2x2 systems
-    call sendrecv_fields(du_recv_s, du_recv_e, du_send_s, du_send_e, &
-                         n_data, nproc, pprev, pnext)
+    if (tdsops%dist_exact .and. par%nproc_dir(dir) > 1) then
+      call solve_reduced_exact_omptgt(du_recv_s, du_recv_e, du_send_s, &
+                                      du_send_e, tdsops, par, dir, n_groups)
 
-    call der_univ_subs( &
-      du, du_recv_s, du_recv_e, tdsops%n_tds, &
-      tdsops%dist_sa_dev, tdsops%dist_sc_dev, tdsops%stretch_dev, &
-      size(u, 2), n_groups &
-      )
+      call der_univ_subs_exact( &
+        du, du_recv_s, du_recv_e, tdsops%n_tds, &
+        tdsops%dist_sa_dev, tdsops%dist_sc_dev, tdsops%stretch_dev, &
+        size(u, 2), n_groups &
+        )
+    else
+      ! halo exchange for 2x2 systems
+      call sendrecv_fields(du_recv_s, du_recv_e, du_send_s, du_send_e, &
+                           n_data, par%nproc_dir(dir), par%pprev(dir), &
+                           par%pnext(dir))
+
+      call der_univ_subs( &
+        du, du_recv_s, du_recv_e, tdsops%n_tds, &
+        tdsops%dist_sa_dev, tdsops%dist_sc_dev, tdsops%stretch_dev, &
+        size(u, 2), n_groups &
+        )
+    end if
 
   end subroutine exec_dist_tds_compact
 

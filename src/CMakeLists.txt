@@ -12,6 +12,13 @@ set(SRC
   turbine/turbine_model.f90
   turbine/turbine_dummy.f90
   turbine/adm.f90
+  turbine/alm/alm_airfoil.f90
+  turbine/alm/alm_element.f90
+  turbine/alm/alm_controller.f90
+  turbine/alm/alm_turbine.f90
+  turbine/alm/alm_output.f90
+  turbine/alm/alm.f90
+  turbine/turbine_setup.f90
   case/base_case.f90
   case/abl.f90
   case/channel.f90
@@ -40,6 +47,7 @@ set(POISSONSRC
   mesh_content.f90
   mesh.f90
   ordering.f90
+  dist_reduced.f90
   tdsops.f90
   tdsops_setup.f90
   poisson_fft.f90
@@ -58,6 +66,7 @@ if (${ENABLE_BACKEND} STREQUAL "CUDA")
   list(APPEND POISSONSRC
     backend/cuda/allocator.f90
     backend/cuda/common.f90
+    backend/cuda/dist_reduced.f90
     backend/cuda/errors.f90
     backend/cuda/exec_dist.f90
     backend/cuda/exec_thom.f90
@@ -78,6 +87,7 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
     backend/omptgt/common.f90
     backend/omptgt/allocator.f90
     backend/omptgt/device_info.f90
+    backend/omptgt/dist_reduced.f90
     backend/omptgt/exec_dist.f90
     backend/omptgt/exec_thom.f90
     backend/omptgt/kernels/distributed.f90
@@ -173,11 +183,14 @@ if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU" OR
     # Flang assumes OpenMP 3.1, which rejects both `declare target` in a pure
     # procedure (4.5) and the `loop` construct (5.0) used by the sources.
     set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fopenmp-version=51")
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -ffast-math -funroll-loops -march=native")
+    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -funroll-loops -march=native")
     set(CMAKE_Fortran_FLAGS_DEBUG "-g -Wall -Wno-ambiguous-structure-constructor -Werror")
   else()
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -ffast-math -funroll-loops -floop-optimize -march=native")
+    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -funroll-loops -floop-optimize -march=native")
     set(CMAKE_Fortran_FLAGS_DEBUG "-g -Og -Wall -Wpedantic -Werror -Wimplicit-interface -Wimplicit-procedure -Wno-unused-dummy-argument")
+  endif()
+  if(X3D2_FAST_MATH)
+    string(APPEND CMAKE_Fortran_FLAGS_RELEASE " -ffast-math")
   endif()
 elseif(${CMAKE_Fortran_COMPILER_ID} STREQUAL "IntelLLVM" OR
        ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Intel")
@@ -189,7 +202,7 @@ elseif(${CMAKE_Fortran_COMPILER_ID} STREQUAL "IntelLLVM" OR
   # uninit is deliberately absent: ifx implements it with MemorySanitizer,
   # which needs the whole program instrumented and fails to link otherwise.
   set(CMAKE_Fortran_FLAGS "-fpp -stand f18")
-  set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -xHost -fp-model=fast")
+  set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -xHost")
   set(CMAKE_Fortran_FLAGS_DEBUG "-g -O0 -traceback -check bounds,pointers -warn all,nounused")
 elseif(${CMAKE_Fortran_COMPILER_ID} STREQUAL "NVHPC" OR
        ${CMAKE_Fortran_COMPILER_ID} STREQUAL "PGI")
@@ -248,6 +261,11 @@ if (${ENABLE_BACKEND} STREQUAL "CUDA")
       ${CMAKE_CURRENT_BINARY_DIR}/modules/x3d2_memcheck)
     target_link_libraries(x3d2_memcheck PRIVATE x3d2_backends x3d2)
     target_compile_options(x3d2_memcheck PRIVATE "-DCUDA")
+
+    # NVML tells x3d2-memcheck when another process changes its memory on the
+    # card, so the --build CHECK is skipped then.
+    find_package(CUDAToolkit REQUIRED)
+    target_link_libraries(x3d2_memcheck PRIVATE CUDA::nvml)
 
     add_executable(x3d2-memcheck memcheck.f90)
     target_link_libraries(x3d2-memcheck PRIVATE x3d2_memcheck)

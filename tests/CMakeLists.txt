@@ -282,12 +282,30 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 function(define_regression_case_test case_name input_file golden_file np backend)
   # Trailing arguments are passed through to the comparator (e.g. --ceiling).
-  set(extra_args "${ARGN}")
+  # Files or directories listed after COPY_FILES are copied from
+  # tests/regression into the work directory each time the test runs, not at
+  # configure time (e.g. an IBM mask).
+  cmake_parse_arguments(PARSE_ARGV 5 ARG "" "" "COPY_FILES")
+  set(extra_args "${ARG_UNPARSED_ARGUMENTS}")
   string(REPLACE ";" " " extra_args_str "${extra_args}")
 
   set(test_name regression_${case_name}_${backend}_${np})
   set(work_dir ${CMAKE_CURRENT_BINARY_DIR}/regression/${test_name})
   file(MAKE_DIRECTORY ${work_dir})
+  # Stage the copied files in front of the run, so each run starts from a
+  # fresh copy and a removed or added file cannot go stale.
+  set(stage_cmd "")
+  foreach(copy_file IN LISTS ARG_COPY_FILES)
+    set(copy_path ${CMAKE_CURRENT_SOURCE_DIR}/regression/${copy_file})
+    get_filename_component(copy_name ${copy_file} NAME)
+    if(IS_DIRECTORY ${copy_path})
+      string(APPEND stage_cmd
+        "${CMAKE_COMMAND} -E remove_directory ${work_dir}/${copy_name} && "
+        "${CMAKE_COMMAND} -E copy_directory ${copy_path} ${work_dir}/${copy_name} && ")
+    else()
+      string(APPEND stage_cmd "${CMAKE_COMMAND} -E copy ${copy_path} ${work_dir}/ && ")
+    endif()
+  endforeach()
   set(comparator ${CMAKE_CURRENT_SOURCE_DIR}/regression/compare_monitoring.py)
   set(input ${CMAKE_CURRENT_SOURCE_DIR}/regression/${input_file})
   set(golden ${CMAKE_CURRENT_SOURCE_DIR}/regression/${golden_file})
@@ -306,7 +324,7 @@ function(define_regression_case_test case_name input_file golden_file np backend
   add_test(
     NAME ${test_name}
     COMMAND sh -c
-      "${launcher} $<TARGET_FILE:xcompact> ${input} && \
+      "${stage_cmd}${launcher} $<TARGET_FILE:xcompact> ${input} && \
        ${Python3_EXECUTABLE} ${comparator} golden \
        --produced monitoring.csv --golden ${golden} ${extra_args_str}"
     WORKING_DIRECTORY ${work_dir})
@@ -332,6 +350,7 @@ define_test(unit/test_output_scalars.f90 ${serial} omp)
 define_test(unit/test_les.f90 ${serial} omp)
 define_test(unit/test_abl_diagnostics.f90 ${serial} omp)
 define_test(unit/test_memcheck_stretched_y.f90 ${serial} omp)
+define_test(unit/test_memcheck_mirror_010.f90 ${serial} omp)
 define_test(unit/test_gpu_io_staging.f90 ${serial} omp)
 define_test(unit/test_logger.f90 ${serial} omp)
 # A serial build sets np to 1, which would register the same test twice.
@@ -379,6 +398,7 @@ unset(X3D2_TEST_NAME_SUFFIX)
 if(WITH_ADIOS2)
   define_test(unit/test_adios2_mixed_precision.f90 ${serial} omp)
   define_test(unit/test_adm_checkpoint.f90 ${serial} omp)
+  define_test(unit/test_snapshot_append.f90 ${np} omp)
 endif()
 
 # Backend tests. Every test below is written against base_backend_t through
@@ -404,14 +424,29 @@ function(define_backend_tests backend)
   define_test(unit/test_reordering.f90 ${serial} ${backend})
   define_test(unit/test_vecadd.f90 ${serial} ${backend})
   define_test(unit/test_setget_field.f90 ${serial} ${backend})
+  define_test(unit/test_set_field_face_data.f90 ${serial} ${backend})
   define_test(unit/test_kinetic_energy.f90 ${np} ${backend})
+  # The y direction is split over the ranks, so 1 and 2 ranks are both run.
+  define_test(unit/test_channel_bulk_velocity.f90 1 ${backend})
+  define_test(unit/test_channel_bulk_velocity.f90 2 ${backend})
   define_test(unit/test_snapshot_species_fields.f90 ${serial} ${backend})
   define_test(unit/test_scalar_product.f90 ${np} ${backend})
   define_test(unit/test_sum_intox.f90 ${np} ${backend})
   define_test(unit/test_boundary_planes.f90 ${serial} ${backend})
+  # z split over two ranks: a Z_FACE belongs to one rank only
+  define_test(unit/test_boundary_planes.f90 2 ${backend})
   define_test(unit/test_abl_seed.f90 ${serial} ${backend})
+  # Two ranks in z must draw different noise.
+  define_test(unit/test_channel_noise.f90 ${serial} ${backend})
+  define_test(unit/test_channel_noise.f90 2 ${backend})
+  # The spanwise shift is local on one rank and crosses ranks on several.
+  define_test(unit/test_abl_fringe.f90 ${serial} ${backend})
+  if(NOT np EQUAL serial)
+    define_test(unit/test_abl_fringe.f90 ${np} ${backend})
+  endif()
   define_test(unit/test_precorrect_walls.f90 ${serial} ${backend})
   define_test(unit/test_adm.f90 ${serial} ${backend})
+  define_test(unit/test_alm.f90 ${np} ${backend})
   if(is_omp AND NOT np EQUAL serial)
     # Reordering is checked both without and with a decomposition.
     define_test(unit/test_reordering.f90 ${np} ${backend})
@@ -437,9 +472,37 @@ function(define_backend_tests backend)
   unset(X3D2_TEST_NAME_SUFFIX)
   define_verification_test(verification/test_penta.f90 ${np} ${backend})
   define_verification_test(verification/test_transeq.f90 ${np} ${backend})
+  # The Laplacian on a stretched mesh decomposed in x: one rank, and several
+  # ranks to exercise the distributed solve. The CUDA runs share the GPUs of
+  # the node, so they use two ranks. The omp_tgt runs use the rank count of
+  # the other omp_tgt tests.
+  define_verification_test(verification/test_laplacian_stretched.f90 ${serial} ${backend})
+  if((is_omp OR ${backend} STREQUAL omp_tgt) AND NOT np EQUAL serial)
+    define_verification_test(verification/test_laplacian_stretched.f90 ${np} ${backend})
+  elseif(${backend} STREQUAL cuda)
+    define_verification_test(verification/test_laplacian_stretched.f90 2 ${backend})
+  endif()
   define_verification_test(verification/test_les_field.f90 ${serial} ${backend})
+  # The curl of a uniform flow, with and without a decomposition in z.
+  foreach(bc 000 110 111)
+    set(X3D2_TEST_NAME_SUFFIX _${bc})
+    define_verification_test(verification/test_curl_uniform.f90 ${serial} ${backend} ${bc})
+    define_verification_test(verification/test_curl_uniform.f90 2 ${backend} ${bc})
+  endforeach()
+  unset(X3D2_TEST_NAME_SUFFIX)
   define_verification_test(verification/test_thom.f90 ${serial} ${backend})
   define_verification_test(verification/test_filter.f90 ${serial} ${backend})
+  # The filter along a decomposed direction must match the undecomposed one.
+  foreach(mode periodic walls)
+    set(X3D2_TEST_NAME_SUFFIX _${mode})
+    define_verification_test(verification/test_filter_decomposed.f90 ${np}
+                             ${backend} ${mode})
+    # Enough points per rank that each solves only a window of ranks
+    set(X3D2_TEST_NAME_SUFFIX _${mode}_window)
+    define_verification_test(verification/test_filter_decomposed.f90 ${np}
+                             ${backend} ${mode} window)
+  endforeach()
+  unset(X3D2_TEST_NAME_SUFFIX)
 
   # The FFT Poisson solvers (2DECOMP&FFT on CPU, cuFFTMp on CUDA) are not at
   # feature parity, so the CUDA FFT test and the Poisson BC tests keep the rank
@@ -451,26 +514,83 @@ function(define_backend_tests backend)
     define_verification_test(verification/test_fft.f90 1 ${backend})
   endif()
   if((is_omp AND WITH_2DECOMPFFT) OR ${backend} STREQUAL cuda)
-    foreach(bc ppp pdp dpp ddp)
-      # For each set of boundary conditions, test the correctness of the second-, and sixth-order Poisson solvers.
-      # TODO: Implementation for the tenth-order pentadiagonal scheme.
-      foreach(scheme 2 6)
-        set(X3D2_TEST_NAME_SUFFIX _${bc}_${scheme})
-        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --scheme ${scheme})
-      endforeach()
+    foreach(bc ppp pdp dpp ddp ddd pdp_odd dpp_odd ddp_odd ddd_odd)
+        # For each set of boundary conditions, test the correctness of the second-, and sixth-order Poisson solvers.
+        # TODO: Implementation for the tenth-order pentadiagonal scheme.
+        foreach(scheme 2 6)
+            set(X3D2_TEST_NAME_SUFFIX _${bc}_${scheme})
+            define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --scheme ${scheme})
+        endforeach()
     endforeach()
-    # Validated 2 rank runs of the same test: the suffix keeps their names apart
-    foreach(scheme 2 6)
-      set(X3D2_TEST_NAME_SUFFIX _dpp_${scheme})
-      if(is_omp)
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --nproc_dir 1,2,1 --scheme ${scheme})
-        set(X3D2_TEST_NAME_SUFFIX _pdp_${scheme})
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --scheme ${scheme})
-      else()
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --scheme ${scheme})
+    # Stretching in y is specific to the pdp (010) solver. The CUDA backend
+    # registers every stretching, the OpenMP backend only top-bottom. On 2
+    # ranks only top-bottom is supported, the other stretchings stop at the
+    # abort of the solver.
+    if(${backend} STREQUAL cuda)
+      foreach(stretch bottom centred top-bottom)
+        set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
+        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch})
+      endforeach()
+      set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
+      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom)
+      if(WITH_MPI)
+        foreach(stretch bottom centred)
+          set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch}_abort)
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
+          set_tests_properties(
+            test_poisson_bc_${backend}_2_pdp_${stretch}_abort PROPERTIES
+            PASS_REGULAR_EXPRESSION "supports only top-bottom y stretching"
+            FAIL_REGULAR_EXPRESSION "must never be reached"
+            TIMEOUT 60)
+        endforeach()
       endif()
-      set(X3D2_TEST_NAME_SUFFIX _ddp_${scheme})
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddp --scheme ${scheme})
+      # The other BC codes stop at the abort of the solver
+      foreach(bc ppp dpp ddp)
+        set(X3D2_TEST_NAME_SUFFIX _${bc}_centred_abort)
+        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --stretch centred)
+        set_tests_properties(
+          test_poisson_bc_${backend}_1_${bc}_centred_abort PROPERTIES
+          PASS_REGULAR_EXPRESSION "supports stretching in y-direction only"
+          FAIL_REGULAR_EXPRESSION "must never be reached"
+          TIMEOUT 60)
+      endforeach()
+    elseif(is_omp)
+      set(X3D2_TEST_NAME_SUFFIX _pdp_top-bottom)
+      define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch top-bottom --scheme ${scheme})
+      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch top-bottom --scheme ${scheme})
+    endif()
+    # Validated 2 rank runs of the same test: the suffix keeps their names apart
+    foreach (scheme 2 6)
+        set(X3D2_TEST_NAME_SUFFIX _dpp_${scheme})
+        if(is_omp)
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --nproc_dir 1,2,1 --scheme ${scheme})
+          # Splitting z (p_col > 1) sends the 100 case through the paired branch
+          # of fft_postprocess_100_omp, which the y split above does not reach
+          set(X3D2_TEST_NAME_SUFFIX _dpp_zsplit_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --nproc_dir 1,1,2 --scheme ${scheme})
+          set(X3D2_TEST_NAME_SUFFIX _pdp_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --scheme ${scheme})
+        else()
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --scheme ${scheme})
+          set(X3D2_TEST_NAME_SUFFIX _pdp_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --scheme ${scheme})
+        endif()
+        set(X3D2_TEST_NAME_SUFFIX _ddp_${scheme})
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddp --scheme ${scheme})
+        if(is_omp)
+          # Splitting y (p_row > 1) moves the y fold of the 110 case into the FFT
+          # transposes, which the z split above does not reach
+          set(X3D2_TEST_NAME_SUFFIX _ddp_ysplit_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddp --nproc_dir 1,2,1 --scheme ${scheme})
+        endif()
+        # The 111 case folds z where it is whole: the z-pencil of the cell-dims
+        # decomposition (OpenMP) or the cuFFTMp Y-slab (CUDA) once z is split
+        set(X3D2_TEST_NAME_SUFFIX _ddd_${scheme})
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd)
+        if(is_omp)
+          set(X3D2_TEST_NAME_SUFFIX _ddd_ysplit_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd --nproc_dir 1,2,1 --scheme ${scheme})
+        endif()
     endforeach()
     # The backend's factory must stop on a BC code it has no case type for
     set(X3D2_TEST_NAME_SUFFIX _unsupported_bc)
@@ -493,6 +613,33 @@ function(define_backend_tests backend)
     define_test(unit/test_adios2_read_write.f90 ${np} ${backend})
     define_test(unit/test_io_session.f90 ${np} ${backend})
     define_test(unit/test_ab_checkpoint.f90 ${serial} ${backend})
+    # ibm_t reads the mask onto the right points, and stops on a mask of the
+    # wrong shape. ctest checks the output of the second one, not its exit
+    # code: MPI_Abort's depends on the launcher.
+    define_test(unit/test_ibm_mask_read.f90 ${np} ${backend})
+    set(X3D2_TEST_NAME_SUFFIX _mismatch)
+    define_test(unit/test_ibm_mask_read.f90 ${np} ${backend} mismatch)
+    set_tests_properties(test_ibm_mask_read_${backend}_${np}_mismatch
+      PROPERTIES
+      PASS_REGULAR_EXPRESSION "ERROR: IBM mask in test_ibm_mask_read_.* is .* but the mesh has"
+      FAIL_REGULAR_EXPRESSION "must never be reached"
+      TIMEOUT 60)
+    unset(X3D2_TEST_NAME_SUFFIX)
+    # Each test writes <test name>.bp. The mismatch run stops before it can
+    # delete it, so a cleanup fixture does, after either run, without a shell.
+    foreach(ibm_test test_ibm_mask_read_${backend}_${np}
+                     test_ibm_mask_read_${backend}_${np}_mismatch)
+      if(TEST ${ibm_test})
+        add_test(NAME ${ibm_test}_cleanup
+          COMMAND ${CMAKE_COMMAND} -E remove_directory
+                  ${CMAKE_CURRENT_BINARY_DIR}/${ibm_test}.bp)
+        set_tests_properties(${ibm_test}_cleanup PROPERTIES
+          FIXTURES_CLEANUP ${ibm_test}_mask
+          LABELS "unit;${backend}")
+        set_tests_properties(${ibm_test} PROPERTIES
+          FIXTURES_REQUIRED ${ibm_test}_mask)
+      endif()
+    endforeach()
   endif()
   if(WITH_ADIOS2 AND (is_omp OR ${backend} STREQUAL cuda))
     # Writes on one rank layout and reads back on another: needs exactly 4.
@@ -531,16 +678,32 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)
   # working test run). TGV/generic/channel are the three example inputs
   # that build unattended - cylinder needs an external IBM mask file not
   # in the repo, foil is not tracked here.
+  # <name>_accuracy: a strict copy of the test <name>, for a run by hand on an
+  # exclusive GPU. It has the label memcheck-accuracy only, so CI's
+  # -L "unit|verification" does not select it, and no SKIP_REGULAR_EXPRESSION:
+  # a skipped CHECK on a shared card fails it.
+  function(add_memcheck_accuracy_test name cmd)
+    get_test_property(${name} PASS_REGULAR_EXPRESSION pass_regex)
+    get_test_property(${name} FAIL_REGULAR_EXPRESSION fail_regex)
+    add_test(NAME ${name}_accuracy COMMAND sh -c "${cmd}")
+    set_tests_properties(${name}_accuracy PROPERTIES
+      LABELS "memcheck-accuracy"
+      PASS_REGULAR_EXPRESSION "${pass_regex}"
+      FAIL_REGULAR_EXPRESSION "${fail_regex}")
+  endfunction()
+
   function(define_memcheck_test case mode)
     set(name memcheck_${mode}_${case})
     set(input ${CMAKE_SOURCE_DIR}/examples/${case}/input.x3d)
-    add_test(NAME ${name} COMMAND sh -c
-      "mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck ${input} --${mode}")
+    set(cmd "mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck ${input} --${mode}")
+    add_test(NAME ${name} COMMAND sh -c "${cmd}")
     set_tests_properties(${name} PROPERTIES LABELS "verification;cuda")
     if(${mode} STREQUAL build)
       set_tests_properties(${name} PROPERTIES
         PASS_REGULAR_EXPRESSION "CHECK num_gpus=1: .* - OK"
-        FAIL_REGULAR_EXPRESSION "WARNING: peak_fields_lookup|MISMATCH")
+        FAIL_REGULAR_EXPRESSION "WARNING: peak_fields_lookup|MISMATCH"
+        SKIP_REGULAR_EXPRESSION "CHECK skipped:")
+      add_memcheck_accuracy_test(${name} "${cmd}")
     else()
       set_tests_properties(${name} PROPERTIES
         PASS_REGULAR_EXPRESSION "Requested nproc_dir gives num_gpus=")
@@ -554,11 +717,14 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)
   # Every mode measures the CUDA context and the NVSHMEM heap on the GPU in
   # use, with the small-grid probe in the main process, and prints both on
   # one line. --static needs nothing else from the GPU.
-  add_test(NAME memcheck_static_TGV_calibration COMMAND sh -c
-    "mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck ${CMAKE_SOURCE_DIR}/examples/TGV/input.x3d --static")
+  set(calibration_cmd "mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck ${CMAKE_SOURCE_DIR}/examples/TGV/input.x3d --static")
+  add_test(NAME memcheck_static_TGV_calibration COMMAND sh -c "${calibration_cmd}")
   set_tests_properties(memcheck_static_TGV_calibration PROPERTIES
     LABELS "verification;cuda"
-    PASS_REGULAR_EXPRESSION "Calibration on this GPU: CUDA context [0-9.]+ GiB, NVSHMEM heap [0-9.]+ GiB\\.")
+    PASS_REGULAR_EXPRESSION "Calibration on this GPU: CUDA context [0-9.]+ GiB, NVSHMEM heap [0-9.]+ GiB\\."
+    FAIL_REGULAR_EXPRESSION "MISMATCH"
+    SKIP_REGULAR_EXPRESSION "CHECK skipped:")
+  add_memcheck_accuracy_test(memcheck_static_TGV_calibration "${calibration_cmd}")
 
   # Hiding every GPU from the process (CUDA_VISIBLE_DEVICES=) must be caught
   # cleanly by the device checks in memcheck.f90's main program, not crash.
@@ -611,19 +777,24 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)
       set(pass_regex "${name}_OK")
       set(snippet "${ARGV2}")
     endif()
-    add_test(NAME ${name} COMMAND sh -c
-      "d=$(mktemp -d); \
+    set(cmd "d=$(mktemp -d); \
        sed '${sed_expr}' ${base} > $d/input.x3d; \
-       if cmp -s ${base} $d/input.x3d; then echo SED_NOOP; fi; \
+       if cmp -s ${base} $d/input.x3d; then echo SED_NOOP; rm -rf $d; exit 1; fi; \
        mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck \
          $d/input.x3d ${mode_flag} > $d/build.log 2>&1; \
        rc=$?; cat $d/build.log; \
        ${snippet}; \
        rm -rf $d")
+    add_test(NAME ${name} COMMAND sh -c "${cmd}")
     set_tests_properties(${name} PROPERTIES
       LABELS "verification;cuda"
       PASS_REGULAR_EXPRESSION "${pass_regex}"
       FAIL_REGULAR_EXPRESSION "SED_NOOP|WARNING: peak_fields_lookup|MISMATCH")
+    # Only the tests with the default CHECK regex have a strict copy.
+    if(ARGC LESS 3)
+      set_tests_properties(${name} PROPERTIES SKIP_REGULAR_EXPRESSION "CHECK skipped:")
+      add_memcheck_accuracy_test(${name} "${cmd}")
+    endif()
   endfunction()
   define_memcheck_build_edit_test(memcheck_build_TGV_rk4
     "s/^time_intg *=.*/time_intg = \"RK4\"/")
@@ -637,7 +808,7 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)
   # and in --static, with the same exit code. TGV's z=256 divides by 16.
   define_memcheck_build_edit_test(memcheck_build_ng16_matches_static
     "s/^nproc_dir *=.*/nproc_dir = 1, 1, 16/"
-    "mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck $d/input.x3d --static > $d/static.log 2>&1; rc_s=$?; v_s=$(sed -n 's/^Requested nproc_dir gives num_gpus=16: .* - //p' $d/static.log); v_i=$(sed -n 's/^Requested nproc_dir gives num_gpus=16: .* - //p' $d/build.log); v_r=$(sed -n 's/^ *16 |.*| //p' $d/build.log); if test x$v_s != x && test x$v_s = x$v_i && test x$v_s = x$v_r && test $rc_s -eq $rc; then echo memcheck_build_ng16_matches_static_OK; fi")
+    "mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck $d/input.x3d --static > $d/static.log 2>&1; rc_s=$?; v_s=$(sed -n 's/^Requested nproc_dir gives num_gpus=16: .* - //p' $d/static.log); v_i=$(sed -n 's/^Requested nproc_dir gives num_gpus=16: .* - //p' $d/build.log); v_r=$(sed -n 's/^ *16 |.*| //p' $d/build.log); if test x$v_r = x && grep -q '^CHECK skipped:' $d/build.log; then v_r=$v_i; fi; if test x$v_s != x && test x$v_s = x$v_i && test x$v_s = x$v_r && test $rc_s -eq $rc; then echo memcheck_build_ng16_matches_static_OK; fi")
 
   # A requested nproc_dir that splits x must stay UNSUPPORTED after the real
   # build: exit code 2, never the FITS of the 1 GPU measurement.
@@ -676,17 +847,20 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)
 
   # A relative input path works: the real build re-reads argument 1 as the
   # input file, and the CHECK line stays OK.
-  add_test(NAME memcheck_build_relative_input COMMAND sh -c
-    "tmp=$(mktemp -d) && \
+  set(relative_input_cmd "tmp=$(mktemp -d) && \
      cp ${CMAKE_SOURCE_DIR}/examples/TGV/input.x3d \"$tmp/input.x3d\" && \
      cd \"$tmp\" && \
      mpirun --oversubscribe -np 1 ${PROJECT_BINARY_DIR}/bin/x3d2-memcheck \
        input.x3d --build; \
      rm -rf \"$tmp\"")
+  add_test(NAME memcheck_build_relative_input COMMAND sh -c
+    "${relative_input_cmd}")
   set_tests_properties(memcheck_build_relative_input PROPERTIES
     LABELS "verification;cuda"
     PASS_REGULAR_EXPRESSION "CHECK num_gpus=1: .* - OK"
-    FAIL_REGULAR_EXPRESSION "MISMATCH")
+    FAIL_REGULAR_EXPRESSION "MISMATCH"
+    SKIP_REGULAR_EXPRESSION "CHECK skipped:")
+  add_memcheck_accuracy_test(memcheck_build_relative_input "${relative_input_cmd}")
 
   # A real --build run writes no file in the working directory: the case
   # build writes no monitoring.csv. The directory holds only the input and
@@ -710,6 +884,10 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)
   # memory and the workspace size without allocating the workspace.
   define_verification_test(verification/test_fft_query_only.f90 1 cuda)
   target_link_libraries(test_fft_query_only_cuda_1 PRIVATE x3d2_memcheck)
+
+  # The 010 terms of the memcheck estimate, through its caller at 2 GPUs.
+  define_test(unit/test_memcheck_estimate_010.f90 1 cuda)
+  target_link_libraries(test_memcheck_estimate_010_cuda_1 PRIVATE x3d2_memcheck)
 
   # GPU-aware ADIOS2 device writes hold one extra unpadded local field on the
   # device while a snapshot/checkpoint field is packed (src/io/adios2/io.f90);
@@ -742,6 +920,16 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA" AND WITH_MPI)
       PASS_REGULAR_EXPRESSION "MiB/GPU at num_gpus=1 \\(write mode auto, "
       FAIL_REGULAR_EXPRESSION "write mode bogus")
   endif()
+
+  # gpu_churn allocates and frees device memory in a loop. Run it by hand
+  # beside x3d2-memcheck --build to check that the CHECK line is skipped on a
+  # shared card. It is not registered as a test.
+  add_executable(gpu_churn memcheck/gpu_churn.f90)
+  target_compile_options(gpu_churn PRIVATE "-cuda")
+  target_link_options(gpu_churn PRIVATE "-cuda")
+  set_target_properties(gpu_churn PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin"
+    Fortran_MODULE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/modules/gpu_churn")
 endif()
 
 # Regression smoke test: fast full-solver TGV vs golden monitoring.csv.
@@ -759,33 +947,63 @@ endif()
 # because it sets what the suite can detect. The golden is double precision for
 # both. The single-precision tolerances leave roughly an order of magnitude or
 # more above the largest observed cross-build differences while retaining useful
-# regression sensitivity. If a CI compiler drifts past these, the failure prints
-# the observed |diff| so the tolerance can be revisited empirically.
+# regression sensitivity. Measured with gfortran 13.3 (Debug), the worst
+# columns are smoke kinetic_energy at 7.6e-7 and nightly enstrophy at 8.4e-6
+# relative, which grows over the run, so the nightly case cannot share the smoke
+# rtol. The ceilings sit 7-30x above the observed div_u. If a CI compiler drifts
+# past these, the failure prints the observed |diff| so the tolerance can be
+# revisited empirically.
 if(SINGLE_PREC)
   set(_smoke_cmp_args --rtol 1e-5
       --ceiling div_u_max=1e-4 --ceiling div_u_mean=1e-5)
   set(_nightly_cmp_args --rtol 1e-4
       --ceiling div_u_max=1e-4 --ceiling div_u_mean=1e-5)
   # The channel's enstrophy drifts up to 3.6e-5 from the double precision
-  # golden over its 50 noisy steps, past the smoke rtol.
+  # golden over its 50 steps from non-zero initial noise, past the smoke rtol.
   set(_channel_cmp_args --rtol 1e-4
-      --ceiling div_u_max=1e-4 --ceiling div_u_mean=1e-5)
+      --ceiling div_u_max=1e-4 --ceiling div_u_mean=1e-5
+      --ceiling-skip-initial)
+  set(_cylinder_cmp_args --rtol 1e-5
+      --ceiling div_u_max=5e-5 --ceiling div_u_mean=3e-6)
 else()
   set(_smoke_cmp_args --rtol 1e-10
       --ceiling div_u_max=1e-8 --ceiling div_u_mean=1e-9)
   set(_nightly_cmp_args --rtol 1e-10
       --ceiling div_u_max=1e-12 --ceiling div_u_mean=1e-13)
-  set(_channel_cmp_args ${_smoke_cmp_args})
+  set(_channel_cmp_args ${_smoke_cmp_args} --ceiling-skip-initial)
+  set(_cylinder_cmp_args --rtol 1e-10
+      --ceiling div_u_max=3e-6 --ceiling div_u_mean=1e-6)
 endif()
+# The cylinder cases hold a solid body with the immersed boundary method,
+# which leaves a divergence near the body that is not round-off. The largest
+# observed values over the 30 steps, across the 100, 110 and 111 cases, are
+# div_u_max 2.3e-7 and div_u_mean 4.6e-8 in double precision, and 4.0e-6 and
+# 2.4e-7 in single precision. The ceilings sit 12 to 22 times above these, so
+# they still catch a solver that stops enforcing the constraint.
 
 if(WITH_2DECOMPFFT AND _cpu_omp_backend)
   define_regression_case_test(tgv_smoke tgv_smoke.x3d tgv_smoke_golden_omp.csv 2 omp
     ${_smoke_cmp_args})
+  # The cylinder cases read their shared IBM mask from the work directory
+  # through ADIOS2, one case per FFT Poisson case type with non-periodic x.
+  if(WITH_ADIOS2)
+    foreach(bc 100 110 111)
+      define_regression_case_test(cylinder_${bc}_smoke cylinder_${bc}_smoke.x3d
+        cylinder_${bc}_smoke_golden_omp.csv 1 omp ${_cylinder_cmp_args}
+        COPY_FILES ibm_cylinder.bp)
+    endforeach()
+  endif()
+  # The OpenMP backend runs only top-bottom y stretching in the FFT solver, so
+  # only the top-bottom channel case is registered for it. Its golden is blessed
+  # from a double precision gfortran build.
+  define_regression_case_test(channel_smoke channel_smoke.x3d
+    channel_smoke_golden_omp.csv 1 omp ${_channel_cmp_args})
 endif()
 
 # CUDA regression cases. The channel cases run the 010 FFT Poisson solver with
-# a stretched y grid, one case per stretching operator. Only the CUDA backend
-# supports y stretching in the FFT solver, and only on one rank. Their goldens
+# a stretched y grid, one case per stretching operator. The CUDA backend
+# supports every y stretching in the FFT solver, and on more than one rank only
+# top-bottom stretching. The channel cases run on one rank. Their goldens
 # are blessed from a double precision NVHPC build, and a single precision
 # build checks against them too.
 if(${ENABLE_BACKEND} STREQUAL "CUDA")
@@ -797,6 +1015,15 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA")
     channel_smoke_golden_cuda.csv 1 cuda ${_channel_cmp_args})
   define_regression_case_test(channel_bottom_smoke channel_bottom_smoke.x3d
     channel_bottom_smoke_golden_cuda.csv 1 cuda ${_channel_cmp_args})
+  # The cylinder cases read their shared IBM mask from the work directory
+  # through ADIOS2, one case per FFT Poisson case type with non-periodic x.
+  if(WITH_ADIOS2)
+    foreach(bc 100 110 111)
+      define_regression_case_test(cylinder_${bc}_smoke cylinder_${bc}_smoke.x3d
+        cylinder_${bc}_smoke_golden_cuda.csv 1 cuda ${_cylinder_cmp_args}
+        COPY_FILES ibm_cylinder.bp)
+    endforeach()
+  endif()
 endif()
 
 # The driver has its backend fixed at compile time, so register it as OMP only
@@ -813,6 +1040,7 @@ endif()
 unset(_smoke_cmp_args)
 unset(_nightly_cmp_args)
 unset(_channel_cmp_args)
+unset(_cylinder_cmp_args)
 unset(_cpu_omp_backend)
 
 set(EXECUTABLE_OUTPUT_PATH "bin")

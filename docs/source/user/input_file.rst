@@ -102,6 +102,33 @@ scales almost untouched. It is set in the ``solver_params`` namelist block.
 
   **Default:** ``0.49``
 
+Immersed Boundary
+~~~~~~~~~~~~~~~~~
+
+Solid bodies are imposed with a mask ``ep1`` read from an ADIOS2 file: ``1``
+in the fluid, ``0`` in the solid. It is set in the ``solver_params`` namelist
+block.
+
+.. code-block:: fortran
+
+   &solver_params
+     ...
+     ibm_on = .true.
+     ibm_file = 'cylinder.bp'
+   /
+
+``ibm_on``
+  Enables the immersed boundary method.
+
+  **Default:** ``.false.``
+
+``ibm_file``
+  ADIOS2 file holding the mask. ``ep1`` is sampled on the mesh vertices, so
+  its size must equal ``dims_global``; the run stops with an error if it does
+  not. Regenerate the mask whenever the grid changes.
+
+  **Default:** ``'ibm.bp'``
+
 Atmospheric Boundary Layer Parameters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -141,6 +168,9 @@ are set in the ``abl_nml`` namelist block.
      mass_conserve = .false.
      u_bulk = 0.0
      damping = .false.
+     shifted_periodic = .false.
+     concurrent_precursor = .false.
+     precursor_length = 0.0
      profile_start_iter = -1
      profile_file = 'abl_profile.csv'
    /
@@ -200,6 +230,59 @@ the run is a successor driven by precursor inflow planes (see below).
 
   **Default:** ``.false.``
 
+``shifted_periodic``
+  Incompact3d's ``ishiftedper``, for a periodic-x precursor. At the start of
+  every substep the velocity over the last third of the domain is blended
+  towards the flow a third of the domain upstream, shifted spanwise by
+  :math:`L_z/8`, so streaks do not lock onto the periodic box. The blending
+  weight rises as :math:`\tfrac12\left(1-\cos\left(\tfrac{4\pi}{3}
+  (x - x_s)/d\right)\right)` from :math:`x_s = 5L_x/9` and is one over the
+  last quarter of :math:`d = L_x/9`, measured on the upstream copy.
+  Requires periodic x, an undecomposed x direction and at least 8 z points.
+  With ``concurrent_precursor`` the fringe is sized from
+  ``precursor_length`` instead of :math:`L_x` (see below).
+
+  **Default:** ``.false.``
+
+``concurrent_precursor``
+  Incompact3d's ``iconcprec``. The periodic-x domain holds a precursor region
+  :math:`x < L_p`, with :math:`L_p` = ``precursor_length``, and a successor
+  region behind it, where turbines can be placed. At the start of every
+  substep the end of the domain is blended towards the flow at the end of
+  the precursor region, so the flow re-entering the precursor through the
+  periodic boundary carries no wakes. The blending weight is the
+  ``shifted_periodic`` ramp with :math:`L_x` replaced by :math:`3L_p/2`, so
+  it rises from :math:`x_s = 5L_p/6` over :math:`d = L_p/6`; the band
+  :math:`[x_s, L_p)` is blended into the last :math:`L_p/6` of the domain.
+  With ``shifted_periodic`` as well, the precursor region gets its own
+  shifted periodic fringe over its last third (:math:`L_x` replaced by
+  :math:`L_p`), and the end of the domain is blended towards the
+  spanwise-shifted band :math:`[5L_p/9, 2L_p/3)`.
+
+  Requires ``mass_conserve``. The floor and the lid are impermeable, so the
+  flow rate through every x plane is the same: under a fixed driving force,
+  drag in the successor region would slow the precursor too. Holding the
+  flow rate keeps the precursor region equivalent to a standalone periodic
+  boundary layer with the same bulk velocity. The driving terms stay uniform
+  in x. A force that varies only in x differs from its mean over x by the
+  gradient of a periodic potential, which the pressure absorbs, so confining
+  it to the precursor region would only weaken it everywhere. The
+  ``damping`` layer, which acts on the flow itself, is applied in the
+  precursor region only, so the successor flow is not relaxed towards the
+  reference profile.
+
+  Requires periodic x and an undecomposed x direction, and the blended band
+  must lie in the successor region, which holds for :math:`L_p` up to about
+  :math:`6L_x/7` (:math:`9L_x/10` with ``shifted_periodic``).
+
+  **Default:** ``.false.``
+
+``precursor_length``
+  Length :math:`L_p` of the precursor region for ``concurrent_precursor``
+  (Incompact3d ``pdl``), in m. Must be positive and less than :math:`L_x`.
+
+  **Default:** ``0.0``
+
 Physical parameters
 ^^^^^^^^^^^^^^^^^^^
 
@@ -240,9 +323,10 @@ replaces the SGS shear stress on the first grid plane above the wall, so the
 wall flux passes through the same operator as the SGS stress in the interior.
 
 ``dsampling``
-  Sampling height :math:`h` in grid spacings above the floor,
-  rounded to the nearest grid plane. The sample must lie inside the domain and
-  above ``z0``.
+  Sampling height :math:`h` in grid spacings above the floor, at least one.
+  A non-integer value is interpolated linearly between the two grid planes
+  around :math:`h`, as in Incompact3d. The sample must lie inside the domain
+  and above ``z0``.
 
   **Default:** ``3.0``
 
@@ -459,6 +543,32 @@ All files must hold the same number of planes at the same spacing.
 Set ``start_iter`` in the precursor after its turbulence has developed, so the
 planes carry turbulence rather than the decaying initial noise.
 
+Turbines in the boundary layer
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+An ``abl`` run can carry wind turbines, typically a successor driven by a
+precursor's inflow (Incompact3d ``iturbine`` with an ABL ``itype``). They are
+set in the same ``wind_turbine_nml`` block as for the ``wind_turbine`` case,
+with its turbine keys only (``iturbine``, ``iturboutput``, ``adm_coords``,
+``rho_air`` and ``T_relax``; see `Wind Turbine Parameters`_). The block is
+optional here: without it the run has no turbines. Only ``iturbine = 0`` or
+``2`` (actuator disc) is supported, and the uniform-inflow keys
+(``init_noise``, ``inlet_noise``, ``bc_start_*``) must not be set, since the
+ABL takes its inflow from ``abl_nml`` and ``inflow_nml``.
+
+.. code-block:: fortran
+
+   &wind_turbine_nml
+     iturbine = 2
+     iturboutput = 250
+     adm_coords = 'adm.ad'
+     rho_air = 1.2
+     T_relax = 1.1291
+   /
+
+The disc statistics start at ``initstat`` of ``stats_params``, as in the
+``wind_turbine`` case.
+
 Checkpoint Parameters
 ~~~~~~~~~~~~~~~~~~~~~
 
@@ -492,7 +602,7 @@ These parameters are specified in the ``checkpoint_params`` namelist block in th
 ``checkpoint_prefix``: String prefix for checkpoint filenames. Each checkpoint will be named as ``<checkpoint_prefix>_XXXXXX.bp`` where ``XXXXXX`` is the timestep number.
   **Default:** ``"checkpoint"``
 
-``snapshot_prefix``: String prefix for visualisation snapshot filenames. Each snapshot will be named as ``<snapshot_prefix>_XXXXXX.bp``.
+``snapshot_prefix``: String prefix for the visualisation snapshot file. All snapshots are written as steps of one file, ``<snapshot_prefix>.bp``.
   **Default:** ``"snapshot"``
 
 ``snapshot_sp``: Boolean flag to save visualisation snapshots in single precision (float) instead of double precision (double). This reduces file size but may lose some precision.
@@ -512,7 +622,7 @@ These parameters are specified in the ``checkpoint_params`` namelist block in th
   When both ``'vorticity'`` and ``'qcriterion'`` are requested, the velocity gradient tensor is computed only once.
   **Default:** (empty — only velocity is written)
 
-``restart_from_checkpoint``: Boolean flag to restart the simulation from a checkpoint file.
+``restart_from_checkpoint``: Boolean flag to restart the simulation from a checkpoint file. A restart appends to ``<snapshot_prefix>.bp``, keeping the steps up to the restart time and dropping later ones. If ``output_stride`` or ``output_fields`` changed, the kept steps are moved to ``<snapshot_prefix>_to_XXXXXX.bp``, where ``XXXXXX`` is the restart timestep, and a new ``<snapshot_prefix>.bp`` is started, so that each file can be opened in ParaView.
   **Default:** ``false``
 
 ``restart_file``: Path to the checkpoint file for restarting the simulation. Required when ``restart_from_checkpoint`` is ``true``.
@@ -586,8 +696,8 @@ Wind Turbine Parameters
 
 The wind turbine parameters configure the ``wind_turbine`` flow case: a uniform
 inflow / convective outflow domain with an optional turbine forcing model.
-These parameters are specified in the ``wind_turbine_nml`` namelist block and are
-only read when ``flow_case_name = 'wind_turbine'``.
+These parameters are specified in the ``wind_turbine_nml`` namelist block. The
+``abl`` case reads its turbine keys too (see `Turbines in the boundary layer`_).
 
 .. code-block:: fortran
 
@@ -616,18 +726,24 @@ only read when ``flow_case_name = 'wind_turbine'``.
 ``iturbine``: Selects the turbine forcing model.
 
   - ``0`` — no turbine forcing.
-  - ``1`` — actuator line model. Not yet implemented: selecting it runs the case with no turbine forcing (equivalent to ``0``).
+  - ``1`` — actuator line model (ALM); see below.
   - ``2`` — actuator disc model (ADM); see below.
 
   **Default:** ``0``
 
-``iturboutput``: Frequency (in timesteps) at which turbine diagnostics are written. Set to ``0`` to disable.
+``iturboutput``: Frequency (in timesteps) at which turbine diagnostics are written, independently of ``n_output``. Set to ``0`` to disable.
   **Default:** ``1``
 
 ``adm_coords``: Path to the actuator-disc coordinates file (``.ad``) read when ``iturbine = 2``. See `Actuator disc file`_.
   **Default:** ``""`` (empty)
 
-``rho_air``: Air density used in the ADM thrust and power diagnostics. The projected momentum force is divided by ``rho_air`` so it is a true acceleration; with ``rho_air = 1`` this matches the Incompact3d convention.
+``alm_turbines``: List of turbine files (``.turb``) read when ``iturbine = 1``, one per turbine. See `Actuator Line Model (ALM)`_.
+  **Default:** none
+
+``eps_factor``: Width of the ALM Gaussian smearing kernel in units of the cell size :math:`(\Delta x\Delta y\Delta z)^{1/3}`.
+  **Default:** ``2``
+
+``rho_air``: Air density used in the turbine thrust and power diagnostics. The projected momentum force is divided by ``rho_air`` so it is a true acceleration; with ``rho_air = 1`` this matches the Incompact3d convention.
   **Default:** ``1``
 
 ``T_relax``: Time constant of the ADM first-order low-pass filter applied to the disc-averaged velocity. A negative value disables the filter (the instantaneous disc velocity is used).
@@ -673,3 +789,50 @@ at most one disc, and the run stops at start-up if the smearing kernels of two
 discs overlap; this only happens for discs closer than about one rotor
 diameter.
 
+Actuator Line Model (ALM)
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+When ``iturbine = 1``, each blade (and optionally the tower) of every turbine
+is a line of actuator elements, ported from Incompact3d's actuator line model.
+Once per time step the velocity is interpolated trilinearly at every element
+centre :math:`\mathbf{x}_s`, the element force :math:`\mathbf{F}_s` follows
+from the static airfoil polars, and the forces are projected onto the grid as
+
+.. math::
+
+   \mathbf{f}(\mathbf{x}) = -\frac{1}{\rho_\text{air}} \sum_s
+   \frac{\mathbf{F}_s}{\epsilon^3 \pi^{3/2}}
+   \exp\left(-\frac{|\mathbf{x}-\mathbf{x}_s|^2}{\epsilon^2}\right),
+   \qquad \epsilon = \texttt{eps\_factor}\,(\Delta x\Delta y\Delta z)^{1/3},
+
+truncated at :math:`10\epsilon`. The rotors then advance by one step. As in
+Incompact3d, the same force field is added at every substage of the step. Only
+uniform grids are supported.
+
+The input files use the Incompact3d formats, so existing turbine set-ups can be
+reused unchanged:
+
+- ``.turb``: a ``&TurbineSpecs`` namelist with the rotor origin, blade count,
+  blade geometry file, airfoil files (``numfoil``, ``afname``), operating mode
+  and tower options.
+- ``.al``: blade or tower geometry: the length, the spanwise axis, the number
+  of stations, then one row per station of ``r/R  c/R  pitch[deg]  t/c``.
+- ``.air``: airfoil polars: thickness ratio, zero-lift angle and camber flag,
+  then one ``AOA CL CD CM25`` table per Reynolds number spanning
+  -180 to 180 degrees.
+
+Supported options: horizontal-axis rotors (``TypeFlag = 1``), clockwise or
+counterclockwise rotation, constant rotation (``OperFlag = 1``), the NREL 5 MW
+torque and pitch controller (``OperFlag = 2``), rotation from an upstream
+velocity probe (``OperFlag = 4``), the tower model, and Glauert or Shen et al.
+tip/root corrections (``EndEffectsFlag = 1, 2``). ``OperFlag = 1`` and ``4``
+need a positive ``uref``: it sets the initial rotor speed ``uref*tsr/R``,
+which with ``OperFlag = 4`` the upstream probe then updates. The list
+controller, dynamic stall, added mass, random-walk forcing, aeroelasticity and
+standalone actuator lines are not ported yet; selecting them stops the run.
+
+Rotor performance (revolutions, angular velocity, controller state, upstream
+velocity, thrust, torque, power, :math:`C_T`, :math:`C_P` and running means) is
+written to ``<turbine name>.perf``, and the element loads of each blade and
+tower to ``<line name>.load``, every ``iturboutput`` steps. The rotor and
+controller state is saved to and restored from checkpoints.

@@ -2,6 +2,8 @@ module m_tdsops
   use m_common, only: dp, pi, VERT, CELL, &
                       BC_PERIODIC, BC_NEUMANN, BC_DIRICHLET
   use m_logger, only: log_warn, abort_run, str
+  use m_dist_reduced, only: reduced_lu_t, factorise_reduced
+  use m_mesh_content, only: par_t
 
   implicit none
 
@@ -33,6 +35,7 @@ module m_tdsops
     real(dp) :: beta = 0._dp !! LHS 2nd off-diagonal (pentadiag LHS only)
     real(dp) :: beta_lhs_s = 0._dp !! j=1 backward-sub beta (0/2β Neumann, β otherwise)
     logical :: periodic
+    logical :: has_stretch_correct = .false. !! .true. if any stretch_correct /= 0
     logical :: pentadiag = .false. !! .true. for pentadiagonal LHS schemes
     !! Solve with the serial Thomas algorithm instead of the distributed one.
     !! The distributed solver truncates a neighbour's influence at the
@@ -42,6 +45,14 @@ module m_tdsops
     !! serial along the line, so this is only valid when the direction is not
     !! decomposed.
     logical :: prefer_thomas = .false.
+    !! Where the direction is decomposed, solve the reduced system of the
+    !! distributed solver exactly instead (m_dist_reduced) rather than with
+    !! the neighbour-only approximation. It costs a gather along the
+    !! direction, so it is kept for the operators that need it. Set it with
+    !! set_dist_exact, which also factorises the reduced system.
+    logical :: dist_exact = .false.
+    !> Factorisation of the reduced system, made by set_dist_exact
+    type(reduced_lu_t) :: reduced
     integer :: n_tds !! Tridiagonal system size
     integer :: n_rhs !! Right-hand-side builder size
     integer :: move = 0 !! move between vertices and cell centres
@@ -49,6 +60,7 @@ module m_tdsops
   contains
     procedure :: deriv_1st, deriv_2nd, interpl_mid, stagder_1st, lowpass
     procedure :: preprocess_dist, preprocess_penta_dist, preprocess_thom
+    procedure :: set_dist_exact
   end type tdsops_t
 
   interface tdsops_t
@@ -174,6 +186,7 @@ contains
     else
       tdsops%stretch_correct(:) = 0._dp
     end if
+    tdsops%has_stretch_correct = any(tdsops%stretch_correct /= 0._dp)
 
     tdsops%periodic = bc_start == BC_PERIODIC .and. bc_end == BC_PERIODIC
 
@@ -205,8 +218,11 @@ contains
 
     ! For pentadiag schemes, dist_sa holds the l2 (sub-2) LU factor, not the
     ! distributed-algorithm reduction coefficient. Skip the distributed-solver
-    ! health check in that case.
-    if (.not. tdsops%pentadiag .and. tdsops%dist_sa(n_tds) > tol) then
+    ! health check in that case. The filter is skipped too: it is solved with
+    ! Thomas unless its direction is decomposed, which only the caller knows,
+    ! so tdsops_setup reports its truncation there.
+    if (.not. tdsops%pentadiag .and. operation /= 'filter' &
+        .and. tdsops%dist_sa(n_tds) > tol) then
       ! The subdomain size can differ between ranks, so each reports its own.
       call log_warn('There are '//str(n_tds)//' points in a subdomain, ' &
                     //'it may be too few! The entry the distributed solver ' &
@@ -1418,6 +1434,25 @@ contains
     self%dist_sc(:) = 0._dp
 
   end subroutine preprocess_penta_dist
+
+  subroutine set_dist_exact(self, par, dir)
+    !! Solve the reduced system of the distributed solver exactly along the
+    !! decomposed direction dir, and factorise it for that. Collective over
+    !! the ranks along dir.
+    implicit none
+
+    class(tdsops_t), intent(inout) :: self
+    type(par_t), intent(in) :: par
+    integer, intent(in) :: dir
+
+    integer :: n
+
+    n = self%n_tds
+    call factorise_reduced(self%reduced, self%dist_sa(1), self%dist_sc(1), &
+                           self%dist_sa(n), self%dist_sc(n), par, dir)
+    self%dist_exact = .true.
+
+  end subroutine set_dist_exact
 
 end module m_tdsops
 

@@ -25,7 +25,8 @@ module m_io_backend
   implicit none
 
   private
-  public :: allocate_io_reader, allocate_io_writer
+  public :: allocate_io_reader, allocate_io_writer, count_steps_up_to
+  public :: read_string_attribute
   public :: get_default_backend, IO_BACKEND_DUMMY, IO_BACKEND_ADIOS2
 
   logical, save :: write_warning_shown = .false.
@@ -52,6 +53,7 @@ module m_io_backend
     procedure :: read_data_integer => read_data_integer_dummy
     procedure :: read_data_real => read_data_real_dummy
     procedure :: read_data_array_3d => read_data_array_3d_dummy
+    procedure :: read_shape_3d => read_shape_3d_dummy
   end type io_dummy_reader_t
 
   type, extends(io_writer_t) :: io_dummy_writer_t
@@ -186,6 +188,16 @@ contains
     call report_read_error(variable_name)
   end subroutine read_data_array_3d_dummy
 
+  subroutine read_shape_3d_dummy(self, variable_name, shape_dims, file_handle)
+    class(io_dummy_reader_t), intent(inout) :: self
+    character(len=*), intent(in) :: variable_name
+    integer(i8), intent(out) :: shape_dims(3)
+    class(io_file_t), intent(inout) :: file_handle
+
+    shape_dims = 0_i8
+    call report_read_error(variable_name)
+  end subroutine read_shape_3d_dummy
+
   subroutine reader_finalise_dummy(self)
     class(io_dummy_reader_t), intent(inout) :: self
     ! silently finalise
@@ -199,11 +211,14 @@ contains
     self%initialised = .true.
   end subroutine writer_init_dummy
 
-  function writer_open_dummy(self, filename, mode, comm) result(file_handle)
+  function writer_open_dummy( &
+    self, filename, mode, comm, append_after_steps &
+    ) result(file_handle)
     class(io_dummy_writer_t), intent(inout) :: self
     character(len=*), intent(in) :: filename
     integer, intent(in) :: mode
     integer, intent(in) :: comm
+    integer, intent(in), optional :: append_after_steps
     class(io_file_t), allocatable :: file_handle
 
     ! Show warning for write operations (once)
@@ -221,6 +236,25 @@ contains
       file_handle%is_open = .false.
     end select
   end function writer_open_dummy
+
+  function count_steps_up_to(filename, variable_name, limit, comm) result(n)
+    !! No file can be read without ADIOS2, so there are no steps to keep
+    character(len=*), intent(in) :: filename, variable_name
+    real(dp), intent(in) :: limit
+    integer, intent(in) :: comm
+    integer :: n
+
+    n = 0
+  end function count_steps_up_to
+
+  function read_string_attribute(filename, attribute_name, comm) result(value)
+    !! No file can be read without ADIOS2, so there is no attribute
+    character(len=*), intent(in) :: filename, attribute_name
+    integer, intent(in) :: comm
+    character(len=:), allocatable :: value
+
+    value = ''
+  end function read_string_attribute
 
   subroutine write_data_i8_dummy(self, variable_name, value, file_handle)
     class(io_dummy_writer_t), intent(inout) :: self

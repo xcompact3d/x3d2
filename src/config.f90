@@ -1,5 +1,6 @@
 module m_config
   !! Contains all the namelist configurations used in x3d2
+  use iso_fortran_env, only: iostat_end
   use m_common
   use m_logger, only: log_warn, abort_run
 
@@ -11,6 +12,9 @@ module m_config
   !! input file. Some entries, such as ``species``, can expand to multiple
   !! written snapshot fields.
   integer, parameter :: MAX_OUTPUT_FIELDS = 10
+
+  !! Maximum number of actuator-line turbine files in wind_turbine_nml
+  integer, parameter :: max_alm_turbines = 100
 
   type, abstract :: base_config_t
     !! All config types have a method read to initialise their data
@@ -32,6 +36,7 @@ module m_config
   type, extends(base_config_t) :: solver_config_t
     real(dp) :: Re, dt
     logical :: ibm_on
+    character(len=256) :: ibm_file !! IBM mask file, read when ibm_on
     real(dp), dimension(:), allocatable :: pr_species
     integer :: n_iters, n_output, n_species
     logical :: lowmem_transeq, lowmem_fft
@@ -86,6 +91,12 @@ module m_config
     character(len=256) :: adm_coords = '' !! actuator-disc (.ad) coords file
     real(dp) :: rho_air = 1._dp      !! air density used in thrust/power
     real(dp) :: T_relax = -1._dp     !! ADM velocity-filter time; < 0 disables
+    !! actuator-line turbine (.turb) files, one per turbine
+    character(len=256), allocatable :: alm_turbines(:)
+    real(dp) :: eps_factor = 2._dp   !! ALM kernel width in cell sizes
+    !> When false, a missing wind_turbine_nml keeps the defaults (no
+    !> turbines), for a case that carries turbines optionally (the ABL)
+    logical :: required = .true.
   contains
     procedure :: read => read_wind_turbine_nml
   end type wind_turbine_config_t
@@ -108,6 +119,13 @@ module m_config
     logical :: coriolis = .false.
     logical :: mass_conserve = .false.
     logical :: damping = .false.
+    !> Blend the outlet towards a spanwise-shifted copy of the flow
+    !> (Incompact3d ishiftedper); periodic x only
+    logical :: shifted_periodic = .false.
+    !> Precursor region x < precursor_length with the outlet blended back
+    !> into it (Incompact3d iconcprec); periodic x and mass_conserve only
+    logical :: concurrent_precursor = .false.
+    real(dp) :: precursor_length = 0._dp !! Incompact3d pdl
   contains
     procedure :: read => read_abl_nml
   end type abl_config_t
@@ -227,6 +245,7 @@ contains
 
     real(dp) :: Re, dt
     logical :: ibm_on = .false.
+    character(len=256) :: ibm_file = 'ibm.bp'
     real(dp), dimension(n_species_max) :: pr_species = 1._dp
     integer :: n_iters, n_output, n_species = 0
     !> triggers the low memory implementations
@@ -254,7 +273,7 @@ contains
       spatial_filter, filter_alpha, &
       n_species, pr_species, lowmem_transeq, lowmem_fft, &
       time_intg, der1st_scheme, der2nd_scheme, interpl_scheme, &
-      stagder_scheme, ibm_on, c_nu, nu0_nu
+      stagder_scheme, ibm_on, ibm_file, c_nu, nu0_nu
 
     if (present(nml_file) .and. present(nml_string)) then
       call abort_run('Reading solver config failed! Provide only a file name &
@@ -277,6 +296,7 @@ contains
     self%spatial_filter = spatial_filter
     self%filter_alpha = filter_alpha
     self%ibm_on = ibm_on
+    self%ibm_file = ibm_file
     self%n_species = n_species
     if (n_species > 0) self%pr_species = pr_species(1:n_species)
     self%lowmem_transeq = lowmem_transeq
@@ -436,7 +456,8 @@ contains
     character(*), optional, intent(in) :: nml_file
     character(*), optional, intent(in) :: nml_string
 
-    integer :: unit
+    integer :: unit, ierr
+    character(len=256) :: msg
 
     real(dp) :: init_noise(3) = 0._dp
     real(dp) :: inlet_noise(3) = 0._dp
@@ -448,18 +469,30 @@ contains
     character(len=256) :: adm_coords = ''
     real(dp) :: rho_air = 1._dp
     real(dp) :: T_relax = -1._dp
+    character(len=256) :: alm_turbines(max_alm_turbines) = ''
+    real(dp) :: eps_factor = 2._dp
 
     namelist /wind_turbine_nml/ init_noise, inlet_noise, bc_start_u, &
       bc_start_v, bc_start_w, iturbine, iturboutput, adm_coords, &
-      rho_air, T_relax
+      rho_air, T_relax, alm_turbines, eps_factor
 
     if (present(nml_file) .and. present(nml_string)) then
       call abort_run('Reading wind_turbine config failed! Provide only a file &
                      &name or source, not both.', collective=.true.)
     else if (present(nml_file)) then
       open (newunit=unit, file=nml_file)
-      read (unit, nml=wind_turbine_nml)
+      read (unit, nml=wind_turbine_nml, iostat=ierr, iomsg=msg)
       close (unit)
+      ! An end of file means the namelist is absent, unless its group is in
+      ! the file and only the closing / is missing
+      if (ierr == iostat_end .and. .not. self%required) then
+        if (nml_group_in_file(nml_file, 'wind_turbine_nml')) &
+          call abort_run('Reading wind_turbine_nml failed: the file ends &
+                         &before its closing /.', collective=.true.)
+      else if (ierr /= 0) then
+        call abort_run('Reading wind_turbine_nml failed: '//trim(msg), &
+                       collective=.true.)
+      end if
     else if (present(nml_string)) then
       read (nml_string, nml=wind_turbine_nml)
     else
@@ -478,6 +511,15 @@ contains
     self%adm_coords = adm_coords
     self%rho_air = rho_air
     self%T_relax = T_relax
+    self%alm_turbines = pack(alm_turbines, len_trim(alm_turbines) > 0)
+    self%eps_factor = eps_factor
+
+    if (self%iturboutput < 0) &
+      call abort_run('wind_turbine_nml: iturboutput must be non-negative.', &
+                     collective=.true.)
+    if (self%iturbine == 2 .and. len_trim(self%adm_coords) == 0) &
+      call abort_run('wind_turbine_nml: iturbine = 2 needs adm_coords.', &
+                     collective=.true.)
 
   end subroutine read_wind_turbine_nml
 
@@ -490,16 +532,18 @@ contains
 
     integer :: unit
 
-    real(dp) :: z0, u_star, delta, kappa, dsampling
+    real(dp) :: z0, u_star, delta, kappa, dsampling, precursor_length
     real(dp) :: u_geo(3), coriolis_freq, init_noise(3), u_bulk
     integer :: profile_start_iter, seed
     character(len=256) :: profile_file
     logical :: pressure_gradient, coriolis, mass_conserve, damping
+    logical :: shifted_periodic, concurrent_precursor
 
     namelist /abl_nml/ z0, u_star, delta, kappa, dsampling, &
       u_geo, coriolis_freq, &
       init_noise, seed, u_bulk, profile_start_iter, profile_file, &
-      pressure_gradient, coriolis, mass_conserve, damping
+      pressure_gradient, coriolis, mass_conserve, damping, shifted_periodic, &
+      concurrent_precursor, precursor_length
 
     ! Defaults
     z0 = 0.1_dp
@@ -518,6 +562,9 @@ contains
     coriolis = .false.
     mass_conserve = .false.
     damping = .false.
+    shifted_periodic = .false.
+    concurrent_precursor = .false.
+    precursor_length = 0._dp
 
     if (present(nml_file) .and. present(nml_string)) then
       call abort_run('Reading ABL config failed! Provide only a file name or &
@@ -549,6 +596,9 @@ contains
     self%coriolis = coriolis
     self%mass_conserve = mass_conserve
     self%damping = damping
+    self%shifted_periodic = shifted_periodic
+    self%concurrent_precursor = concurrent_precursor
+    self%precursor_length = precursor_length
 
     call validate_abl_config(self)
 
@@ -571,6 +621,18 @@ contains
                      collective=.true.)
     if (config%seed < 0) &
       call abort_run('ABL config error: seed must not be negative.', &
+                     collective=.true.)
+
+    ! The upper bound, the domain length, is checked by configure_fringe
+    if (config%concurrent_precursor .and. config%precursor_length <= 0._dp) &
+      call abort_run('ABL config error: concurrent_precursor needs a &
+                     &positive precursor_length.', collective=.true.)
+    ! The flow rate through every x plane is the same, so under a fixed
+    ! force drag in the successor region would slow the precursor too
+    if (config%concurrent_precursor .and. .not. config%mass_conserve) &
+      call abort_run('ABL config error: concurrent_precursor requires &
+                     &mass_conserve, which keeps the precursor flow rate &
+                     &independent of the successor region.', &
                      collective=.true.)
 
     if (config%profile_start_iter < -1) &
@@ -779,5 +841,36 @@ contains
     active = has_output_field(checkpoint_cfg, name) .and. &
              checkpoint_cfg%snapshot_freq > 0
   end function output_field_active
+
+  logical function nml_group_in_file(nml_file, group) result(found)
+    !! Whether a line of the file opens the namelist group (&group, in any
+    !! case), so an optional namelist that is present but unterminated can be
+    !! told apart from an absent one.
+    character(*), intent(in) :: nml_file
+    character(*), intent(in) :: group
+
+    character(len=1024) :: line
+    integer :: unit, ios, i, c, n
+
+    found = .false.
+    n = len(group) + 1
+    open (newunit=unit, file=nml_file, status='old', action='read', &
+          iostat=ios)
+    if (ios /= 0) return
+    do
+      read (unit, '(a)', iostat=ios) line
+      if (ios /= 0) exit
+      line = adjustl(line)
+      do i = 1, n
+        c = iachar(line(i:i))
+        if (c >= iachar('A') .and. c <= iachar('Z')) &
+          line(i:i) = achar(c + 32)
+      end do
+      ! A blank after the name, so a longer group name does not match
+      found = line(1:n) == '&'//group .and. line(n + 1:n + 1) == ' '
+      if (found) exit
+    end do
+    close (unit)
+  end function nml_group_in_file
 
 end module m_config
