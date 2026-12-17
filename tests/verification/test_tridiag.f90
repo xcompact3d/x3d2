@@ -56,14 +56,17 @@ program test_tridiag
   ! precision tol_hyper is below 1, so it rejects zero output (error 1) and a
   ! sign flip (error 2).
 #ifdef SINGLE_PREC
-  real(dp), parameter :: tol_1st_deriv = 5e-4_dp, tol_2nd_deriv = 2e-1_dp, tol_hyper = 5e-1_dp
-  real(dp), parameter :: tol_1st_deriv_2nd_order = 5e-5_dp, tol_2nd_deriv_2nd_order = 5e-3_dp, &
+  real(dp), parameter :: tol_1st_deriv = 5e-4_dp, tol_2nd_deriv = 2e-1_dp, &
+                         tol_hyper = 5e-1_dp
+  real(dp), parameter :: tol_1st_deriv_2nd_order = 5e-5_dp, &
+                         tol_2nd_deriv_2nd_order = 5e-3_dp, &
                          tol_interp_2nd_order = 5e-5_dp
 
 #else
   real(dp), parameter :: tol_1st_deriv = 2e-10_dp, tol_2nd_deriv = 2e-10_dp, &
                          tol_hyper = 5e-9_dp
-  real(dp), parameter :: tol_1st_deriv_2nd_order = 7.5e-6_dp, tol_2nd_deriv_2nd_order = 5.0e-6_dp, &
+  real(dp), parameter :: tol_1st_deriv_2nd_order = 7.5e-6_dp, &
+                         tol_2nd_deriv_2nd_order = 5.0e-6_dp, &
                          tol_interp_2nd_order = 1.2e-6_dp
 #endif
 
@@ -144,7 +147,8 @@ program test_tridiag
 
   ! ===========================================================================
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, operation='second-deriv', &
+  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, &
+                            operation='second-deriv', &
                             scheme='compact6', &
                             bc_start=BC_PERIODIC, bc_end=BC_PERIODIC)
   call run_case(sin_0_2pi_per, n, n, sin_0_2pi_per, 1, tol_2nd_deriv, &
@@ -152,7 +156,8 @@ program test_tridiag
 
   ! ===========================================================================
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, operation='first-deriv', &
+  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, &
+                            operation='first-deriv', &
                             scheme='compact6', &
                             bc_start=BC_PERIODIC, bc_end=BC_PERIODIC)
   call run_case(sin_0_2pi_per, n, n, cos_0_2pi_per, -1, tol_1st_deriv, &
@@ -180,7 +185,8 @@ program test_tridiag
 
   ! stag-interpolate v2p requires an even, cos-type function
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, operation='interpolate', &
+  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, &
+                            operation='interpolate', &
                             scheme='classic', &
                             bc_start=bc_start, bc_end=bc_end, from_to='v2p')
   call run_case(cos_0_pi, n, n_loc, cos_0_pi_stag, -1, tol_1st_deriv, &
@@ -188,7 +194,8 @@ program test_tridiag
 
   ! stag-interpolate p2v requires an even, cos-type function
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n, dx_pi, operation='interpolate', &
+  call backend%alloc_tdsops(ops(icase)%op, n, dx_pi, &
+                            operation='interpolate', &
                             scheme='classic', &
                             bc_start=bc_start, bc_end=bc_end, from_to='p2v')
   call run_case(cos_0_pi_stag, n_loc, n, cos_0_pi, -1, tol_1st_deriv, &
@@ -196,7 +203,8 @@ program test_tridiag
 
   ! stag-derivative v2p requires an odd, sin-type function
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, operation='stag-deriv', &
+  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, &
+                            operation='stag-deriv', &
                             scheme='compact6', &
                             bc_start=bc_start, bc_end=bc_end, from_to='v2p')
   call run_case(sin_0_pi, n, n_loc, cos_0_pi_stag, -1, tol_1st_deriv, &
@@ -204,7 +212,8 @@ program test_tridiag
 
   ! stag-derivative p2v requires an even, cos-type function
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n, dx_pi, operation='stag-deriv', &
+  call backend%alloc_tdsops(ops(icase)%op, n, dx_pi, &
+                            operation='stag-deriv', &
                             scheme='compact6', &
                             bc_start=bc_start, bc_end=bc_end, from_to='p2v')
   call run_case(cos_0_pi_stag, n_loc, n, sin_0_pi, 1, tol_1st_deriv, &
@@ -225,18 +234,22 @@ program test_tridiag
   ! Identical tests are included for the compact2 and classic2 interpolation and derivative cases.
 
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, operation='second-deriv', &
+  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, &
+                            operation='second-deriv', &
                             scheme='compact2', &
                             bc_start=BC_PERIODIC, bc_end=BC_PERIODIC)
-  call run_case(sin_0_2pi_per, n, n, sin_0_2pi_per, 1, tol_2nd_deriv_2nd_order, &
+  call run_case(sin_0_2pi_per, n, n, sin_0_2pi_per, 1, &
+                tol_2nd_deriv_2nd_order, &
                 ' 2nd-order 2nd derivatives, periodic BCs')
 
   ! ===========================================================================
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, operation='first-deriv', &
+  call backend%alloc_tdsops(ops(icase)%op, n, dx_per, &
+                            operation='first-deriv', &
                             scheme='compact2', &
                             bc_start=BC_PERIODIC, bc_end=BC_PERIODIC)
-  call run_case(sin_0_2pi_per, n, n, cos_0_2pi_per, -1, tol_1st_deriv_2nd_order, &
+  call run_case(sin_0_2pi_per, n, n, cos_0_2pi_per, -1, &
+                tol_1st_deriv_2nd_order, &
                 '2nd-order 1st derivatives, periodic BCs')
 
   ! ===========================================================================
@@ -261,7 +274,8 @@ program test_tridiag
 
   ! stag-interpolate v2p requires an even, cos-type function
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, operation='interpolate', &
+  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, &
+                            operation='interpolate', &
                             scheme='classic2', &
                             bc_start=bc_start, bc_end=bc_end, from_to='v2p')
   call run_case(cos_0_pi, n, n_loc, cos_0_pi_stag, -1, tol_interp_2nd_order, &
@@ -277,10 +291,12 @@ program test_tridiag
 
   ! stag-derivative v2p requires an odd, sin-type function
   icase = icase + 1
-  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, operation='stag-deriv', &
+  call backend%alloc_tdsops(ops(icase)%op, n_loc, dx_pi, &
+                            operation='stag-deriv', &
                             scheme='compact2', &
                             bc_start=bc_start, bc_end=bc_end, from_to='v2p')
-  call run_case(sin_0_pi, n, n_loc, cos_0_pi_stag, -1, tol_1st_deriv_2nd_order, &
+  call run_case(sin_0_pi, n, n_loc, cos_0_pi_stag, -1, &
+                tol_1st_deriv_2nd_order, &
                 '2nd-order stag derivative "v2p"')
 
   ! stag-derivative p2v requires an even, cos-type function
@@ -288,9 +304,9 @@ program test_tridiag
   call backend%alloc_tdsops(ops(icase)%op, n, dx_pi, operation='stag-deriv', &
                             scheme='compact2', &
                             bc_start=bc_start, bc_end=bc_end, from_to='p2v')
-  call run_case(cos_0_pi_stag, n_loc, n, sin_0_pi, 1, tol_1st_deriv_2nd_order, &
+  call run_case(cos_0_pi_stag, n_loc, n, sin_0_pi, 1, &
+                tol_1st_deriv_2nd_order, &
                 '2nd-order stag derivative "p2v"')
-
 
   call allocator%release_block(u_field)
   call allocator%release_block(du_field)
@@ -299,7 +315,8 @@ program test_tridiag
 
 contains
 
-  subroutine run_case(input, n_in, n_out, expected, c, tolerance, label, damage)
+  subroutine run_case(input, n_in, n_out, expected, c, &
+                      tolerance, label, damage)
     !! Solve with the latest operator and check du + c*expected ~ 0 over the
     !! first n_out points.  Only the first n_in points of u are overwritten,
     !! which leaves the rest from the previous case as the original

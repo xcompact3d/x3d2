@@ -119,13 +119,24 @@ program test_poisson
 
   type :: poisson_deriv_case_t
     integer :: order
-    character(30) :: deriv1_scheme, deriv2_scheme, interpl_scheme, stagder_scheme
+    character(30) :: deriv1_scheme, deriv2_scheme, &
+                     interpl_scheme, stagder_scheme
   end type poisson_deriv_case_t
 
   type(poisson_deriv_case_t), parameter :: deriv_cases(*) = [ &
-    poisson_deriv_case_t(2, "compact2", "compact2", "classic2", "compact2"), &
-    poisson_deriv_case_t(6, "compact6", "compact6", "classic", "compact6") &
-    ]
+                                           poisson_deriv_case_t( &
+                                           2, &
+                                           "compact2", &
+                                           "compact2", &
+                                           "classic2", &
+                                           "compact2"), &
+                                           poisson_deriv_case_t( &
+                                           6, &
+                                           "compact6", &
+                                           "compact6", &
+                                           "classic", &
+                                           "compact6" &
+                                           )]
 
   ! One BC configuration: the grid and the BC of each direction (the same at
   ! both ends of a direction)
@@ -396,14 +407,14 @@ program test_poisson
     else if (trim(arg) == '--scheme') then
       ! --scheme <scheme> sets the derivative schemes that are employed for the Poisson solver: "second" = second, "sixth" = sixth.
       call get_command_argument(iarg + 1, arg)
-      read(arg, *) scheme
+      read (arg, *) scheme
       select case (scheme)
-        case (2)
-          deriv_cfg = deriv_cases(1)
-        case (6)
-          deriv_cfg = deriv_cases(2)
-        case default
-          error stop "Unexpected scheme selected."
+      case (2)
+        deriv_cfg = deriv_cases(1)
+      case (6)
+        deriv_cfg = deriv_cases(2)
+      case default
+        error stop "Unexpected scheme selected."
       end select
     end if
   end do
@@ -449,7 +460,7 @@ program test_poisson
       '  ======================================================='
     write (stderr, '(A)') ''
     write (stderr, '(A, I0)') &
-    'Poisson scheme order: ', scheme
+      'Poisson scheme order: ', scheme
     write (stderr, '(2X,A5,2X,A10,A4,A16,A16,2X,A6,2X,A8,2X,A)') &
       'BC', 'Type      ', '  n ', 'Poisson rel L2', &
       'DivGrad rel L2', 'Result', 'Expected', ''
@@ -655,12 +666,18 @@ contains
     ctx%xdirps%dir = DIR_X
     ctx%ydirps%dir = DIR_Y
     ctx%zdirps%dir = DIR_Z
-    call allocate_tdsops(ctx%xdirps, ctx%backend, ctx%mesh, deriv_cfg%deriv1_scheme, &
-    deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, deriv_cfg%stagder_scheme)
-    call allocate_tdsops(ctx%ydirps, ctx%backend, ctx%mesh, deriv_cfg%deriv1_scheme, &
-    deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, deriv_cfg%stagder_scheme)
-    call allocate_tdsops(ctx%zdirps, ctx%backend, ctx%mesh, deriv_cfg%deriv1_scheme, &
-    deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, deriv_cfg%stagder_scheme)
+    call allocate_tdsops(ctx%xdirps, ctx%backend, ctx%mesh, &
+                         deriv_cfg%deriv1_scheme, &
+                         deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, &
+                         deriv_cfg%stagder_scheme)
+    call allocate_tdsops(ctx%ydirps, ctx%backend, ctx%mesh, &
+                         deriv_cfg%deriv1_scheme, &
+                         deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, &
+                         deriv_cfg%stagder_scheme)
+    call allocate_tdsops(ctx%zdirps, ctx%backend, ctx%mesh, &
+                         deriv_cfg%deriv1_scheme, &
+                         deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, &
+                         deriv_cfg%stagder_scheme)
 
     ! Setup vector calculus and Poisson FFT directly
     ctx%vector_calculus = vector_calculus_t(ctx%backend)
@@ -1062,10 +1079,10 @@ contains
 
     res%roundtrip_err = roundtrip_error(ctx, ctx)
     select case (scheme)
-      case (2)
-        res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE_SECOND_ORDER)
-      case (6)
-        res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE)
+    case (2)
+      res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE_SECOND_ORDER)
+    case (6)
+      res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE)
     end select
 
     if (ctx%mesh%par%is_root()) then
@@ -1114,12 +1131,12 @@ contains
     ! Printed and not judged on a stretched mesh
     if (scheme == 6) then
       poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE) &
-              .or. (ctx%stretched &
-              .and. .not. ieee_is_nan(poisson_error_norm))
+                       .or. (ctx%stretched &
+                             .and. .not. ieee_is_nan(poisson_error_norm))
     else if (scheme == 2) then
       poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE_2ND_ORDER) &
-              .or. (ctx%stretched &
-                      .and. .not. ieee_is_nan(poisson_error_norm))
+                       .or. (ctx%stretched &
+                             .and. .not. ieee_is_nan(poisson_error_norm))
     else
       ! Raise error stop 2 if the scheme is unidentified.
       error stop 2
