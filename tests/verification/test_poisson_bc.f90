@@ -78,9 +78,9 @@ program test_poisson
   !!                                each stretched case to x3d2_<stretch>.dump
   !!                                (the format of the Incompact3d dumps)
   !! The stretched cases need the CUDA backend for BC code pdp, except
-  !! top-bottom stretching, which also runs with the OpenMP backend. Top-bottom
-  !! stretching runs on 1 or 2 ranks, centred and bottom need 1 rank on CUDA.
-  !! The other BC codes with stretching in y, and the centred and bottom cases
+  !! centred and top-bottom stretching, which also run with the OpenMP backend.
+  !! Centred and top-bottom stretching run on 1 or 2 ranks, bottom needs 1 rank
+  !! on CUDA. The other BC codes with stretching in y, and the bottom case
   !! on the OpenMP backend, end in the abort of the solver. On a stretched case
   !! Check 1 is printed and not judged, because cos(n*pi*y) is not an
   !! eigenfunction of the stretched discrete operator.
