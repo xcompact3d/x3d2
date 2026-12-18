@@ -180,7 +180,7 @@ contains
     ! inside NVSHMEM and kills this process. The query-only mode makes the
     ! same plans with auto-allocation off. It reports the workspace size and
     ! allocates nothing, so it cannot abort. The probe runs when the free
-    ! memory holds the plan memory, the workspace rounded up to 1 GiB, the
+    ! memory holds the plan memory, the workspace rounded up to 0.5 GiB, the
     ! xtdesc buffer rounded up to 0.5 GiB and a margin of 1 GiB. Measured on
     ! an A100 40 GB: the 1024^3 probe needs 28.3 GiB and runs, the 1280^3
     ! probe needs 42.78 GiB, 43.78 GiB with the margin, the card has 38.9 GiB

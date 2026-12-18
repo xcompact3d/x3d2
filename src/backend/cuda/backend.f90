@@ -9,7 +9,7 @@ module m_cuda_backend
   use m_base_backend, only: base_backend_t, source_index_boxes, &
                             check_point_fields, check_labelled_fields, &
                             abl_wall_upper_plane, shifted_z_source, &
-                            z_weight_line
+                            z_weight_line, transeq_slot
   use m_common, only: dp, sp, MPI_X3D2_DP, move_data_loc, get_rdr_from_dirs, &
                       RDR_X2Y, RDR_X2Z, RDR_Y2X, RDR_Y2Z, RDR_Z2X, RDR_Z2Y, &
                       RDR_C2X, RDR_C2Y, RDR_C2Z, RDR_X2C, RDR_Y2C, RDR_Z2C, &
@@ -81,6 +81,8 @@ module m_cuda_backend
     procedure :: transeq_y => transeq_y_cuda
     procedure :: transeq_z => transeq_z_cuda
     procedure :: transeq_species => transeq_species_cuda
+    procedure :: transeq_halo => transeq_halo_cuda
+    procedure :: transeq_component => transeq_component_cuda
     procedure :: tds_solve => tds_solve_cuda
     procedure :: thom_solve => thom_solve_cuda
     procedure :: stretch_correct_add => stretch_correct_add_cuda
@@ -384,6 +386,120 @@ contains
                                 self%zblocks, self%zthreads)
 
   end subroutine transeq_z_cuda
+
+  subroutine transeq_halo_cuda(self, f, comp, dirps)
+    !! Halo exchange of one velocity component, see transeq_halo_base.
+    implicit none
+
+    class(cuda_backend_t) :: self
+    class(field_t), intent(in) :: f
+    integer, intent(in) :: comp
+    type(dirps_t), intent(in) :: dirps
+
+    integer :: n, n_groups, dir
+    real(dp), device, pointer, dimension(:, :, :) :: f_dev
+
+    call resolve_field_t(f_dev, f)
+
+    dir = dirps%dir
+    n_groups = self%allocator%get_n_groups(dir)
+    n = self%mesh%get_n(dir, VERT)
+
+    select case (transeq_slot(comp, dir))
+    case (1)
+      call copy_into_buffers(self%u_send_s_dev, self%u_send_e_dev, f_dev, n)
+      call sendrecv_fields(self%u_recv_s_dev, self%u_recv_e_dev, &
+                           self%u_send_s_dev, self%u_send_e_dev, &
+                           SZ*self%n_halo*n_groups, &
+                           self%mesh%par%nproc_dir(dir), &
+                           self%mesh%par%pprev(dir), &
+                           self%mesh%par%pnext(dir))
+    case (2)
+      call copy_into_buffers(self%v_send_s_dev, self%v_send_e_dev, f_dev, n)
+      call sendrecv_fields(self%v_recv_s_dev, self%v_recv_e_dev, &
+                           self%v_send_s_dev, self%v_send_e_dev, &
+                           SZ*self%n_halo*n_groups, &
+                           self%mesh%par%nproc_dir(dir), &
+                           self%mesh%par%pprev(dir), &
+                           self%mesh%par%pnext(dir))
+    case (3)
+      call copy_into_buffers(self%w_send_s_dev, self%w_send_e_dev, f_dev, n)
+      call sendrecv_fields(self%w_recv_s_dev, self%w_recv_e_dev, &
+                           self%w_send_s_dev, self%w_send_e_dev, &
+                           SZ*self%n_halo*n_groups, &
+                           self%mesh%par%nproc_dir(dir), &
+                           self%mesh%par%pprev(dir), &
+                           self%mesh%par%pnext(dir))
+    end select
+
+  end subroutine transeq_halo_cuda
+
+  subroutine transeq_component_cuda(self, df, f, conv, comp, nu, dirps)
+    !! One velocity component of the transport equation, see
+    !! transeq_component_base.
+    implicit none
+
+    class(cuda_backend_t) :: self
+    class(field_t), intent(inout) :: df
+    class(field_t), intent(in) :: f, conv
+    integer, intent(in) :: comp
+    real(dp), intent(in) :: nu
+    type(dirps_t), intent(in) :: dirps
+
+    real(dp), device, pointer, dimension(:, :, :) :: f_dev, conv_dev, df_dev
+    type(cuda_tdsops_t), pointer :: der1st, der1st_sym, der2nd, der2nd_sym
+    type(dim3) :: blocks, threads
+
+    call resolve_field_t(f_dev, f)
+    call resolve_field_t(conv_dev, conv)
+    call resolve_field_t(df_dev, df)
+
+    select type (tdsops => dirps%der1st)
+    type is (cuda_tdsops_t); der1st => tdsops
+    end select
+    select type (tdsops => dirps%der1st_sym)
+    type is (cuda_tdsops_t); der1st_sym => tdsops
+    end select
+    select type (tdsops => dirps%der2nd)
+    type is (cuda_tdsops_t); der2nd => tdsops
+    end select
+    select type (tdsops => dirps%der2nd_sym)
+    type is (cuda_tdsops_t); der2nd_sym => tdsops
+    end select
+
+    select case (dirps%dir)
+    case (DIR_X)
+      blocks = self%xblocks; threads = self%xthreads
+    case (DIR_Y)
+      blocks = self%yblocks; threads = self%ythreads
+    case (DIR_Z)
+      blocks = self%zblocks; threads = self%zthreads
+    end select
+
+    select case (transeq_slot(comp, dirps%dir))
+    case (1)
+      call transeq_dist_component(self, df_dev, f_dev, conv_dev, nu, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  der1st, der1st_sym, der2nd, dirps%dir, &
+                                  blocks, threads)
+    case (2)
+      call transeq_dist_component(self, df_dev, f_dev, conv_dev, nu, &
+                                  self%v_recv_s_dev, self%v_recv_e_dev, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  der1st_sym, der1st, der2nd_sym, dirps%dir, &
+                                  blocks, threads)
+    case (3)
+      call transeq_dist_component(self, df_dev, f_dev, conv_dev, nu, &
+                                  self%w_recv_s_dev, self%w_recv_e_dev, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  der1st_sym, der1st, der2nd_sym, dirps%dir, &
+                                  blocks, threads)
+    end select
+
+    call df%set_data_loc(f%data_loc)
+
+  end subroutine transeq_component_cuda
 
   subroutine transeq_species_cuda(self, dspec, uvw, spec, nu, dirps, sync)
     !! Compute the convection and diffusion for the given field
