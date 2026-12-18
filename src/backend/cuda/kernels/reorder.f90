@@ -13,7 +13,7 @@ contains
     real(dp), device, intent(in), dimension(:, :, :) :: u_c
     integer, value, intent(in) :: nz
 
-    real(dp), shared :: tile(SZ, SZ)
+    real(dp), shared :: tile(SZ + 1, SZ)
     integer :: i, j, b_i, b_j, b_k
 
     i = threadIdx%x; j = threadIdx%y; 
@@ -48,7 +48,7 @@ contains
     real(dp), device, intent(in), dimension(:, :, :) :: u_x
     integer, value, intent(in) :: nz
 
-    real(dp), shared :: tile(SZ, SZ)
+    real(dp), shared :: tile(SZ + 1, SZ)
     integer :: i, j, b_i, b_j, b_k
 
     i = threadIdx%x; j = threadIdx%y; 
@@ -188,7 +188,7 @@ contains
     real(dp), device, intent(in), dimension(:, :, :) :: u_x
     integer, value, intent(in) :: nz
 
-    real(dp), shared :: tile(SZ, SZ)
+    real(dp), shared :: tile(SZ + 1, SZ)
     integer :: i, j, b_i, b_j, b_k
 
     i = threadIdx%x; j = threadIdx%y; 
@@ -243,7 +243,7 @@ contains
     real(dp), device, intent(in), dimension(:, :, :) :: u_y
     integer, value, intent(in) :: nz
 
-    real(dp), shared :: tile(SZ, SZ)
+    real(dp), shared :: tile(SZ + 1, SZ)
     integer :: i, j, b_i, b_j, b_k
 
     i = threadIdx%x; j = threadIdx%y; 
@@ -278,7 +278,7 @@ contains
     real(dp), device, intent(in), dimension(:, :, :) :: u_y
     integer, value, intent(in) :: nx, nz
 
-    real(dp), shared :: tile(SZ, SZ)
+    real(dp), shared :: tile(SZ + 1, SZ)
     integer :: i, j, b_i, b_j, b_k
 
     i = threadIdx%x; j = threadIdx%y; 
@@ -331,7 +331,7 @@ contains
     real(dp), device, intent(in), dimension(:, :, :) :: u_z
     integer, value, intent(in) :: nx, nz
 
-    real(dp), shared :: tile(SZ, SZ)
+    real(dp), shared :: tile(SZ + 1, SZ)
     integer :: i, j, b_i, b_j, b_k
 
     i = threadIdx%x; j = threadIdx%y; 
@@ -366,7 +366,7 @@ contains
     real(dp), device, intent(in), dimension(:, :, :) :: u_y
     integer, value, intent(in) :: nz
 
-    real(dp), shared :: tile(SZ, SZ)
+    real(dp), shared :: tile(SZ + 1, SZ)
     integer :: i, j, b_i, b_j, b_k
 
     i = threadIdx%x; j = threadIdx%y; 
