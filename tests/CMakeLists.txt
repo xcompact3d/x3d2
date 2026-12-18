@@ -432,6 +432,7 @@ function(define_backend_tests backend)
   define_test(unit/test_snapshot_species_fields.f90 ${serial} ${backend})
   define_test(unit/test_scalar_product.f90 ${np} ${backend})
   define_test(unit/test_sum_intox.f90 ${np} ${backend})
+  define_test(unit/test_reorder_padding.f90 ${np} ${backend})
   define_test(unit/test_boundary_planes.f90 ${serial} ${backend})
   # z split over two ranks: a Z_FACE belongs to one rank only
   define_test(unit/test_boundary_planes.f90 2 ${backend})
