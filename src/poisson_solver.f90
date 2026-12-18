@@ -240,7 +240,7 @@ contains
       if (trim(arg) /= '--scheme') call usage_error()
       if (nargs < iarg + 1) call usage_error()
       call get_command_argument(iarg + 1, scheme_char)
-      read (scheme_char, *) scheme
+      read (scheme_char, *, iostat=ios) scheme
       if (ios /= 0 .or. (scheme /= 2 .and. scheme /= 6)) call usage_error()
       iarg = iarg + 2
     end if
