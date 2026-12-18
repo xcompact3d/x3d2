@@ -1314,9 +1314,10 @@ contains
       ! using cuFFTMp
       ! tsize is different than SZ, because here we work on a 3D Cartesian
       ! data structure, and free to specify any suitable thread/block size.
-      tsize = 16
-      blocks = dim3((self%ny_loc - 1)/tsize + 1, self%nz_loc, 1)
-      threads = dim3(tsize, 1, 1)
+      tsize = 32
+      blocks = dim3((self%nx_loc - 1)/tsize + 1, &
+                    (self%ny_loc - 1)/8 + 1, self%nz_loc)
+      threads = dim3(tsize, 8, 1)
 
       call c_f_pointer(self%xtdesc%descriptor, descriptor)
       call c_f_pointer(descriptor%data(1), d_dev, &
@@ -1333,9 +1334,10 @@ contains
       call c_f_pointer(c_loc(self%r_dev), d_dev, &
                        [self%nx_loc, self%ny_loc, self%nz_loc])
 
-      tsize = 16
-      blocks = dim3((self%ny_loc - 1)/tsize + 1, self%nz_loc, 1)
-      threads = dim3(tsize, 1, 1)
+      tsize = 32
+      blocks = dim3((self%nx_loc - 1)/tsize + 1, &
+                    (self%ny_loc - 1)/8 + 1, self%nz_loc)
+      threads = dim3(tsize, 8, 1)
 
       call memcpy3D<<<blocks, threads>>>( & !&
         d_dev, padded_dev, self%nx_loc, self%ny_loc, self%nz_loc &
@@ -1401,9 +1403,10 @@ contains
                        [self%nx_loc, self%ny_loc, self%nz_loc])
     end if
 
-    tsize = 16
-    blocks = dim3((self%ny_loc - 1)/tsize + 1, self%nz_loc, 1)
-    threads = dim3(tsize, 1, 1)
+    tsize = 32
+    blocks = dim3((self%nx_loc - 1)/tsize + 1, &
+                  (self%ny_loc - 1)/8 + 1, self%nz_loc)
+    threads = dim3(tsize, 8, 1)
     call memcpy3D<<<blocks, threads>>>( & !&
       padded_dev, d_dev, self%nx_loc, self%ny_loc, self%nz_loc &
       )

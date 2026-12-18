@@ -158,13 +158,12 @@ contains
 
     integer :: i, j, k
 
-    j = threadIdx%x + (blockIdx%x - 1)*blockDim%x !ny
-    k = blockIdx%y !nz
+    i = threadIdx%x + (blockIdx%x - 1)*blockDim%x !nx, contiguous
+    j = threadIdx%y + (blockIdx%y - 1)*blockDim%y !ny
+    k = blockIdx%z !nz
 
-    if (j <= ny) then
-      do i = 1, nx
-        dst(i, j, k) = src(i, j, k)
-      end do
+    if (i <= nx .and. j <= ny) then
+      dst(i, j, k) = src(i, j, k)
     end if
   end subroutine memcpy3D
 
