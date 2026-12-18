@@ -35,8 +35,9 @@ module m_memcheck_estimate
   integer, parameter :: n_halo = 4
 
 #ifdef CUDA
-  character(len=*), parameter :: only_z_split_reason = 'only nproc_dir = &
-    &[1,1,num_gpus] is supported by the CUDA backend'
+  character(len=*), parameter :: only_z_split_reason = &
+    'only nproc_dir = [1,1,num_gpus] is supported by the CUDA &
+    &backend'
 #else
   character(len=*), parameter :: only_z_split_reason = 'only nproc_dir = &
     &[1,1,num_ranks] is supported by x3d2-memcheck on the OpenMP backend'
