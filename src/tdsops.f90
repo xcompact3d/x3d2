@@ -384,6 +384,9 @@ contains
                                0._dp, &
                                -1.5_dp, 2._dp, -0.5_dp, 0._dp]
         self%coeffs_s(:, 1) = self%coeffs_s(:, 1)/delta
+      case default
+        call abort_run('The Dirichlet start BC has not been defined for the &
+                &corresponding numerical scheme', collective=.true.)
       end select
     end select
 
@@ -456,6 +459,9 @@ contains
                                     5._dp/6._dp, &
                                     0._dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_e(:, n_halo) = self%coeffs_e(:, n_halo)/delta
+      case default
+        call abort_run('The Dirichlet start BC has not been defined for the &
+                &corresponding numerical scheme', collective=.true.)
       end select
     end select
 
@@ -772,7 +778,7 @@ contains
       end if
     case (BC_DIRICHLET)
       select case (scheme)
-      case ('compact6')
+      case ('compact6-hyperviscous', 'compact6')
         ! first line
         self%dist_sa(1) = 0._dp
         self%dist_sc(1) = 11._dp
@@ -830,6 +836,9 @@ contains
         self%dist_sa(4) = 2._dp/11._dp
         self%dist_sc(4) = 2._dp/11._dp
         self%coeffs_s(:, 4) = self%coeffs_s(:, 3)
+      case default
+        call abort_run("Dirichlet start BC for the second derivative for &
+                &this scheme is not set!", collective=.true.)
       end select
     end select
 
@@ -874,7 +883,7 @@ contains
       end if
     case (BC_DIRICHLET)
       select case (scheme)
-      case ('compact6')
+      case ('compact6-hyperviscous', 'compact6')
         ! last line
         self%dist_sa(n) = 11._dp
         self%dist_sc(n) = 0._dp
@@ -930,6 +939,9 @@ contains
         self%dist_sa(n - 3) = 2._dp/11._dp
         self%dist_sc(n - 3) = 2._dp/11._dp
         self%coeffs_e(:, 1) = self%coeffs_e(:, 2)
+      case default
+        call abort_run("Dirichlet end BC for the second derivative for &
+                &this scheme is not set!", collective=.true.)
       end select
     end select
 
