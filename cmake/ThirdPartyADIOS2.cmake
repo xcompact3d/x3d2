@@ -62,11 +62,10 @@ if(WITH_ADIOS2)
       message(WARNING "ADIOS2_ROOT_DIR is set but will be ignored because USE_SYSTEM_ADIOS2=OFF")
     endif()
 
-    # Both GPU backends offload to the device through CUDA when built with
-    # NVHPC, so both want a CUDA-enabled ADIOS2.  The AMD/Cray/Intel OMP_TGT
-    # paths use another compiler and get the plain CPU build.
-    if((${ENABLE_BACKEND} STREQUAL "CUDA" OR ${ENABLE_BACKEND} STREQUAL "OMP_TGT")
-       AND (CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_Fortran_COMPILER_ID STREQUAL "PGI"))
+    # Only the CUDA backend (NVHPC) uses CUDA-enabled ADIOS2: GPU-aware I/O is
+    # CUDA-only, and OMP_TGT, NVIDIA builds with Flang included, reaches
+    # ADIOS2 through the host-staged path, so it gets the plain CPU build.
+    if(${ENABLE_BACKEND} STREQUAL "CUDA")
       set(ADIOS2_WITH_CUDA TRUE)
     else()
       set(ADIOS2_WITH_CUDA FALSE)

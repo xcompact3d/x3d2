@@ -25,7 +25,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, u, coeffs_s, coeffs_e, coeffs, thom_f, thom_s, &
+    !$omp has_device_addr(du, u, coeffs_s, coeffs_e, coeffs, thom_f, thom_s, &
     !$omp                 thom_w, strch)
     do b = 1, n_groups
       do i = 1, SZ
@@ -112,7 +112,7 @@ contains
     integer :: i, b
 
     !$omp target teams distribute parallel do collapse(2) &
-    !$omp OMP_DEVICE_ADDR(du, u, coeffs, thom_f, thom_s, thom_w, thom_p, strch)
+    !$omp has_device_addr(du, u, coeffs, thom_f, thom_s, thom_w, thom_p, strch)
     do b = 1, n_groups
       do i = 1, SZ
         call der_univ_thom_per_line(i, b, n, du, u, n_tds, coeffs, alpha, &

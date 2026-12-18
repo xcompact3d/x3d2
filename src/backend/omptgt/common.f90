@@ -4,19 +4,16 @@ module m_omptgt_common
   !! Device arrays are held as contiguous Fortran pointers whose target is a
   !! raw `omp_target_alloc` allocation. The host never dereferences them: they
   !! are only passed as actual arguments to the explicit-shape or assumed-size
-  !! dummies of the offloaded kernels, which name those dummies in an
-  !! `OMP_DEVICE_ADDR` clause to say "this array already lives on the
+  !! dummies of the offloaded kernels, which name those dummies in a
+  !! `has_device_addr` clause to say "this array already lives on the
   !! device", so the runtime neither maps nor copies it. Referencing such a
   !! pointer directly inside a target region instead makes the runtime map
   !! it implicitly, copying the whole array into a fresh device buffer and
   !! back on every launch.
   !!
-  !! `OMP_DEVICE_ADDR` is a preprocessor macro set per compiler in
-  !! src/CMakeLists.txt, because no one spelling is accepted everywhere:
-  !! OpenMP 5.1 says `has_device_addr`, and its compilers (GNU, Flang, Cray,
-  !! ifx) allow `is_device_ptr` only on `type(c_ptr)`; NVHPC rejects
-  !! `has_device_addr` but takes the OpenMP 4.5 form, `is_device_ptr` on a
-  !! dummy array. The preprocessors expand macros in `!$omp` lines.
+  !! The clause is OpenMP 5.1's `has_device_addr`: `is_device_ptr` is allowed
+  !! only on `type(c_ptr)` by the compilers the backend supports (GNU, Flang,
+  !! Cray, ifx).
   use iso_c_binding, only: c_ptr, c_loc, c_f_pointer, c_associated, &
                            c_size_t, c_sizeof
   use omp_lib, only: omp_target_alloc, omp_target_free, omp_target_memcpy, &
@@ -29,10 +26,14 @@ module m_omptgt_common
 
   !> Number of points a pencil group stacks together in the leading
   !! dimension, set to the width the target hardware issues a wavefront at so
-  !! that one group fills one wavefront. The last branch covers a build that
-  !! selects no vendor.
-#if defined(OMP_TGT_AMD)
+  !! that one group fills one wavefront. AMD has two widths: GCN and CDNA
+  !! (gfx9xx) run wave64, RDNA (gfx10xx and later) wave32; the root
+  !! CMakeLists.txt defines OMP_TGT_AMD_CDNA or OMP_TGT_AMD_RDNA from
+  !! BACKEND_ARCH. The last branch covers a build that selects no vendor.
+#if defined(OMP_TGT_AMD_CDNA)
   integer, parameter :: SZ = 64
+#elif defined(OMP_TGT_AMD_RDNA)
+  integer, parameter :: SZ = 32
 #elif defined(OMP_TGT_NVIDIA)
   integer, parameter :: SZ = 32
 #elif defined(OMP_TGT_INTEL)

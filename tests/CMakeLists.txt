@@ -57,23 +57,17 @@ function(define_test_backend_runtime backend)
     endif()
     if(${backend} STREQUAL omp_tgt)
       target_compile_options(${runtime_target} PRIVATE "-DOMP_TGT")
-      if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "NVHPC" OR
-         ${CMAKE_Fortran_COMPILER_ID} STREQUAL "PGI")
-        target_compile_options(${runtime_target} PRIVATE "-mp=gpu")
-        target_link_options(${runtime_target} INTERFACE "-mp=gpu")
-      else()
-        target_compile_options(${runtime_target} PRIVATE "-fopenmp")
-        target_link_options(${runtime_target} INTERFACE "-fopenmp")
-      endif()
-      # ifx takes its offload flags from OpenMP::OpenMP_Fortran instead
+      target_compile_options(${runtime_target} PRIVATE "-fopenmp")
+      target_link_options(${runtime_target} INTERFACE "-fopenmp")
+      # ifx takes its offload flags from OpenMP::OpenMP_Fortran instead, and
+      # Cray its target from the craype-accel module.  OMP_TGT_OFFLOAD_ARCH
+      # (root CMakeLists.txt) is gfxXXX for AMD and sm_XX for NVIDIA.
       if(NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Cray" AND
-         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "IntelLLVM" AND
-         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "NVHPC" AND
-         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "PGI")
+         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "IntelLLVM")
         target_compile_options(${runtime_target} PRIVATE
-          "--offload-arch=${BACKEND_ARCH}")
+          "--offload-arch=${OMP_TGT_OFFLOAD_ARCH}")
         target_link_options(${runtime_target} INTERFACE
-	  "--offload-arch=${BACKEND_ARCH}")
+          "--offload-arch=${OMP_TGT_OFFLOAD_ARCH}")
       endif()
     endif()
   endif()
@@ -141,17 +135,13 @@ function(define_test testfile np backend)
 
     if(${backend} STREQUAL omp_tgt)
       target_compile_options(${test_name} PRIVATE "-DOMP_TGT")
-      if(NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "NVHPC" AND
-         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "PGI")
-        target_compile_options(${test_name} PRIVATE "-fopenmp")
-        target_link_options(${test_name} PRIVATE "-fopenmp")
-      endif()
+      target_compile_options(${test_name} PRIVATE "-fopenmp")
+      target_link_options(${test_name} PRIVATE "-fopenmp")
+      # gfxXXX for AMD, sm_XX for NVIDIA (see define_test_backend_runtime)
       if(NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Cray" AND
-         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "IntelLLVM" AND
-         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "NVHPC" AND
-         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "PGI")
-        target_compile_options(${test_name} PRIVATE "--offload-arch=${BACKEND_ARCH}")
-        target_link_options(${test_name} PRIVATE "--offload-arch=${BACKEND_ARCH}")
+         NOT ${CMAKE_Fortran_COMPILER_ID} STREQUAL "IntelLLVM")
+        target_compile_options(${test_name} PRIVATE "--offload-arch=${OMP_TGT_OFFLOAD_ARCH}")
+        target_link_options(${test_name} PRIVATE "--offload-arch=${OMP_TGT_OFFLOAD_ARCH}")
       endif()
     endif()
   endif()
