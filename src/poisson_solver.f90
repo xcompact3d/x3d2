@@ -18,11 +18,12 @@ program x3d2_poisson_solver
   !! The test `test_poisson_bc` checks the solve for all four boundary
   !! condition configurations.
   !!
-  !! Usage: x3d2_poisson_solver nx ny nz [bc_x bc_y bc_z] [--repeat N]
+  !! Usage: x3d2_poisson_solver nx ny nz [bc_x bc_y bc_z] [--repeat N] [--scheme <order>]
   !!   bc_x, bc_y, bc_z: 'periodic' (default) or 'dirichlet'.
   !!                     The value applies to both ends of the direction.
   !!                     A Dirichlet direction needs an odd grid size.
   !!   --repeat N:       number of times to solve (default 1).
+  !!   --scheme <order>: The order of the scheme being used for the Poisson solver (default 6)
 
   use iso_fortran_env, only: real64
 
@@ -57,12 +58,16 @@ program x3d2_poisson_solver
   integer :: dims_global(3), nproc_dir(3), dims(3)
   integer :: nproc, ierr
   real(dp) :: L_global(3)
+  ! real(dp) :: l2_err = 0.0_dp
   character(len=9) :: bc_x_name, bc_y_name, bc_z_name
   character(len=9) :: BC_x(2), BC_y(2), BC_z(2)
+  character(len=8) :: deriv1_scheme, deriv2_scheme, &
+                      interpl_scheme, stagder_scheme
   integer :: repeat_count, irep
   ! `t0` and `t1` hold raw `MPI_Wtime` readings in double precision.
   ! The code subtracts them in double precision.
   ! It then converts the difference to `dp`.
+  integer :: scheme = 6
   double precision :: t0, t1
   real(dp) :: elapsed, min_time, sum_time
   real(dp) :: n_pi
@@ -84,6 +89,24 @@ program x3d2_poisson_solver
   mesh = mesh_t(dims_global, nproc_dir, L_global, BC_x, BC_y, BC_z, &
                 use_2decomp=(backend_name == 'OMP'))
 
+  ! ---- Poisson solver scheme order selection ----
+
+  select case (scheme)
+  case (2)
+    deriv1_scheme = "compact2"
+    deriv2_scheme = "compact2"
+    interpl_scheme = "classic2"
+    stagder_scheme = "compact2"
+  case (6)
+    deriv1_scheme = "compact6"
+    deriv2_scheme = "compact6"
+    interpl_scheme = "classic"
+    stagder_scheme = "compact6"
+  case default
+    call abort_run('Only second- and sixth-order Poisson solver schemes are &
+            &available.', collective=.true.)
+  end select
+
   call setup%init(mesh)
   backend => setup%backend
   allocator => setup%allocator
@@ -97,12 +120,12 @@ program x3d2_poisson_solver
   xdirps%dir = DIR_X
   ydirps%dir = DIR_Y
   zdirps%dir = DIR_Z
-  call allocate_tdsops(xdirps, backend, mesh, 'compact6', 'compact6', &
-                       'classic', 'compact6')
-  call allocate_tdsops(ydirps, backend, mesh, 'compact6', 'compact6', &
-                       'classic', 'compact6')
-  call allocate_tdsops(zdirps, backend, mesh, 'compact6', 'compact6', &
-                       'classic', 'compact6')
+  call allocate_tdsops(xdirps, backend, mesh, deriv1_scheme, deriv2_scheme, &
+                       interpl_scheme, stagder_scheme)
+  call allocate_tdsops(ydirps, backend, mesh, deriv1_scheme, deriv2_scheme, &
+                       interpl_scheme, stagder_scheme)
+  call allocate_tdsops(zdirps, backend, mesh, deriv1_scheme, deriv2_scheme, &
+                       interpl_scheme, stagder_scheme)
 
   call backend%init_poisson_fft(mesh, xdirps, ydirps, zdirps)
 
@@ -150,6 +173,8 @@ program x3d2_poisson_solver
                 //' z='//trim(bc_z_name))
   call log_info('Ranks: '//str(nproc))
   call log_info('Backend: '//trim(backend_name))
+  call log_info('Scheme: '//str(scheme))
+  ! call log_info("L2 error relative to analytical solution (test cases only): "//str(l2_err))
   call log_info('Solve time (min):  '//str(min_time, '(ES12.4)')//' s')
   call log_info('Solve time (mean): ' &
                 //str(sum_time/real(repeat_count, dp), '(ES12.4)')//' s')
@@ -160,13 +185,14 @@ contains
 
   subroutine parse_arguments()
     !! Read `nx ny nz`, then the optional `bc_x bc_y bc_z`, then the optional
-    !! `--repeat N`.
+    !! `--repeat N`, then the optional `--scheme ORDER`.
     !! The `bc` values are `periodic` or `dirichlet`.
     !! The default is `periodic`.
     !! The default for `--repeat` is 1.
     !! Any other input prints one usage line and stops.
     integer :: nargs, iarg, ios
     character(len=32) :: arg
+    character(len=1) :: scheme_char
 
     nargs = command_argument_count()
 
@@ -209,6 +235,16 @@ contains
       iarg = iarg + 2
     end if
 
+    if (nargs >= iarg) then
+      call get_command_argument(iarg, arg)
+      if (trim(arg) /= '--scheme') call usage_error()
+      if (nargs < iarg + 1) call usage_error()
+      call get_command_argument(iarg + 1, scheme_char)
+      read (scheme_char, *, iostat=ios) scheme
+      if (ios /= 0 .or. (scheme /= 2 .and. scheme /= 6)) call usage_error()
+      iarg = iarg + 2
+    end if
+
     if (nargs >= iarg) call usage_error()
 
     if (trim(bc_x_name) == 'dirichlet' .and. mod(dims_global(1), 2) == 0) &
@@ -228,7 +264,8 @@ contains
     ! Every rank parses the same arguments, so all of them reach this call.
     call abort_run( &
       'Usage: x3d2_poisson_solver nx ny nz [bc_x bc_y bc_z] &
-      &[--repeat N]  (bc in {periodic,dirichlet}, dirichlet dims odd)', &
+      &[--repeat N] [--scheme <order>]  (bc in {periodic,dirichlet}, &
+              &dirichlet dims odd)', &
       collective=.true.)
   end subroutine usage_error
 
@@ -256,6 +293,9 @@ contains
       end do
     end do
   end subroutine fill_rhs
+
+  ! subroutine generate_analytical_solution(host_field)
+  !   !! The default case has the function cos(2 pi x). Taking the derivative
 
   subroutine warn_if_rhs_mean_nonzero(host_field)
     !! Warn on rank 0 if the right-hand side does not have zero mean.
@@ -299,7 +339,8 @@ contains
     ! It is also far above the double-precision rounding of the same mean.
     if (abs(global_mean) > &
         100.0_dp*epsilon(1.0_dp)*max(local_max, tiny(1.0_dp))) then
-      call log_warn('Right-hand side mean is '//str(global_mean, '(ES12.4)') &
+      call log_warn('Right-hand side mean is &
+              &'//str(global_mean, '(ES12.4)') &
                     //'; the solver needs a zero-mean right-hand side for &
                     &these boundary conditions, and the mean component is &
                     &discarded.')

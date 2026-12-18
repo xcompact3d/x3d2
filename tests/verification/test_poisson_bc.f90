@@ -114,6 +114,30 @@ program test_poisson
 
   implicit none
 
+  ! One Poisson scheme configuration: Contains the derivative schemes that may be chosen for the Poisson solver
+  ! and associated components.
+
+  type :: poisson_deriv_case_t
+    integer :: order
+    character(30) :: deriv1_scheme, deriv2_scheme, &
+                     interpl_scheme, stagder_scheme
+  end type poisson_deriv_case_t
+
+  type(poisson_deriv_case_t), parameter :: deriv_cases(*) = [ &
+                                           poisson_deriv_case_t( &
+                                           2, &
+                                           "compact2", &
+                                           "compact2", &
+                                           "classic2", &
+                                           "compact2"), &
+                                           poisson_deriv_case_t( &
+                                           6, &
+                                           "compact6", &
+                                           "compact6", &
+                                           "classic", &
+                                           "compact6" &
+                                           )]
+
   ! One BC configuration: the grid and the BC of each direction (the same at
   ! both ends of a direction)
   type :: bc_case_t
@@ -272,8 +296,11 @@ program test_poisson
   ! double precision and 10 in single precision. The XFAIL rows stay rejected.
 #ifdef SINGLE_PREC
   real(dp), parameter :: ERROR_TOLERANCE = 2.0e-5_dp
+  real(dp), parameter :: ERROR_TOLERANCE_2ND_ORDER = 1.0e-2_dp
+
 #else
   real(dp), parameter :: ERROR_TOLERANCE = 5.0e-7_dp
+  real(dp), parameter :: ERROR_TOLERANCE_2ND_ORDER = 1.0e-2_dp
 #endif
 
   ! DIVGRAD_TOLERANCE bounds the relative L2 error of the div(grad(p)) round
@@ -305,13 +332,16 @@ program test_poisson
   ! Check 3, relative L2 norm of the solution against p
 #ifdef SINGLE_PREC
   real(dp), parameter :: ROUNDTRIP_TOLERANCE = 1.0e-5_dp
+  real(dp), parameter :: ROUNDTRIP_TOLERANCE_SECOND_ORDER = 1.75e-4_dp
 #else
   real(dp), parameter :: ROUNDTRIP_TOLERANCE = 1.0e-10_dp
+  real(dp), parameter :: ROUNDTRIP_TOLERANCE_SECOND_ORDER = 1.0e-10_dp
 #endif
 
   integer :: nrank, nproc
   integer :: ic, idx, iarg, ios
   integer :: nproc_dir(3)
+  integer :: scheme
   character(len=32) :: arg
   character(len=len(arg)) :: only_bc
   character(len=len(cases(1)%stretching)) :: only_stretch
@@ -320,6 +350,8 @@ program test_poisson
   logical :: config_run(size(cases))
   logical :: allpass
   logical :: dump_matrix
+
+  type(poisson_deriv_case_t) :: deriv_cfg
 
   ! Per-config results for final summary
   type(test_result_t) :: results(size(tests), size(cases))
@@ -372,6 +404,18 @@ program test_poisson
           'test_poisson_bc: --nproc_dir needs three integers, <px>,<py>,<pz>'
         error stop 1
       end if
+    else if (trim(arg) == '--scheme') then
+      ! --scheme <scheme> sets the derivative schemes that are employed for the Poisson solver: "second" = second, "sixth" = sixth.
+      call get_command_argument(iarg + 1, arg)
+      read (arg, *) scheme
+      select case (scheme)
+      case (2)
+        deriv_cfg = deriv_cases(1)
+      case (6)
+        deriv_cfg = deriv_cases(2)
+      case default
+        error stop "Unexpected scheme selected."
+      end select
     end if
   end do
 
@@ -402,7 +446,7 @@ program test_poisson
   end if
 
   do ic = 1, size(cases)
-    if (config_run(ic)) call run_config(ic, cases(ic), nproc_dir)
+    if (config_run(ic)) call run_config(ic, cases(ic), deriv_cfg, nproc_dir)
   end do
 
   ! ---- Grand summary ----
@@ -415,7 +459,9 @@ program test_poisson
     write (stderr, '(A)') &
       '  ======================================================='
     write (stderr, '(A)') ''
-    write (stderr, '(2X,A22,2X,A10,A4,A16,A16,2X,A6,2X,A8,2X,A)') &
+    write (stderr, '(A, I0)') &
+      'Poisson scheme order: ', scheme
+    write (stderr, '(2X,A5,2X,A10,A4,A16,A16,2X,A6,2X,A8,2X,A)') &
       'BC', 'Type      ', '  n ', 'Poisson rel L2', &
       'DivGrad rel L2', 'Result', 'Expected', ''
     write (stderr, '(A)') ''
@@ -450,16 +496,17 @@ contains
   ! ================================================================
   ! Run all the cosine tests for one BC configuration
   ! ================================================================
-  subroutine run_config(config_id, cfg, nproc_dir)
+  subroutine run_config(config_id, cfg, deriv_cfg, nproc_dir)
     integer, intent(in) :: config_id
     type(bc_case_t), intent(in) :: cfg
+    type(poisson_deriv_case_t), intent(in) :: deriv_cfg
     integer, intent(in) :: nproc_dir(3)
 
     type(poisson_ctx_t), target :: ctx
 
     integer :: idx
 
-    call setup_case(ctx, cfg, nproc_dir)
+    call setup_case(ctx, cfg, deriv_cfg, nproc_dir)
 
     if (dump_matrix .and. ctx%stretched .and. nrank == 0) &
       call dump_stretching_matrix(ctx, cfg)
@@ -562,8 +609,9 @@ contains
   ! ================================================================
   ! Set up the context of one BC configuration, once for all its tests
   ! ================================================================
-  subroutine setup_case(ctx, cfg, nproc_dir)
+  subroutine setup_case(ctx, cfg, deriv_cfg, nproc_dir)
     type(poisson_ctx_t), target, intent(inout) :: ctx
+    type(poisson_deriv_case_t), intent(in) :: deriv_cfg
     type(bc_case_t), intent(in) :: cfg
     integer, intent(in) :: nproc_dir(3)
 
@@ -618,12 +666,18 @@ contains
     ctx%xdirps%dir = DIR_X
     ctx%ydirps%dir = DIR_Y
     ctx%zdirps%dir = DIR_Z
-    call allocate_tdsops(ctx%xdirps, ctx%backend, ctx%mesh, 'compact6', &
-                         'compact6', 'classic', 'compact6')
-    call allocate_tdsops(ctx%ydirps, ctx%backend, ctx%mesh, 'compact6', &
-                         'compact6', 'classic', 'compact6')
-    call allocate_tdsops(ctx%zdirps, ctx%backend, ctx%mesh, 'compact6', &
-                         'compact6', 'classic', 'compact6')
+    call allocate_tdsops(ctx%xdirps, ctx%backend, ctx%mesh, &
+                         deriv_cfg%deriv1_scheme, &
+                         deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, &
+                         deriv_cfg%stagder_scheme)
+    call allocate_tdsops(ctx%ydirps, ctx%backend, ctx%mesh, &
+                         deriv_cfg%deriv1_scheme, &
+                         deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, &
+                         deriv_cfg%stagder_scheme)
+    call allocate_tdsops(ctx%zdirps, ctx%backend, ctx%mesh, &
+                         deriv_cfg%deriv1_scheme, &
+                         deriv_cfg%deriv2_scheme, deriv_cfg%interpl_scheme, &
+                         deriv_cfg%stagder_scheme)
 
     ! Setup vector calculus and Poisson FFT directly
     ctx%vector_calculus = vector_calculus_t(ctx%backend)
@@ -1024,7 +1078,12 @@ contains
     type(case_result_t) :: res
 
     res%roundtrip_err = roundtrip_error(ctx, ctx)
-    res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE)
+    select case (scheme)
+    case (2)
+      res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE_SECOND_ORDER)
+    case (6)
+      res%passed = (res%roundtrip_err <= ROUNDTRIP_TOLERANCE)
+    end select
 
     if (ctx%mesh%par%is_root()) then
       write (stderr, '(4X,A,ES12.4,2X,A)') &
@@ -1070,9 +1129,18 @@ contains
     poisson_error_norm = solution_error(ctx, test, f_device)
 
     ! Printed and not judged on a stretched mesh
-    poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE) &
-                     .or. (ctx%stretched &
-                           .and. .not. ieee_is_nan(poisson_error_norm))
+    if (scheme == 6) then
+      poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE) &
+                       .or. (ctx%stretched &
+                             .and. .not. ieee_is_nan(poisson_error_norm))
+    else if (scheme == 2) then
+      poisson_passed = (poisson_error_norm <= ERROR_TOLERANCE_2ND_ORDER) &
+                       .or. (ctx%stretched &
+                             .and. .not. ieee_is_nan(poisson_error_norm))
+    else
+      ! Raise error stop 2 if the scheme is unidentified.
+      error stop 2
+    end if
 
     ! ---- Check 2: div(grad(p)) vs original RHS ----
     div_grad_error_norm = divgrad_error(ctx, f_device, f_reference)
