@@ -453,7 +453,7 @@ contains
         self%dist_sc(n) = 0._dp
         self%coeffs_e(:, n_halo) = [0._dp, 0._dp, -1._dp/6._dp, &
                                     -2._dp/3._dp, &
-                                    1._dp, &
+                                    5._dp/6._dp, &
                                     0._dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_e(:, n_halo) = self%coeffs_e(:, n_halo)/delta
       end select
@@ -902,7 +902,7 @@ contains
         ! last line
         self%dist_sa(n) = 0._dp
         self%dist_sc(n) = 0._dp
-        self%coeffs_e(:, 4) = [0._dp, -1._dp/d2, 14._dp/d2, -5._dp/d2, &
+        self%coeffs_e(:, 4) = [0._dp, -1._dp/d2, 4._dp/d2, -5._dp/d2, &
                                2._dp/d2, &
                                0._dp, 0._dp, 0._dp, 0._dp]
       case ('compact10_penta')
