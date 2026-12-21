@@ -454,9 +454,9 @@ contains
         ! TODO: Is there a better choice for these? Go through the Thomas and distributed algorithms to check.
         self%dist_sa(n) = 0._dp
         self%dist_sc(n) = 0._dp
-        self%coeffs_e(:, n_halo) = [0._dp, 0._dp, -1._dp/6._dp, &
-                                    -2._dp/3._dp, &
-                                    5._dp/6._dp, &
+        self%coeffs_e(:, n_halo) = [0._dp, 0._dp, 0.5_dp, &
+                                    -2._dp, &
+                                    1.5_dp, &
                                     0._dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_e(:, n_halo) = self%coeffs_e(:, n_halo)/delta
       case default
