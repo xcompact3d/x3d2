@@ -559,7 +559,7 @@ function(define_backend_tests backend)
       foreach(stretch centred top-bottom)
         set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
         define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch} -- scheme 6)
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
       endforeach()
     endif()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart
