@@ -1,13 +1,13 @@
 &domain_settings
 ! Small cylinder smoke case for the regression suite: 65 x 33 x 16, 30 steps.
 ! Not physically resolved -- it runs the 100 FFT Poisson solver with the
-! immersed boundary mask in ibm_cylinder.bp, shared with the 110 case
-! (a cylinder of radius 0.8 about x = 5, y = 6, axis along z). It
-! catches crashes, NaNs and numerical drift by comparing monitoring.csv
-! against a committed golden file. The test copies ibm_cylinder.bp into its
-! work directory. The mask is sampled on the 33 y vertices of the 110 grid,
-! where y is Neumann and dy = 12/32. Periodic y has 33 cells rather than 32,
-! so L_y = 12.375 keeps dy = 0.375 and the cylinder where the mask puts it.
+! immersed boundary mask in ibm_cylinder_65x33x16.bp, shared with the 110 case
+! (a cylinder of radius 0.8 about x = 5, y = 6, axis along z). It catches
+! crashes, NaNs and numerical drift by comparing monitoring.csv against a
+! committed golden file. The test copies the mask into its work directory. The
+! mask is sampled on the 33 y vertices of the 110 grid, where y is Neumann and
+! dy = 12/32. Periodic y has 33 cells rather than 32, so L_y = 12.375 keeps
+! dy = 0.375 and the cylinder where the mask puts it.
 flow_case_name = 'cylinder'
 
 L_global = 20d0, 12.375d0, 6d0
@@ -33,7 +33,7 @@ der2nd_scheme = 'compact6'
 interpl_scheme = 'classic'
 stagder_scheme = 'compact6'
 ibm_on = T
-ibm_file = 'ibm_cylinder.bp'
+ibm_file = 'ibm_cylinder_65x33x16.bp'
 /End
 
 &checkpoint_params
