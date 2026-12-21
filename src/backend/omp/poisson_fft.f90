@@ -220,11 +220,11 @@ contains
                           self%sp%zsz, self%sp%zst - 1)
     end if
 
-    ! Only the top-bottom stretching is solved.
+    ! Only the centred and top-bottom stretching are solved.
     if (mesh%geo%stretched(2) .and. &
-        trim(mesh%geo%stretching(2)) /= 'top-bottom') then
+        trim(mesh%geo%stretching(2)) == 'bottom') then
       call abort_run('OpenMP backends FFT based Poisson solver supports only &
-                     &top-bottom y stretching!')
+                     &centred and top-bottom y stretching!')
     end if
 
     ! An odd cell count means an even y vertex count, not solved in 010.
@@ -724,9 +724,9 @@ contains
     c, st, nx, ny, nz, ax, bx, ay, by, az, bz, &
     a_odd_re, a_odd_im, a_even_re, a_even_im &
     )
-    !! Top-bottom stretched 010 solve of a spectral block c, whose y lines
-    !! are whole. st holds the offset of the block in the global spectral
-    !! grid, and the stretching matrices cover the same block.
+    !! Centred or top-bottom stretched 010 solve of a spectral block c,
+    !! whose y lines are whole. st holds the offset of the block in the global
+    !! spectral grid, and the stretching matrices cover the same block.
     implicit none
 
     complex(dp), intent(inout), dimension(:, :, :) :: c
