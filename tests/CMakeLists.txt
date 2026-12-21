@@ -978,13 +978,20 @@ endif()
 if(WITH_2DECOMPFFT AND _cpu_omp_backend)
   define_regression_case_test(tgv_smoke tgv_smoke.x3d tgv_smoke_golden_omp.csv 2 omp
     ${_smoke_cmp_args})
-  # The cylinder cases read their shared IBM mask from the work directory
-  # through ADIOS2, one case per FFT Poisson case type with non-periodic x.
+  # The cylinder cases read their IBM mask from the work directory through
+  # ADIOS2, one case per FFT Poisson case type with non-periodic x. The 111
+  # case has 17 z points, as Neumann z needs an odd count, so it has its own
+  # mask.
   if(WITH_ADIOS2)
     foreach(bc 100 110 111)
+      if(bc STREQUAL "111")
+        set(_ibm_mask ibm_cylinder_111.bp)
+      else()
+        set(_ibm_mask ibm_cylinder.bp)
+      endif()
       define_regression_case_test(cylinder_${bc}_smoke cylinder_${bc}_smoke.x3d
         cylinder_${bc}_smoke_golden_omp.csv 1 omp ${_cylinder_cmp_args}
-        COPY_FILES ibm_cylinder.bp)
+        COPY_FILES ${_ibm_mask})
     endforeach()
   endif()
   # The OpenMP backend runs only top-bottom y stretching in the FFT solver, so
@@ -1009,13 +1016,20 @@ if(${ENABLE_BACKEND} STREQUAL "CUDA")
     channel_smoke_golden_cuda.csv 1 cuda ${_channel_cmp_args})
   define_regression_case_test(channel_bottom_smoke channel_bottom_smoke.x3d
     channel_bottom_smoke_golden_cuda.csv 1 cuda ${_channel_cmp_args})
-  # The cylinder cases read their shared IBM mask from the work directory
-  # through ADIOS2, one case per FFT Poisson case type with non-periodic x.
+  # The cylinder cases read their IBM mask from the work directory through
+  # ADIOS2, one case per FFT Poisson case type with non-periodic x. The 111
+  # case has 17 z points, as Neumann z needs an odd count, so it has its own
+  # mask.
   if(WITH_ADIOS2)
     foreach(bc 100 110 111)
+      if(bc STREQUAL "111")
+        set(_ibm_mask ibm_cylinder_111.bp)
+      else()
+        set(_ibm_mask ibm_cylinder.bp)
+      endif()
       define_regression_case_test(cylinder_${bc}_smoke cylinder_${bc}_smoke.x3d
         cylinder_${bc}_smoke_golden_cuda.csv 1 cuda ${_cylinder_cmp_args}
-        COPY_FILES ibm_cylinder.bp)
+        COPY_FILES ${_ibm_mask})
     endforeach()
   endif()
 endif()
