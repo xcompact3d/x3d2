@@ -643,7 +643,8 @@ contains
     call resolve_field_t(u_i_d, u)
 
     call reorder(u_o_d, u_i_d, dir_from, dir_to, &
-                 self%allocator%get_padded_dims(DIR_C))
+                 self%allocator%get_padded_dims(DIR_C), &
+                 self%mesh%get_dims(VERT))
 
     ! reorder keeps the data_loc the same
     call u_%set_data_loc(u%data_loc)
@@ -684,7 +685,9 @@ contains
     call resolve_field_t(u_d, u)
     call resolve_field_t(u_d_, u_)
 
-    call sum_intox(u_d, u_d_, dir_from, self%allocator%get_padded_dims(DIR_C))
+    call sum_intox(u_d, u_d_, dir_from, &
+                   self%allocator%get_padded_dims(DIR_C), &
+                   self%mesh%get_dims(VERT))
 
   end subroutine sum_intox_omptgt
 

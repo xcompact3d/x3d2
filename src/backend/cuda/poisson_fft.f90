@@ -580,14 +580,14 @@ contains
                                 n_spec, n_sp_st)
 
     ! On multiple ranks the 010 case moves the spectral field to z-slabs to
-    ! solve the stretched y system, and the tests check only top-bottom
-    ! stretching there. Stop ahead of base_init, which builds the stretching
-    ! matrices.
+    ! solve the stretched y system. Centred and top-bottom stretching share
+    ! that path. Stop on bottom stretching ahead of base_init, which builds
+    ! the stretching matrices.
     if (self%bc_code == '010' .and. mesh%geo%stretched(2) &
         .and. mesh%par%nproc > 1 &
-        .and. trim(mesh%geo%stretching(2)) /= 'top-bottom') then
+        .and. trim(mesh%geo%stretching(2)) == 'bottom') then
       call abort_run('The 010 case on multiple ranks supports only &
-                     &top-bottom y stretching.')
+                     &centred and top-bottom y stretching.')
     end if
 
     ! The z-slabs of the stretched y solve split z evenly over the ranks
