@@ -238,6 +238,14 @@ contains
     ! case supports
     if (mesh%geo%stretched(2)) then
       if (self%bc_code == '010') then
+        ! Symmetric stretching solves the odd and even y modes apart, half
+        ! of them each, so an odd y cell count would leave one unsolved.
+        if (trim(mesh%geo%stretching(2)) /= 'bottom' .and. &
+            mod(self%ny_glob, 2) == 1) then
+          call abort_run('FFT based Poisson solver needs an odd y point &
+                         &count (an even y cell count) with centred or &
+                         &top-bottom y stretching!')
+        end if
         self%stretched_y = .true.
         call self%stretching_matrix(mesh%geo, xdirps, ydirps, zdirps, &
                                     n_blk, blk_st)

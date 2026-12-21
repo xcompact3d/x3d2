@@ -558,6 +558,17 @@ function(define_backend_tests backend)
         define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
       endforeach()
     endif()
+    # Symmetric y stretching needs an even y cell count on every backend,
+    # so an odd one stops at the abort of the solver.
+    foreach(stretch centred top-bottom)
+      set(X3D2_TEST_NAME_SUFFIX _pdp_odd_${stretch}_abort)
+      define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp_odd --stretch ${stretch})
+      set_tests_properties(
+        test_poisson_bc_${backend}_1_pdp_odd_${stretch}_abort PROPERTIES
+        PASS_REGULAR_EXPRESSION "needs an odd y point count"
+        FAIL_REGULAR_EXPRESSION "must never be reached"
+        TIMEOUT 60)
+    endforeach()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart
     set(X3D2_TEST_NAME_SUFFIX _dpp)
     if(is_omp)

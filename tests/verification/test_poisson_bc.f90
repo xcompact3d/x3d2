@@ -80,8 +80,9 @@ program test_poisson
   !! The stretched cases need the CUDA backend for BC code pdp, except
   !! centred and top-bottom stretching, which also run with the OpenMP backend.
   !! Centred and top-bottom stretching run on 1 or 2 ranks, bottom needs 1 rank
-  !! on CUDA. The other BC codes with stretching in y, and the bottom case
-  !! on the OpenMP backend, end in the abort of the solver. On a stretched case
+  !! on CUDA. The other BC codes with stretching in y, the bottom case on the
+  !! OpenMP backend, and the centred and top-bottom pdp_odd cases on both
+  !! backends end in the abort of the solver. On a stretched case
   !! Check 1 is printed and not judged, because cos(n*pi*y) is not an
   !! eigenfunction of the stretched discrete operator.
   !! A run with one case per process is what a multi rank ctest entry needs,
@@ -195,7 +196,15 @@ program test_poisson
               'uniform', 0.0_dp), &
     bc_case_t('x,y,z-dirichlet, odd', [82, 82, 82], &
               [character(len=9) :: 'dirichlet', 'dirichlet', 'dirichlet'], &
-              'uniform', 0.0_dp)]
+              'uniform', 0.0_dp), &
+    ! Symmetric y stretching solves the odd and even y modes apart, so an
+    ! odd y cell count (63 here) must end in the abort of the solver.
+    bc_case_t('y-dirichlet centred, odd', [64, 64, 64], &
+              [character(len=9) :: 'periodic', 'dirichlet', 'periodic'], &
+              'centred', stretch_beta), &
+    bc_case_t('y-dirichlet top-bottom, odd', [64, 64, 64], &
+              [character(len=9) :: 'periodic', 'dirichlet', 'periodic'], &
+              'top-bottom', stretch_beta)]
   !&>
 
   ! One cosine test: the directions that carry cos(n*pi*x_d) and the wavenumber
