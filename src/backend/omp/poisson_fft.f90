@@ -10,7 +10,8 @@ module m_omp_poisson_fft
   use m_common, only: dp, CELL
   use m_field, only: field_t
   use m_mesh, only: mesh_t
-  use m_poisson_fft, only: poisson_fft_t, poisson_bc_code, spectral_dirs
+  use m_poisson_fft, only: poisson_fft_t, poisson_bc_code, spectral_dirs, &
+                           rank_split_hint
   use m_tdsops, only: dirps_t
 
   use m_omp_spectral, only: process_spectral_000, process_spectral_010, &
@@ -227,13 +228,6 @@ contains
                      &centred and top-bottom y stretching!')
     end if
 
-    ! An odd cell count means an even y vertex count, not solved in 010.
-    if (mesh%geo%stretched(2) .and. self%bc_code == '010' &
-        .and. mod(dims(2), 2) == 1) then
-      call abort_run('OpenMP backends FFT based Poisson solver does not &
-                     &support stretched y with an even y vertex count yet!')
-    end if
-
     allocate (self%c_x(self%nx_spec, self%ny_spec, self%nz_spec))
 
     call self%init_buffers(mesh, dims)
@@ -367,7 +361,7 @@ contains
                                     self%nz_loc])) then
         call abort_run('The OpenMP 11x Poisson solver needs the y and z &
                        &cell counts to be divisible by the number of ranks &
-                       &along them.')
+                       &along them.'//rank_split_hint)
       end if
 
       allocate (self%r_xp(self%dc%xsz(1), self%dc%xsz(2), self%dc%xsz(3)))

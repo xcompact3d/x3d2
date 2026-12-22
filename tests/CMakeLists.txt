@@ -558,6 +558,25 @@ function(define_backend_tests backend)
         define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
       endforeach()
     endif()
+    # Symmetric y stretching needs an even y cell count on every backend and
+    # rank count, so an odd one stops at the abort of the solver. On 2 ranks
+    # the CUDA backend stops earlier, as its 010 case needs the y cells to
+    # divide by the ranks, so only the OpenMP backend runs the 2 rank case.
+    set(_odd_abort_ranks 1)
+    if(is_omp)
+      list(APPEND _odd_abort_ranks 2)
+    endif()
+    foreach(stretch centred top-bottom)
+      set(X3D2_TEST_NAME_SUFFIX _pdp_odd_${stretch}_abort)
+      foreach(nranks ${_odd_abort_ranks})
+        define_verification_test(verification/test_poisson_bc.f90 ${nranks} ${backend} --bc pdp_odd --stretch ${stretch})
+        set_tests_properties(
+          test_poisson_bc_${backend}_${nranks}_pdp_odd_${stretch}_abort PROPERTIES
+          PASS_REGULAR_EXPRESSION "needs an odd y point count"
+          FAIL_REGULAR_EXPRESSION "must never be reached"
+          TIMEOUT 60)
+      endforeach()
+    endforeach()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart
     set(X3D2_TEST_NAME_SUFFIX _dpp)
     if(is_omp)
@@ -589,6 +608,26 @@ function(define_backend_tests backend)
       set(X3D2_TEST_NAME_SUFFIX _ddd_ysplit)
       define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd --nproc_dir 1,2,1)
     endif()
+    # An odd cell count works on many ranks in a direction the OpenMP backend
+    # does not split, and stops with the rank split hint in one it splits.
+    # The CUDA backend needs every cell count to divide by the ranks.
+    if(is_omp)
+      foreach(run "pdp_odd;1,1,2" "dpp_odd;1,1,2" "dpp_odd;1,2,1"
+              "ddp_odd;1,1,2")
+        list(GET run 0 bc)
+        list(GET run 1 split)
+        string(REPLACE "," "" split_name ${split})
+        set(X3D2_TEST_NAME_SUFFIX _${bc}_${split_name})
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ${bc} --nproc_dir ${split})
+      endforeach()
+    endif()
+    set(X3D2_TEST_NAME_SUFFIX _ddd_odd_abort)
+    define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd_odd)
+    set_tests_properties(
+      test_poisson_bc_${backend}_2_ddd_odd_abort PROPERTIES
+      PASS_REGULAR_EXPRESSION "With 2\\^n ranks, use 2\\^n \\+ 1 points"
+      FAIL_REGULAR_EXPRESSION "must never be reached"
+      TIMEOUT 60)
     # The backend's factory must stop on a BC code it has no case type for
     set(X3D2_TEST_NAME_SUFFIX _unsupported_bc)
     define_test(unit/test_poisson_fft_abort.f90 ${serial} ${backend} unsupported_bc)

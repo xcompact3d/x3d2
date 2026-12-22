@@ -11,7 +11,8 @@ module m_cuda_poisson_fft
   use m_common, only: dp, CELL, is_sp, MPI_X3D2_DP
   use m_field, only: field_t
   use m_mesh
-  use m_poisson_fft, only: poisson_fft_t, poisson_bc_code, fft_bc_class
+  use m_poisson_fft, only: poisson_fft_t, poisson_bc_code, fft_bc_class, &
+                           rank_split_hint
   use m_tdsops, only: dirps_t
 
   use m_cuda_allocator, only: cuda_field_t
@@ -572,7 +573,11 @@ contains
     dims_loc = mesh%get_dims(CELL)
     reason = cuda_fft_decomp_reason(fft_bc, dims_loc, &
                                     mesh%par%nproc_dir)
-    if (len_trim(reason) > 0) call abort_run(trim(reason))
+    if (index(reason, 'divide') > 0) then
+      call abort_run(trim(reason)//rank_split_hint)
+    else if (len_trim(reason) > 0) then
+      call abort_run(trim(reason))
+    end if
 
     ! Work out the spectral dimensions in the permuted state
     call cuda_fft_spectral_dims(fft_bc, dims_glob, dims_loc, &
@@ -596,7 +601,7 @@ contains
         .and. mod(dims_glob(3), mesh%par%nproc) /= 0) then
       call abort_run('The 010 case with y stretching on multiple ranks &
                      &needs the number of z cells to divide by the number &
-                     &of ranks.')
+                     &of ranks.'//rank_split_hint)
     end if
 
     ! The stretching matrices cover the local spectral pencil. On multiple
@@ -737,7 +742,8 @@ contains
     if (mesh%par%nproc > 1 &
         .and. mod(self%nz_glob, mesh%par%nproc_dir(3)) /= 0) then
       call abort_run('The 110 and 111 cases on multiple ranks need the &
-                     &number of z cells to divide by the number of ranks.')
+                     &number of z cells to divide by the number of &
+                     &ranks.'//rank_split_hint)
     end if
 
     call self%init_dim2_mirror(mesh)
