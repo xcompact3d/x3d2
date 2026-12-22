@@ -1,18 +1,19 @@
 &domain_settings
-! Small cylinder smoke case for the regression suite: 65 x 33 x 16, 30 steps.
+! Small cylinder smoke case for the regression suite: 65 x 33 x 17, 30 steps.
 ! Not physically resolved -- it runs the 111 FFT Poisson solver with the
-! immersed boundary mask in ibm_cylinder.bp, shared with the 100 and 110
-! cases (a cylinder of radius 0.8 about x = 5, y = 6, axis along z). It
-! catches crashes, NaNs and numerical drift by comparing monitoring.csv
-! against a committed golden file. The test copies ibm_cylinder.bp into its
-! work directory. The mask is the same at every z, so it holds for Neumann z
-! too. Neumann z has 15 cells rather than 16, so L_z = 5.625 keeps dz = 0.375
-! as in the 110 case.
+! immersed boundary mask in ibm_cylinder_65x33x17.bp (a cylinder of radius 0.8
+! about x = 5, y = 6, axis along z, as in the 100 and 110 cases). It catches
+! crashes, NaNs and numerical drift by comparing monitoring.csv against a
+! committed golden file. The test copies the mask into its work directory.
+! Neumann z needs an odd point count, so this case has 17 z points rather than
+! the 16 of the periodic 100 and 110 cases. The mask is the same at every z, so
+! it is ibm_cylinder_65x33x16.bp with one more z plane. L_z = 6 keeps
+! dz = 0.375 as in the 110 case.
 flow_case_name = 'cylinder'
 
-L_global = 20d0, 12d0, 5.625d0
+L_global = 20d0, 12d0, 6d0
 
-dims_global = 65, 33, 16
+dims_global = 65, 33, 17
 
 nproc_dir = 1, 1, 1
 
@@ -33,7 +34,7 @@ der2nd_scheme = 'compact6'
 interpl_scheme = 'classic'
 stagder_scheme = 'compact6'
 ibm_on = T
-ibm_file = 'ibm_cylinder.bp'
+ibm_file = 'ibm_cylinder_65x33x17.bp'
 /End
 
 &checkpoint_params
