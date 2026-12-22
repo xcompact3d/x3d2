@@ -67,6 +67,7 @@ module m_poisson_fft
     procedure(fft_postprocess), deferred :: fft_postprocess
     procedure :: enforce_periodicity
     procedure :: undo_periodicity
+    procedure :: finalise => finalise_base
     procedure :: base_init
     procedure :: solve_poisson
     procedure :: stretching_matrix
@@ -292,6 +293,14 @@ contains
 
     call abort_run('undo_periodicity is not used by this Poisson BC case.')
   end subroutine undo_periodicity
+
+  subroutine finalise_base(self)
+    !! Releases what the solver owns outside the allocator. Nothing to do
+    !! for a backend that does not override it.
+    implicit none
+
+    class(poisson_fft_t) :: self
+  end subroutine finalise_base
 
   subroutine stretching_matrix(self, geo, xdirps, ydirps, zdirps, n_blk, &
                                blk_st)

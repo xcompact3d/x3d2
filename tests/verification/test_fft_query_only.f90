@@ -10,7 +10,7 @@ program test_fft_query_only
   !! The query-only mode allocates no xtdesc buffer. The rounding helper is
   !! also checked on its own.
 
-  use m_common, only: i8, is_sp
+  use m_common, only: i8
   use m_memory_estimate, only: predicted_fft_heap_bytes, round_up_bytes
   use m_cuda_memcheck_device, only: fft_workspace_bytes_query
   use m_test_utils, only: initialise_mpi, finalise_test
@@ -73,9 +73,7 @@ program test_fft_query_only
       ': predicted ', real(predicted)/1024.**3, ' GiB, measured ', &
       real(measured)/1024.**3, ' GiB'
     diff = predicted - measured
-    ! In single precision the 512^3 workspace is under 1 GiB, so the
-    ! prediction is an upper bound there.
-    if (grids(ig) >= exact_from .and. .not. is_sp) then
+    if (grids(ig) >= exact_from) then
       in_bound = abs(diff) <= max_diff_bytes
     else
       in_bound = diff >= 0_i8 .and. diff <= max_above_bytes

@@ -25,7 +25,7 @@ module m_omptgt_backend
   use m_base_backend, only: base_backend_t, source_index_boxes, &
                             check_point_fields, check_labelled_fields, &
                             abl_wall_upper_plane, shifted_z_source, &
-                            z_weight_line
+                            z_weight_line, transeq_slot
   use m_common, only: dp, MPI_X3D2_DP, move_data_loc, get_dirs_from_rdr, &
                       DIR_X, DIR_Y, DIR_Z, DIR_C, VERT, NULL_LOC, &
                       X_FACE, Y_FACE, Z_FACE, BC_DIRICHLET
@@ -96,6 +96,8 @@ module m_omptgt_backend
     procedure :: transeq_y => transeq_y_omptgt
     procedure :: transeq_z => transeq_z_omptgt
     procedure :: transeq_species => transeq_species_omptgt
+    procedure :: transeq_halo => transeq_halo_omptgt
+    procedure :: transeq_component => transeq_component_omptgt
     procedure :: tds_solve => tds_solve_omptgt
     procedure :: thom_solve => thom_solve_omptgt
     procedure :: stretch_correct_add => stretch_correct_add_omptgt
@@ -299,6 +301,93 @@ contains
     call self%transeq_omptgt_dist(dw, du, dv, w, u, v, nu, dirps)
 
   end subroutine transeq_z_omptgt
+
+  subroutine transeq_halo_omptgt(self, f, comp, dirps)
+    !! Halo exchange of one velocity component, see transeq_halo_base.
+    implicit none
+
+    class(omptgt_backend_t) :: self
+    class(field_t), intent(in) :: f
+    integer, intent(in) :: comp
+    type(dirps_t), intent(in) :: dirps
+
+    integer :: n, n_groups, dir
+    real(dp), pointer, contiguous, dimension(:, :, :) :: f_dev
+    real(dp), pointer, contiguous, dimension(:, :, :) :: send_s, send_e, &
+                                                         recv_s, recv_e
+
+    call resolve_field_t(f_dev, f)
+
+    dir = dirps%dir
+    n_groups = self%allocator%get_n_groups(dir)
+    n = self%mesh%get_n(dir, VERT)
+
+    select case (transeq_slot(comp, dir))
+    case (1)
+      send_s => self%u_send_s_dev; send_e => self%u_send_e_dev
+      recv_s => self%u_recv_s_dev; recv_e => self%u_recv_e_dev
+    case (2)
+      send_s => self%v_send_s_dev; send_e => self%v_send_e_dev
+      recv_s => self%v_recv_s_dev; recv_e => self%v_recv_e_dev
+    case (3)
+      send_s => self%w_send_s_dev; send_e => self%w_send_e_dev
+      recv_s => self%w_recv_s_dev; recv_e => self%w_recv_e_dev
+    case default
+      return
+    end select
+
+    call copy_into_buffers(send_s, send_e, f_dev, n, n_groups)
+    call sendrecv_fields(recv_s, recv_e, send_s, send_e, &
+                         SZ*self%n_halo*n_groups, &
+                         self%mesh%par%nproc_dir(dir), &
+                         self%mesh%par%pprev(dir), &
+                         self%mesh%par%pnext(dir))
+
+  end subroutine transeq_halo_omptgt
+
+  subroutine transeq_component_omptgt(self, df, f, conv, comp, nu, dirps)
+    !! One velocity component of the transport equation, see
+    !! transeq_component_base.
+    implicit none
+
+    class(omptgt_backend_t) :: self
+    class(field_t), intent(inout) :: df
+    class(field_t), intent(in) :: f, conv
+    integer, intent(in) :: comp
+    real(dp), intent(in) :: nu
+    type(dirps_t), intent(in) :: dirps
+
+    real(dp), pointer, contiguous, dimension(:, :, :) :: f_dev, conv_dev, &
+                                                         df_dev
+    type(omptgt_tdsops_t), pointer :: der1st, der1st_sym, der2nd, der2nd_sym
+
+    call resolve_field_t(f_dev, f)
+    call resolve_field_t(conv_dev, conv)
+    call resolve_field_t(df_dev, df)
+
+    call resolve_dirps(dirps, der1st, der1st_sym, der2nd, der2nd_sym)
+
+    select case (transeq_slot(comp, dirps%dir))
+    case (1)
+      call transeq_dist_component(self, df_dev, f_dev, conv_dev, nu, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  der1st, der1st_sym, der2nd, dirps%dir)
+    case (2)
+      call transeq_dist_component(self, df_dev, f_dev, conv_dev, nu, &
+                                  self%v_recv_s_dev, self%v_recv_e_dev, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  der1st_sym, der1st, der2nd_sym, dirps%dir)
+    case (3)
+      call transeq_dist_component(self, df_dev, f_dev, conv_dev, nu, &
+                                  self%w_recv_s_dev, self%w_recv_e_dev, &
+                                  self%u_recv_s_dev, self%u_recv_e_dev, &
+                                  der1st_sym, der1st, der2nd_sym, dirps%dir)
+    end select
+
+    call df%set_data_loc(f%data_loc)
+
+  end subroutine transeq_component_omptgt
 
   subroutine transeq_species_omptgt(self, dspec, uvw, spec, nu, dirps, sync)
     !! Computes the convection and diffusion of a scalar species in the
