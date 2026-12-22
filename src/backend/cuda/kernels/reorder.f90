@@ -10,12 +10,16 @@ module m_cuda_kernels_reorder
   !> reorders up to 2.4x slower). Every launch must therefore use exactly
   !> these shapes: dim3(TB, TB, 1) for the tiled reorders, sum_yintox and
   !> their _edge kernels, and dim3(TB, TB_PACK_Y, 1) for pack_x2c_dp/sp.
+  !> The TB x TB kernels carry launch_bounds(1024) so that the compiler
+  !> keeps them within the register budget of a 1024 thread block; without
+  !> it the -O0 Debug build used up to 66 registers and every launch failed
+  !> with "too many resources requested for launch".
   integer, parameter :: TB = min(SZ, 32)
   integer, parameter :: TB_PACK_Y = min(SZ, 8)
 
 contains
 
-  attributes(global) subroutine reorder_c2x(u_x, u_c, nz)
+  attributes(global) launch_bounds(1024) subroutine reorder_c2x(u_x, u_c, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_x
@@ -50,7 +54,7 @@ contains
 
   end subroutine reorder_c2x
 
-  attributes(global) subroutine reorder_c2x_edge( &
+  attributes(global) launch_bounds(1024) subroutine reorder_c2x_edge( &
     u_x, u_c, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -95,7 +99,7 @@ contains
 
   end subroutine reorder_c2x_edge
 
-  attributes(global) subroutine reorder_x2c(u_c, u_x, nz)
+  attributes(global) launch_bounds(1024) subroutine reorder_x2c(u_c, u_x, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_c
@@ -130,7 +134,7 @@ contains
 
   end subroutine reorder_x2c
 
-  attributes(global) subroutine reorder_x2c_edge( &
+  attributes(global) launch_bounds(1024) subroutine reorder_x2c_edge( &
     u_c, u_x, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -280,7 +284,7 @@ contains
 
   end subroutine pack_c_sp
 
-  attributes(global) subroutine reorder_x2y(u_y, u_x, nz)
+  attributes(global) launch_bounds(1024) subroutine reorder_x2y(u_y, u_x, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_y
@@ -315,7 +319,7 @@ contains
 
   end subroutine reorder_x2y
 
-  attributes(global) subroutine reorder_x2y_edge( &
+  attributes(global) launch_bounds(1024) subroutine reorder_x2y_edge( &
     u_y, u_x, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -387,7 +391,7 @@ contains
 
   end subroutine reorder_x2z
 
-  attributes(global) subroutine reorder_y2x(u_x, u_y, nz)
+  attributes(global) launch_bounds(1024) subroutine reorder_y2x(u_x, u_y, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_x
@@ -422,7 +426,7 @@ contains
 
   end subroutine reorder_y2x
 
-  attributes(global) subroutine reorder_y2x_edge( &
+  attributes(global) launch_bounds(1024) subroutine reorder_y2x_edge( &
     u_x, u_y, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -467,7 +471,8 @@ contains
 
   end subroutine reorder_y2x_edge
 
-  attributes(global) subroutine reorder_y2z(u_z, u_y, nx, nz)
+  attributes(global) launch_bounds(1024) subroutine reorder_y2z( &
+    u_z, u_y, nx, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_z
@@ -502,7 +507,7 @@ contains
 
   end subroutine reorder_y2z
 
-  attributes(global) subroutine reorder_y2z_edge( &
+  attributes(global) launch_bounds(1024) subroutine reorder_y2z_edge( &
     u_z, u_y, nx, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -574,7 +579,8 @@ contains
 
   end subroutine reorder_z2x
 
-  attributes(global) subroutine reorder_z2y(u_y, u_z, nx, nz)
+  attributes(global) launch_bounds(1024) subroutine reorder_z2y( &
+    u_y, u_z, nx, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_y
@@ -609,7 +615,7 @@ contains
 
   end subroutine reorder_z2y
 
-  attributes(global) subroutine reorder_z2y_edge( &
+  attributes(global) launch_bounds(1024) subroutine reorder_z2y_edge( &
     u_y, u_z, nx, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -654,7 +660,7 @@ contains
 
   end subroutine reorder_z2y_edge
 
-  attributes(global) subroutine sum_yintox(u_x, u_y, nz)
+  attributes(global) launch_bounds(1024) subroutine sum_yintox(u_x, u_y, nz)
     implicit none
 
     real(dp), device, intent(inout), dimension(:, :, :) :: u_x
@@ -693,7 +699,7 @@ contains
 
   end subroutine sum_yintox
 
-  attributes(global) subroutine sum_yintox_edge( &
+  attributes(global) launch_bounds(1024) subroutine sum_yintox_edge( &
     u_x, u_y, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
