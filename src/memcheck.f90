@@ -67,12 +67,22 @@ program x3d2_memcheck
 
   ! Exit code: 0 FITS, 1 BORDERLINE, 2 DOES_NOT_FIT or UNSUPPORTED.
   select case (trim(ctx%final_verdict))
+#ifdef CUDA
   case ('FITS')
     call exit(0)
   case ('BORDERLINE')
     call exit(1)
   case default
     call exit(2)
+#else
+    ! exit is a GNU extension, which -std=f2018 rejects: stop sets the code.
+  case ('FITS')
+    stop 0
+  case ('BORDERLINE')
+    stop 1
+  case default
+    stop 2
+#endif
   end select
 
 contains
@@ -82,7 +92,12 @@ contains
     integer :: ierr_finalize
 
     call MPI_Finalize(ierr_finalize)
+#ifdef CUDA
     call abort_run('x3d2-memcheck: no usable CUDA device', collective=.true.)
+#else
+    call abort_run('x3d2-memcheck: the host memory info of /proc is not &
+                   &readable', collective=.true.)
+#endif
   end subroutine no_device_exit
 
   subroutine query_card_gib()
