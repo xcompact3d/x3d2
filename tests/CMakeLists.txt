@@ -530,15 +530,15 @@ function(define_backend_tests backend)
     if(${backend} STREQUAL cuda)
       foreach(stretch bottom centred top-bottom)
         set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
-        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
+        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch})
       endforeach()
       foreach(stretch centred top-bottom)
         set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
       endforeach()
       if(WITH_MPI)
         set(X3D2_TEST_NAME_SUFFIX _pdp_bottom_abort)
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch bottom --scheme 6)
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch bottom)
         set_tests_properties(
           test_poisson_bc_${backend}_2_pdp_bottom_abort PROPERTIES
           PASS_REGULAR_EXPRESSION "supports only centred and top-bottom y stretching"
@@ -548,7 +548,7 @@ function(define_backend_tests backend)
       # The other BC codes stop at the abort of the solver
       foreach(bc ppp dpp ddp)
         set(X3D2_TEST_NAME_SUFFIX _${bc}_centred_abort)
-        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --stretch centred --scheme 6)
+        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --stretch centred)
         set_tests_properties(
           test_poisson_bc_${backend}_1_${bc}_centred_abort PROPERTIES
           PASS_REGULAR_EXPRESSION "supports stretching in y-direction only"
@@ -558,8 +558,8 @@ function(define_backend_tests backend)
     elseif(is_omp)
       foreach(stretch centred top-bottom)
         set(X3D2_TEST_NAME_SUFFIX _pdp_${stretch})
-        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
-        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch} --scheme 6)
+        define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc pdp --stretch ${stretch})
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --stretch ${stretch})
       endforeach()
     endif()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart

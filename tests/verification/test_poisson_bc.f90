@@ -341,7 +341,7 @@ program test_poisson
   integer :: nrank, nproc
   integer :: ic, idx, iarg, ios
   integer :: nproc_dir(3)
-  integer :: scheme
+  integer :: scheme = 6
   character(len=32) :: arg
   character(len=len(arg)) :: only_bc
   character(len=len(cases(1)%stretching)) :: only_stretch
@@ -351,7 +351,7 @@ program test_poisson
   logical :: allpass
   logical :: dump_matrix
 
-  type(poisson_deriv_case_t) :: deriv_cfg
+  type(poisson_deriv_case_t) :: deriv_cfg = deriv_cases(1)
 
   ! Per-config results for final summary
   type(test_result_t) :: results(size(tests), size(cases))
