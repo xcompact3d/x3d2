@@ -49,7 +49,11 @@ jobs:
            || github.event.action == 'labeled'
          )
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    # The wait includes the time the GitLab pipeline queues behind others on
+    # the single GPU runner, at about 49 min each with the Debug tests, so 180
+    # min cancelled the fourth of a burst. 360 is the most a GitHub-hosted job
+    # may run; the job only polls, so a long limit costs nothing.
+    timeout-minutes: 360
     concurrency:
       # A force-push supersedes the pipeline already running for this PR.
       group: gitlab-ci-${{ github.event.pull_request.number }}
