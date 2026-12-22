@@ -22,7 +22,8 @@ module m_omp_backend
 
   implicit none
 
-  private :: transeq_halo_exchange, transeq_dist_component
+  private :: transeq_halo_exchange, transeq_dist_component, &
+             exchange_halo_buffers
 
   type, extends(base_backend_t) :: omp_backend_t
     !character(len=*), parameter :: name = 'omp'
@@ -249,35 +250,41 @@ contains
 
     select case (transeq_slot(comp, dir))
     case (1)
-      call copy_into_buffers(self%u_send_s, self%u_send_e, f%data, &
-                             n, n_groups)
-      call sendrecv_fields(self%u_recv_s, self%u_recv_e, &
-                           self%u_send_s, self%u_send_e, &
-                           SZ*self%n_halo*n_groups, &
-                           self%mesh%par%nproc_dir(dir), &
-                           self%mesh%par%pprev(dir), &
-                           self%mesh%par%pnext(dir))
+      call exchange_halo_buffers(self, f%data, n, n_groups, dir, &
+                                 self%u_send_s, self%u_send_e, &
+                                 self%u_recv_s, self%u_recv_e)
     case (2)
-      call copy_into_buffers(self%v_send_s, self%v_send_e, f%data, &
-                             n, n_groups)
-      call sendrecv_fields(self%v_recv_s, self%v_recv_e, &
-                           self%v_send_s, self%v_send_e, &
-                           SZ*self%n_halo*n_groups, &
-                           self%mesh%par%nproc_dir(dir), &
-                           self%mesh%par%pprev(dir), &
-                           self%mesh%par%pnext(dir))
+      call exchange_halo_buffers(self, f%data, n, n_groups, dir, &
+                                 self%v_send_s, self%v_send_e, &
+                                 self%v_recv_s, self%v_recv_e)
     case (3)
-      call copy_into_buffers(self%w_send_s, self%w_send_e, f%data, &
-                             n, n_groups)
-      call sendrecv_fields(self%w_recv_s, self%w_recv_e, &
-                           self%w_send_s, self%w_send_e, &
-                           SZ*self%n_halo*n_groups, &
-                           self%mesh%par%nproc_dir(dir), &
-                           self%mesh%par%pprev(dir), &
-                           self%mesh%par%pnext(dir))
+      call exchange_halo_buffers(self, f%data, n, n_groups, dir, &
+                                 self%w_send_s, self%w_send_e, &
+                                 self%w_recv_s, self%w_recv_e)
     end select
 
   end subroutine transeq_halo_omp
+
+  subroutine exchange_halo_buffers(self, f_dev, n, n_groups, dir, &
+                                   send_s, send_e, recv_s, recv_e)
+    !! Copies the halo planes of one field into its send buffers and
+    !! exchanges them with the neighbouring ranks.
+    implicit none
+
+    class(omp_backend_t) :: self
+    real(dp), dimension(:, :, :), intent(in) :: f_dev
+    integer, intent(in) :: n, n_groups, dir
+    real(dp), dimension(:, :, :), intent(inout) :: send_s, send_e, &
+                                                   recv_s, recv_e
+
+    call copy_into_buffers(send_s, send_e, f_dev, n, n_groups)
+    call sendrecv_fields(recv_s, recv_e, send_s, send_e, &
+                         SZ*self%n_halo*n_groups, &
+                         self%mesh%par%nproc_dir(dir), &
+                         self%mesh%par%pprev(dir), &
+                         self%mesh%par%pnext(dir))
+
+  end subroutine exchange_halo_buffers
 
   subroutine transeq_component_omp(self, df, f, conv, comp, nu, dirps)
     !! One velocity component of the transport equation, see
