@@ -10,6 +10,11 @@ module m_poisson_fft
 
   private :: fill_stretched_diagonals, interp_transfer
 
+  !> Appended to the aborts on a cell count that does not divide by the
+  !! ranks. A non-periodic direction has one cell fewer than points.
+  character(len=*), parameter :: rank_split_hint = ' With 2^n ranks, use &
+    &2^n + 1 points in a non-periodic direction and 2^n in a periodic one.'
+
   !> The 1D factors of waves_set along one spectral dimension, see
   !! spectral_line. The _im factors differ from the _re ones only along a
   !! non-periodic r2c direction.

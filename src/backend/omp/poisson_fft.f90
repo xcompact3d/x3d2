@@ -10,7 +10,8 @@ module m_omp_poisson_fft
   use m_common, only: dp, CELL
   use m_field, only: field_t
   use m_mesh, only: mesh_t
-  use m_poisson_fft, only: poisson_fft_t, poisson_bc_code, spectral_dirs
+  use m_poisson_fft, only: poisson_fft_t, poisson_bc_code, spectral_dirs, &
+                           rank_split_hint
   use m_tdsops, only: dirps_t
 
   use m_omp_spectral, only: process_spectral_000, process_spectral_010, &
@@ -360,7 +361,7 @@ contains
                                     self%nz_loc])) then
         call abort_run('The OpenMP 11x Poisson solver needs the y and z &
                        &cell counts to be divisible by the number of ranks &
-                       &along them.')
+                       &along them.'//rank_split_hint)
       end if
 
       allocate (self%r_xp(self%dc%xsz(1), self%dc%xsz(2), self%dc%xsz(3)))
