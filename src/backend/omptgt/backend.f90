@@ -313,6 +313,8 @@ contains
 
     integer :: n, n_groups, dir
     real(dp), pointer, contiguous, dimension(:, :, :) :: f_dev
+    real(dp), pointer, contiguous, dimension(:, :, :) :: send_s, send_e, &
+                                                         recv_s, recv_e
 
     call resolve_field_t(f_dev, f)
 
@@ -322,33 +324,24 @@ contains
 
     select case (transeq_slot(comp, dir))
     case (1)
-      call copy_into_buffers(self%u_send_s_dev, self%u_send_e_dev, f_dev, n, &
-                             n_groups)
-      call sendrecv_fields(self%u_recv_s_dev, self%u_recv_e_dev, &
-                           self%u_send_s_dev, self%u_send_e_dev, &
-                           SZ*self%n_halo*n_groups, &
-                           self%mesh%par%nproc_dir(dir), &
-                           self%mesh%par%pprev(dir), &
-                           self%mesh%par%pnext(dir))
+      send_s => self%u_send_s_dev; send_e => self%u_send_e_dev
+      recv_s => self%u_recv_s_dev; recv_e => self%u_recv_e_dev
     case (2)
-      call copy_into_buffers(self%v_send_s_dev, self%v_send_e_dev, f_dev, n, &
-                             n_groups)
-      call sendrecv_fields(self%v_recv_s_dev, self%v_recv_e_dev, &
-                           self%v_send_s_dev, self%v_send_e_dev, &
-                           SZ*self%n_halo*n_groups, &
-                           self%mesh%par%nproc_dir(dir), &
-                           self%mesh%par%pprev(dir), &
-                           self%mesh%par%pnext(dir))
+      send_s => self%v_send_s_dev; send_e => self%v_send_e_dev
+      recv_s => self%v_recv_s_dev; recv_e => self%v_recv_e_dev
     case (3)
-      call copy_into_buffers(self%w_send_s_dev, self%w_send_e_dev, f_dev, n, &
-                             n_groups)
-      call sendrecv_fields(self%w_recv_s_dev, self%w_recv_e_dev, &
-                           self%w_send_s_dev, self%w_send_e_dev, &
-                           SZ*self%n_halo*n_groups, &
-                           self%mesh%par%nproc_dir(dir), &
-                           self%mesh%par%pprev(dir), &
-                           self%mesh%par%pnext(dir))
+      send_s => self%w_send_s_dev; send_e => self%w_send_e_dev
+      recv_s => self%w_recv_s_dev; recv_e => self%w_recv_e_dev
+    case default
+      return
     end select
+
+    call copy_into_buffers(send_s, send_e, f_dev, n, n_groups)
+    call sendrecv_fields(recv_s, recv_e, send_s, send_e, &
+                         SZ*self%n_halo*n_groups, &
+                         self%mesh%par%nproc_dir(dir), &
+                         self%mesh%par%pprev(dir), &
+                         self%mesh%par%pnext(dir))
 
   end subroutine transeq_halo_omptgt
 
