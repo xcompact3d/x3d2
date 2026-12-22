@@ -35,6 +35,7 @@ module m_mesh
     generic :: get_n => get_n_dir, get_n_phi
 
     procedure :: get_coordinates
+    procedure :: y_stretched_weights
   end type mesh_t
 
   interface mesh_t
@@ -374,6 +375,42 @@ contains
       error stop "Unknown data_loc in get_coordinates" ! logger-exempt: pure
     end select
   end function
+
+  function y_stretched_weights(self) result(weights)
+    !! Weights of this rank's local vertex y planes for a volume mean on a
+    !! mesh with y stretching: plane j has the weight dy/(ppy*L(2)), with
+    !! dy = d(2) and ppy = vert_ds the analytic derivative of the y
+    !! stretching function, as in Incompact3d. The weight is not a cell
+    !! width. With walls in y, the two wall planes have half the weight,
+    !! the trapezoid rule, so the weights sum to 1 over the global y extent
+    !! and they can be passed to
+    !! [[m_base_backend(module):y_weighted_mean(function)]]. Without the
+    !! halving they would sum to about 1 + (dy_1 + dy_ny)/(2*L(2)).
+    !! Incompact3d's channel_cfr does not halve them, but the no-slip walls
+    !! have u = 0, so its bulk velocity is the same.
+    class(mesh_t), intent(in) :: self
+    real(dp), allocatable :: weights(:)
+
+    integer :: dims(3), global_dims(3), j_first, j_last
+
+    if (.not. self%geo%stretched(2)) &
+      call abort_run('y_stretched_weights needs a mesh with y stretching.')
+
+    dims = self%get_dims(VERT)
+    weights = self%geo%d(2)/(self%geo%L(2)*self%geo%vert_ds(1:dims(2), 2))
+
+    if (.not. self%grid%periodic_BC(2)) then
+      ! The local planes that are the global first and last vertex planes
+      global_dims = self%get_global_dims(VERT)
+      j_first = 1 - self%par%n_offset(2)
+      j_last = global_dims(2) - self%par%n_offset(2)
+      if (j_first >= 1 .and. j_first <= dims(2)) &
+        weights(j_first) = 0.5_dp*weights(j_first)
+      if (j_last >= 1 .and. j_last <= dims(2)) &
+        weights(j_last) = 0.5_dp*weights(j_last)
+    end if
+
+  end function y_stretched_weights
 
   pure function global_cell_dims(vert_dims, periodic) result(cell_dims)
     !! Global number of cells per direction: a periodic direction has as many

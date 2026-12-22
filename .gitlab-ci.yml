@@ -33,14 +33,15 @@ stages:
     # property keeps it.
     - CTEST_ARGS="--output-on-failure --timeout 900 --repeat after-timeout:2"
     # The Debug pass reruns the unit and verification tests of the Release
-    # pass, which is half the test time of a job. Pull request pipelines still
-    # build Debug, to catch compile errors, but run its tests only on main,
-    # on tags, in manual runs, or when DEBUG_TESTS=ON is set.
+    # pass, which doubles a job's test time (a pipeline takes about 48 min
+    # with it, 22 min without). It runs on every pipeline, pull requests
+    # included: some failures show only at -O0, such as a GPU kernel that
+    # needs more registers than its block allows and so never launches
+    # (#520). Set DEBUG_TESTS=OFF to skip it.
     - |
-      RUN_DEBUG_TESTS=OFF
-      if [ "${CI_COMMIT_BRANCH}" == "main" ] || [ -n "${CI_COMMIT_TAG}" ] \
-         || [ "${CI_PIPELINE_SOURCE}" == "web" ] || [ "${DEBUG_TESTS}" == "ON" ]; then
-        RUN_DEBUG_TESTS=ON
+      RUN_DEBUG_TESTS=ON
+      if [ "${DEBUG_TESTS}" == "OFF" ]; then
+        RUN_DEBUG_TESTS=OFF
       fi
       echo "Debug tests: ${RUN_DEBUG_TESTS}"
     - echo "Configure Debug build"
