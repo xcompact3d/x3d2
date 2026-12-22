@@ -57,6 +57,7 @@ program x3d2_poisson_solver
 
   integer :: dims_global(3), nproc_dir(3), dims(3)
   integer :: nproc, ierr
+  integer :: i
   real(dp) :: L_global(3)
   ! real(dp) :: l2_err = 0.0_dp
   character(len=9) :: bc_x_name, bc_y_name, bc_z_name
@@ -174,7 +175,7 @@ program x3d2_poisson_solver
   call log_info('Ranks: '//str(nproc))
   call log_info('Backend: '//trim(backend_name))
   call log_info('Scheme: '//str(scheme))
-  ! call log_info("L2 error relative to analytical solution (test cases only): "//str(l2_err))
+  call log_info('Repeats: '//str(repeat_count))
   call log_info('Solve time (min):  '//str(min_time, '(ES12.4)')//' s')
   call log_info('Solve time (mean): ' &
                 //str(sum_time/real(repeat_count, dp), '(ES12.4)')//' s')
@@ -192,7 +193,6 @@ contains
     !! Any other input prints one usage line and stops.
     integer :: nargs, iarg, ios
     character(len=32) :: arg
-    character(len=1) :: scheme_char
 
     nargs = command_argument_count()
 
@@ -210,7 +210,7 @@ contains
     iarg = 4
     if (nargs >= iarg) then
       call get_command_argument(iarg, arg)
-      if (trim(arg) /= '--repeat') then
+      if (trim(arg) /= '--repeat' .and. trim(arg) /= '--scheme') then
         if (nargs < iarg + 2) call usage_error()
         call get_command_argument(iarg, bc_x_name)
         call get_command_argument(iarg + 1, bc_y_name)
@@ -225,25 +225,28 @@ contains
       end if
     end if
 
-    if (nargs >= iarg) then
-      call get_command_argument(iarg, arg)
-      if (trim(arg) /= '--repeat') call usage_error()
-      if (nargs < iarg + 1) call usage_error()
-      call get_command_argument(iarg + 1, arg)
-      read (arg, *, iostat=ios) repeat_count
-      if (ios /= 0 .or. repeat_count < 1) call usage_error()
-      iarg = iarg + 2
-    end if
+    ! Calling this twice to account for cases where both the repeat and scheme
+    ! CLIs are accounted for.
 
-    if (nargs >= iarg) then
-      call get_command_argument(iarg, arg)
-      if (trim(arg) /= '--scheme') call usage_error()
-      if (nargs < iarg + 1) call usage_error()
-      call get_command_argument(iarg + 1, scheme_char)
-      read (scheme_char, *, iostat=ios) scheme
-      if (ios /= 0 .or. (scheme /= 2 .and. scheme /= 6)) call usage_error()
-      iarg = iarg + 2
-    end if
+    do i = 1, 2
+      if (nargs >= iarg) then
+        call get_command_argument(iarg, arg)
+        if (trim(arg) /= '--repeat' .and. trim(arg) /= '--scheme') then
+          call usage_error()
+        end if
+        if (nargs < iarg + 1) call usage_error()
+        if (trim(arg) == '--repeat') then
+          call get_command_argument(iarg + 1, arg)
+          read (arg, *, iostat=ios) repeat_count
+          if (ios /= 0 .or. repeat_count < 1) call usage_error()
+        elseif (trim(arg) == '--scheme') then
+          call get_command_argument(iarg + 1, arg)
+          read (arg, *, iostat=ios) scheme
+          if (ios /= 0 .or. (scheme /= 2 .and. scheme /= 6)) call usage_error()
+        end if
+        iarg = iarg + 2
+      end if
+    end do
 
     if (nargs >= iarg) call usage_error()
 
