@@ -4,22 +4,26 @@ module m_cuda_kernels_reorder
   use m_common, only: dp, sp
   use m_cuda_common, only: SZ
 
-  !> Thread block shapes of the tiled kernels. The _edge and pack kernels
-  !> step their tile loops by these constants rather than by blockDim, so
-  !> the loops resolve at compile time (a runtime blockDim stride made the
-  !> reorders up to 2.4x slower). Every launch must therefore use exactly
-  !> these shapes: dim3(TB, TB, 1) for the tiled reorders, sum_yintox and
-  !> their _edge kernels, and dim3(TB, TB_PACK_Y, 1) for pack_x2c_dp/sp.
-  !> The TB x TB kernels carry launch_bounds(1024) so that the compiler
-  !> keeps them within the register budget of a 1024 thread block; without
-  !> it the -O0 Debug build used up to 66 registers and every launch failed
-  !> with "too many resources requested for launch".
+  !> Thread block shapes of the tiled kernels. Each kernel moves one
+  !> SZ x SZ tile with a TB x TB_Y block, every thread stepping over the
+  !> tile by these constants rather than by blockDim, so the loops resolve
+  !> at compile time (a runtime blockDim stride made the reorders up to 2.4x
+  !> slower, #520). Every launch must therefore use exactly these shapes:
+  !> dim3(TB, TB_Y, 1) for the tiled reorders, sum_yintox and their _edge
+  !> kernels, and dim3(TB, TB_PACK_Y, 1) for pack_x2c_dp/sp.
+  !> 32 x 8 blocks (#531) run the tiled reorders 1-11% faster than 32 x 32
+  !> ones in double precision on an A100 and 31-40% faster in single, and
+  !> sum_yintox about 25% and 55%. They also fit six to an SM of 1536
+  !> threads (cc86), against one 32 x 32 block. launch_bounds(256), the most
+  !> TB*TB_Y can be (a named constant is not accepted there), keeps the
+  !> compiler within the register budget of that block size.
   integer, parameter :: TB = min(SZ, 32)
+  integer, parameter :: TB_Y = min(SZ, 8)
   integer, parameter :: TB_PACK_Y = min(SZ, 8)
 
 contains
 
-  attributes(global) launch_bounds(1024) subroutine reorder_c2x(u_x, u_c, nz)
+  attributes(global) launch_bounds(256) subroutine reorder_c2x(u_x, u_c, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_x
@@ -27,34 +31,32 @@ contains
     integer, value, intent(in) :: nz
 
     real(dp), shared :: tile(SZ + 1, SZ)
-    integer :: i, j, b_i, b_j, b_k
+    integer :: i, j, b_i, b_j, b_k, ii, jj
 
-    i = threadIdx%x; j = threadIdx%y; 
+    i = threadIdx%x; j = threadIdx%y
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    tile(i, j) = u_c(i + (b_i - 1)*SZ, j + (b_j - 1)*SZ, b_k)
-    if (SZ == 64) then
-      tile(i + 32, j) = u_c(i + 32 + (b_i - 1)*SZ, j + (b_j - 1)*SZ, b_k)
-      tile(i, j + 32) = u_c(i + (b_i - 1)*SZ, j + 32 + (b_j - 1)*SZ, b_k)
-      tile(i + 32, j + 32) = &
-        u_c(i + 32 + (b_i - 1)*SZ, j + 32 + (b_j - 1)*SZ, b_k)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        tile(i + ii, j + jj) = &
+          u_c(i + ii + (b_i - 1)*SZ, j + jj + (b_j - 1)*SZ, b_k)
+      end do
+    end do
 
     call syncthreads()
 
     ! copy into output array from shared
-    u_x(i, j + (b_i - 1)*SZ, b_k + (b_j - 1)*nz) = tile(j, i)
-    if (SZ == 64) then
-      u_x(i + 32, j + (b_i - 1)*SZ, b_k + (b_j - 1)*nz) = tile(j, i + 32)
-      u_x(i, j + 32 + (b_i - 1)*SZ, b_k + (b_j - 1)*nz) = tile(j + 32, i)
-      u_x(i + 32, j + 32 + (b_i - 1)*SZ, b_k + (b_j - 1)*nz) = &
-        tile(j + 32, i + 32)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        u_x(i + ii, j + jj + (b_i - 1)*SZ, b_k + (b_j - 1)*nz) = &
+          tile(j + jj, i + ii)
+      end do
+    end do
 
   end subroutine reorder_c2x
 
-  attributes(global) launch_bounds(1024) subroutine reorder_c2x_edge( &
+  attributes(global) launch_bounds(256) subroutine reorder_c2x_edge( &
     u_x, u_c, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -74,7 +76,7 @@ contains
     b_i = blockIdx%x + o_x; b_j = blockIdx%y + o_y; b_k = blockIdx%z + o_z
 
     ! copy into shared
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_c(i + ii + (b_i - 1)*SZ, j + jj + (b_j - 1)*SZ, b_k)
@@ -84,7 +86,7 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
@@ -99,7 +101,7 @@ contains
 
   end subroutine reorder_c2x_edge
 
-  attributes(global) launch_bounds(1024) subroutine reorder_x2c(u_c, u_x, nz)
+  attributes(global) launch_bounds(256) subroutine reorder_x2c(u_c, u_x, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_c
@@ -107,34 +109,32 @@ contains
     integer, value, intent(in) :: nz
 
     real(dp), shared :: tile(SZ + 1, SZ)
-    integer :: i, j, b_i, b_j, b_k
+    integer :: i, j, b_i, b_j, b_k, ii, jj
 
-    i = threadIdx%x; j = threadIdx%y; 
+    i = threadIdx%x; j = threadIdx%y
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    tile(i, j) = u_x(i, j + (b_i - 1)*SZ, b_k + (b_j - 1)*nz)
-    if (SZ == 64) then
-      tile(i + 32, j) = u_x(i + 32, j + (b_i - 1)*SZ, b_k + (b_j - 1)*nz)
-      tile(i, j + 32) = u_x(i, j + 32 + (b_i - 1)*SZ, b_k + (b_j - 1)*nz)
-      tile(i + 32, j + 32) = &
-        u_x(i + 32, j + 32 + (b_i - 1)*SZ, b_k + (b_j - 1)*nz)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        tile(i + ii, j + jj) = &
+          u_x(i + ii, j + jj + (b_i - 1)*SZ, b_k + (b_j - 1)*nz)
+      end do
+    end do
 
     call syncthreads()
 
     ! copy into output array from shared
-    u_c(i + (b_i - 1)*SZ, j + (b_j - 1)*SZ, b_k) = tile(j, i)
-    if (SZ == 64) then
-      u_c(i + 32 + (b_i - 1)*SZ, j + (b_j - 1)*SZ, b_k) = tile(j, i + 32)
-      u_c(i + (b_i - 1)*SZ, j + 32 + (b_j - 1)*SZ, b_k) = tile(j + 32, i)
-      u_c(i + 32 + (b_i - 1)*SZ, j + 32 + (b_j - 1)*SZ, b_k) = &
-        tile(j + 32, i + 32)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        u_c(i + ii + (b_i - 1)*SZ, j + jj + (b_j - 1)*SZ, b_k) = &
+          tile(j + jj, i + ii)
+      end do
+    end do
 
   end subroutine reorder_x2c
 
-  attributes(global) launch_bounds(1024) subroutine reorder_x2c_edge( &
+  attributes(global) launch_bounds(256) subroutine reorder_x2c_edge( &
     u_c, u_x, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -154,7 +154,7 @@ contains
     b_i = blockIdx%x + o_x; b_j = blockIdx%y + o_y; b_k = blockIdx%z + o_z
 
     ! copy into shared
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_x(i + ii, j + jj + (b_i - 1)*SZ, b_k + (b_j - 1)*nz)
@@ -164,7 +164,7 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         ic = i + ii + (b_i - 1)*SZ
         jc = j + jj + (b_j - 1)*SZ
@@ -284,7 +284,7 @@ contains
 
   end subroutine pack_c_sp
 
-  attributes(global) launch_bounds(1024) subroutine reorder_x2y(u_y, u_x, nz)
+  attributes(global) launch_bounds(256) subroutine reorder_x2y(u_y, u_x, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_y
@@ -292,34 +292,32 @@ contains
     integer, value, intent(in) :: nz
 
     real(dp), shared :: tile(SZ + 1, SZ)
-    integer :: i, j, b_i, b_j, b_k
+    integer :: i, j, b_i, b_j, b_k, ii, jj
 
-    i = threadIdx%x; j = threadIdx%y; 
+    i = threadIdx%x; j = threadIdx%y
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    tile(i, j) = u_x(i, j + (b_i - 1)*SZ, b_j + (b_k - 1)*nz)
-    if (SZ == 64) then
-      tile(i + 32, j) = u_x(i + 32, j + (b_i - 1)*SZ, b_j + (b_k - 1)*nz)
-      tile(i, j + 32) = u_x(i, j + 32 + (b_i - 1)*SZ, b_j + (b_k - 1)*nz)
-      tile(i + 32, j + 32) = &
-        u_x(i + 32, j + 32 + (b_i - 1)*SZ, b_j + (b_k - 1)*nz)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        tile(i + ii, j + jj) = &
+          u_x(i + ii, j + jj + (b_i - 1)*SZ, b_j + (b_k - 1)*nz)
+      end do
+    end do
 
     call syncthreads()
 
     ! copy into output array from shared
-    u_y(i, j + (b_k - 1)*SZ, b_j + (b_i - 1)*nz) = tile(j, i)
-    if (SZ == 64) then
-      u_y(i + 32, j + (b_k - 1)*SZ, b_j + (b_i - 1)*nz) = tile(j, i + 32)
-      u_y(i, j + 32 + (b_k - 1)*SZ, b_j + (b_i - 1)*nz) = tile(j + 32, i)
-      u_y(i + 32, j + 32 + (b_k - 1)*SZ, b_j + (b_i - 1)*nz) = &
-        tile(j + 32, i + 32)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        u_y(i + ii, j + jj + (b_k - 1)*SZ, b_j + (b_i - 1)*nz) = &
+          tile(j + jj, i + ii)
+      end do
+    end do
 
   end subroutine reorder_x2y
 
-  attributes(global) launch_bounds(1024) subroutine reorder_x2y_edge( &
+  attributes(global) launch_bounds(256) subroutine reorder_x2y_edge( &
     u_y, u_x, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -339,7 +337,7 @@ contains
     b_i = blockIdx%x + o_x; b_j = blockIdx%y + o_y; b_k = blockIdx%z + o_z
 
     ! copy into shared
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_x(i + ii, j + jj + (b_i - 1)*SZ, b_j + (b_k - 1)*nz)
@@ -349,7 +347,7 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         ic = i + ii + (b_i - 1)*SZ
         jc = j + jj + (b_k - 1)*SZ
@@ -391,7 +389,7 @@ contains
 
   end subroutine reorder_x2z
 
-  attributes(global) launch_bounds(1024) subroutine reorder_y2x(u_x, u_y, nz)
+  attributes(global) launch_bounds(256) subroutine reorder_y2x(u_x, u_y, nz)
     implicit none
 
     real(dp), device, intent(out), dimension(:, :, :) :: u_x
@@ -399,34 +397,32 @@ contains
     integer, value, intent(in) :: nz
 
     real(dp), shared :: tile(SZ + 1, SZ)
-    integer :: i, j, b_i, b_j, b_k
+    integer :: i, j, b_i, b_j, b_k, ii, jj
 
-    i = threadIdx%x; j = threadIdx%y; 
+    i = threadIdx%x; j = threadIdx%y
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    tile(i, j) = u_y(i, (b_j - 1)*SZ + j, (b_i - 1)*nz + b_k)
-    if (SZ == 64) then
-      tile(i + 32, j) = u_y(i + 32, (b_j - 1)*SZ + j, (b_i - 1)*nz + b_k)
-      tile(i, j + 32) = u_y(i, (b_j - 1)*SZ + j + 32, (b_i - 1)*nz + b_k)
-      tile(i + 32, j + 32) = &
-        u_y(i + 32, (b_j - 1)*SZ + j + 32, (b_i - 1)*nz + b_k)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        tile(i + ii, j + jj) = &
+          u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_i - 1)*nz + b_k)
+      end do
+    end do
 
     call syncthreads()
 
     ! copy into output array from shared
-    u_x(i, (b_i - 1)*SZ + j, (b_j - 1)*nz + b_k) = tile(j, i)
-    if (SZ == 64) then
-      u_x(i + 32, (b_i - 1)*SZ + j, (b_j - 1)*nz + b_k) = tile(j, i + 32)
-      u_x(i, (b_i - 1)*SZ + j + 32, (b_j - 1)*nz + b_k) = tile(j + 32, i)
-      u_x(i + 32, (b_i - 1)*SZ + j + 32, (b_j - 1)*nz + b_k) = &
-        tile(j + 32, i + 32)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        u_x(i + ii, (b_i - 1)*SZ + j + jj, (b_j - 1)*nz + b_k) = &
+          tile(j + jj, i + ii)
+      end do
+    end do
 
   end subroutine reorder_y2x
 
-  attributes(global) launch_bounds(1024) subroutine reorder_y2x_edge( &
+  attributes(global) launch_bounds(256) subroutine reorder_y2x_edge( &
     u_x, u_y, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -446,7 +442,7 @@ contains
     b_i = blockIdx%x + o_x; b_j = blockIdx%y + o_y; b_k = blockIdx%z + o_z
 
     ! copy into shared
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_i - 1)*nz + b_k)
@@ -456,7 +452,7 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
@@ -471,7 +467,7 @@ contains
 
   end subroutine reorder_y2x_edge
 
-  attributes(global) launch_bounds(1024) subroutine reorder_y2z( &
+  attributes(global) launch_bounds(256) subroutine reorder_y2z( &
     u_z, u_y, nx, nz)
     implicit none
 
@@ -480,34 +476,32 @@ contains
     integer, value, intent(in) :: nx, nz
 
     real(dp), shared :: tile(SZ + 1, SZ)
-    integer :: i, j, b_i, b_j, b_k
+    integer :: i, j, b_i, b_j, b_k, ii, jj
 
-    i = threadIdx%x; j = threadIdx%y; 
+    i = threadIdx%x; j = threadIdx%y
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    tile(i, j) = u_y(i, (b_j - 1)*SZ + j, (b_i - 1)*nz + b_k)
-    if (SZ == 64) then
-      tile(i + 32, j) = u_y(i + 32, (b_j - 1)*SZ + j, (b_i - 1)*nz + b_k)
-      tile(i, j + 32) = u_y(i, (b_j - 1)*SZ + j + 32, (b_i - 1)*nz + b_k)
-      tile(i + 32, j + 32) = &
-        u_y(i + 32, (b_j - 1)*SZ + j + 32, (b_i - 1)*nz + b_k)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        tile(i + ii, j + jj) = &
+          u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_i - 1)*nz + b_k)
+      end do
+    end do
 
     call syncthreads()
 
     ! copy into output array from shared
-    u_z(i, b_k, (b_i - 1)*SZ + j + (b_j - 1)*nx) = tile(j, i)
-    if (SZ == 64) then
-      u_z(i + 32, b_k, (b_i - 1)*SZ + j + (b_j - 1)*nx) = tile(j, i + 32)
-      u_z(i, b_k, (b_i - 1)*SZ + j + 32 + (b_j - 1)*nx) = tile(j + 32, i)
-      u_z(i + 32, b_k, (b_i - 1)*SZ + j + 32 + (b_j - 1)*nx) = &
-        tile(j + 32, i + 32)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        u_z(i + ii, b_k, (b_i - 1)*SZ + j + jj + (b_j - 1)*nx) = &
+          tile(j + jj, i + ii)
+      end do
+    end do
 
   end subroutine reorder_y2z
 
-  attributes(global) launch_bounds(1024) subroutine reorder_y2z_edge( &
+  attributes(global) launch_bounds(256) subroutine reorder_y2z_edge( &
     u_z, u_y, nx, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -527,7 +521,7 @@ contains
     b_i = blockIdx%x + o_x; b_j = blockIdx%y + o_y; b_k = blockIdx%z + o_z
 
     ! copy into shared
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_i - 1)*nz + b_k)
@@ -537,7 +531,7 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
@@ -579,7 +573,7 @@ contains
 
   end subroutine reorder_z2x
 
-  attributes(global) launch_bounds(1024) subroutine reorder_z2y( &
+  attributes(global) launch_bounds(256) subroutine reorder_z2y( &
     u_y, u_z, nx, nz)
     implicit none
 
@@ -588,34 +582,32 @@ contains
     integer, value, intent(in) :: nx, nz
 
     real(dp), shared :: tile(SZ + 1, SZ)
-    integer :: i, j, b_i, b_j, b_k
+    integer :: i, j, b_i, b_j, b_k, ii, jj
 
-    i = threadIdx%x; j = threadIdx%y; 
+    i = threadIdx%x; j = threadIdx%y
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    tile(i, j) = u_z(i, b_k, (b_i - 1)*SZ + j + (b_j - 1)*nx)
-    if (SZ == 64) then
-      tile(i + 32, j) = u_z(i + 32, b_k, (b_i - 1)*SZ + j + (b_j - 1)*nx)
-      tile(i, j + 32) = u_z(i, b_k, (b_i - 1)*SZ + j + 32 + (b_j - 1)*nx)
-      tile(i + 32, j + 32) = &
-        u_z(i + 32, b_k, (b_i - 1)*SZ + j + 32 + (b_j - 1)*nx)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        tile(i + ii, j + jj) = &
+          u_z(i + ii, b_k, (b_i - 1)*SZ + j + jj + (b_j - 1)*nx)
+      end do
+    end do
 
     call syncthreads()
 
     ! copy into output array from shared
-    u_y(i, (b_j - 1)*SZ + j, (b_i - 1)*nz + b_k) = tile(j, i)
-    if (SZ == 64) then
-      u_y(i + 32, (b_j - 1)*SZ + j, (b_i - 1)*nz + b_k) = tile(j, i + 32)
-      u_y(i, (b_j - 1)*SZ + j + 32, (b_i - 1)*nz + b_k) = tile(j + 32, i)
-      u_y(i + 32, (b_j - 1)*SZ + j + 32, (b_i - 1)*nz + b_k) = &
-        tile(j + 32, i + 32)
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_i - 1)*nz + b_k) = &
+          tile(j + jj, i + ii)
+      end do
+    end do
 
   end subroutine reorder_z2y
 
-  attributes(global) launch_bounds(1024) subroutine reorder_z2y_edge( &
+  attributes(global) launch_bounds(256) subroutine reorder_z2y_edge( &
     u_y, u_z, nx, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -635,7 +627,7 @@ contains
     b_i = blockIdx%x + o_x; b_j = blockIdx%y + o_y; b_k = blockIdx%z + o_z
 
     ! copy into shared
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_z(i + ii, b_k, (b_i - 1)*SZ + j + jj + (b_j - 1)*nx)
@@ -645,7 +637,7 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         ic = i + ii + (b_i - 1)*SZ
         jc = j + jj + (b_j - 1)*SZ
@@ -660,7 +652,7 @@ contains
 
   end subroutine reorder_z2y_edge
 
-  attributes(global) launch_bounds(1024) subroutine sum_yintox(u_x, u_y, nz)
+  attributes(global) launch_bounds(256) subroutine sum_yintox(u_x, u_y, nz)
     implicit none
 
     real(dp), device, intent(inout), dimension(:, :, :) :: u_x
@@ -668,38 +660,33 @@ contains
     integer, value, intent(in) :: nz
 
     real(dp), shared :: tile(SZ + 1, SZ)
-    integer :: i, j, b_i, b_j, b_k
+    integer :: i, j, b_i, b_j, b_k, ii, jj
 
-    i = threadIdx%x; j = threadIdx%y; 
+    i = threadIdx%x; j = threadIdx%y
     b_i = blockIdx%x; b_j = blockIdx%y; b_k = blockIdx%z
 
     ! copy into shared
-    tile(i, j) = u_y(i, (b_j - 1)*SZ + j, (b_k) + nz*(b_i - 1))
-    if (SZ == 64) then
-      tile(i + 32, j) = u_y(i + 32, (b_j - 1)*SZ + j, (b_k) + nz*(b_i - 1))
-      tile(i, j + 32) = u_y(i, (b_j - 1)*SZ + j + 32, (b_k) + nz*(b_i - 1))
-      tile(i + 32, j + 32) = &
-        u_y(i + 32, (b_j - 1)*SZ + j + 32, (b_k) + nz*(b_i - 1))
-    end if
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        tile(i + ii, j + jj) = &
+          u_y(i + ii, (b_j - 1)*SZ + j + jj, (b_k) + nz*(b_i - 1))
+      end do
+    end do
 
     call syncthreads()
 
-    ! copy into output array from shared
-    u_x(i, (b_i - 1)*SZ + j, (b_j - 1)*nz + (b_k)) = &
-      u_x(i, (b_i - 1)*SZ + j, (b_j - 1)*nz + (b_k)) + tile(j, i)
-    if (SZ == 64) then
-      u_x(i + 32, (b_i - 1)*SZ + j, (b_j - 1)*nz + (b_k)) = &
-        u_x(i + 32, (b_i - 1)*SZ + j, (b_j - 1)*nz + (b_k)) + tile(j, i + 32)
-      u_x(i, (b_i - 1)*SZ + j + 32, (b_j - 1)*nz + (b_k)) = &
-        u_x(i, (b_i - 1)*SZ + j + 32, (b_j - 1)*nz + (b_k)) + tile(j + 32, i)
-      u_x(i + 32, (b_i - 1)*SZ + j + 32, (b_j - 1)*nz + (b_k)) = &
-        u_x(i + 32, (b_i - 1)*SZ + j + 32, (b_j - 1)*nz + (b_k)) + &
-        tile(j + 32, i + 32)
-    end if
+    ! add into output array from shared
+    do jj = 0, SZ - 1, TB_Y
+      do ii = 0, SZ - 1, TB
+        u_x(i + ii, (b_i - 1)*SZ + j + jj, (b_j - 1)*nz + (b_k)) = &
+          u_x(i + ii, (b_i - 1)*SZ + j + jj, (b_j - 1)*nz + (b_k)) &
+          + tile(j + jj, i + ii)
+      end do
+    end do
 
   end subroutine sum_yintox
 
-  attributes(global) launch_bounds(1024) subroutine sum_yintox_edge( &
+  attributes(global) launch_bounds(256) subroutine sum_yintox_edge( &
     u_x, u_y, nz, nx_real, ny_real, &
     o_x, o_y, o_z)
     !! The tiles of reorder/sum kernel of the same name that hold part of the
@@ -719,7 +706,7 @@ contains
     b_i = blockIdx%x + o_x; b_j = blockIdx%y + o_y; b_k = blockIdx%z + o_z
 
     ! copy into shared
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         tile(i + ii, j + jj) = &
           u_y(i + ii, (b_j - 1)*SZ + j + jj, b_k + nz*(b_i - 1))
@@ -729,7 +716,7 @@ contains
     call syncthreads()
 
     ! copy into output array from shared, zeroing the x/y padding
-    do jj = 0, SZ - 1, TB
+    do jj = 0, SZ - 1, TB_Y
       do ii = 0, SZ - 1, TB
         ic = j + jj + (b_i - 1)*SZ
         jc = i + ii + (b_j - 1)*SZ
