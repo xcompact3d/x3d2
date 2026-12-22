@@ -225,7 +225,8 @@ contains
         .and. tdsops%dist_sa(n_tds) > tol) then
       ! The subdomain size can differ between ranks, so each reports its own.
       call log_warn('There are '//str(n_tds)//' points in a subdomain, ' &
-                    //'it may be too few! The entry the distributed solver ' &
+                    //'it may be too few! The entry the distributed &
+                      &solver ' &
                     //'disregards in the '//operation//' operation is: ' &
                     //str(tdsops%dist_sa(n_tds))//'. It may result in ' &
                     //'numerical errors with the distributed solver!', &
@@ -248,7 +249,8 @@ contains
     integer :: i, n, n_halo
     logical :: symmetry
 
-    if (self%n_halo < 2) call abort_run('First derivative require n_halo >= 2')
+    if (self%n_halo < 2) call abort_run('First derivative require &
+            &n_halo >= 2')
 
     if (present(sym)) then
       symmetry = sym
@@ -282,6 +284,11 @@ contains
       afi = 17._dp/24._dp/delta   ! a/(2h): a=17/12
       bfi = 101._dp/600._dp/delta ! b/(4h): b=101/150
       cfi = 1._dp/600._dp/delta   ! c/(6h): c=1/100
+    case ('compact2')
+      alpha = 0._dp
+      afi = 0.5_dp/delta
+      bfi = 0._dp
+      cfi = 0._dp
     case default
       call abort_run('scheme is not defined')
     end select
@@ -338,7 +345,8 @@ contains
         end if
       end if
     case (BC_DIRICHLET)
-      if (.not. self%pentadiag) then
+      select case (scheme)
+      case ('compact6')
         ! first line (compact6 tridiag)
         self%dist_sa(1) = 0._dp
         self%dist_sc(1) = 2._dp
@@ -353,7 +361,8 @@ contains
                                0._dp, &
                                0.75_dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_s(:, 2) = self%coeffs_s(:, 2)/delta
-      else
+      case ('compact10_penta')
+        ! TODO: This is not tested in the compact10_penta test, not flagged when an error was present.
         ! compact10_penta: rows 1-2 use compact one-sided closures (same α,β as
         ! interior; 4th-order). Ghost halos unused for Dirichlet (u_s=0).
         self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
@@ -366,7 +375,19 @@ contains
                                -3._dp/40._dp, 13._dp/24._dp, &
                                -17._dp/240._dp, 0._dp]
         self%coeffs_s(:, 2) = self%coeffs_s(:, 2)/delta
-      end if
+      case ('compact2')
+        ! First line: The Dirichlet BC with second-order constraints as detailed in Lele, 1992, equation 4.1.1.
+        ! TODO: Is there a better choice for these? Go through the Thomas and distributed algorithms to check.
+        self%dist_sa(1) = 0._dp
+        self%dist_sc(1) = 0._dp
+        self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
+                               0._dp, &
+                               -1.5_dp, 2._dp, -0.5_dp, 0._dp]
+        self%coeffs_s(:, 1) = self%coeffs_s(:, 1)/delta
+      case default
+        call abort_run('The Dirichlet start BC has not been defined for the &
+                &corresponding numerical scheme', collective=.true.)
+      end select
     end select
 
     select case (bc_end)
@@ -399,7 +420,8 @@ contains
         end if
       end if
     case (BC_DIRICHLET)
-      if (.not. self%pentadiag) then
+      select case (scheme)
+      case ('compact6')
         ! last line (compact6 tridiag)
         self%dist_sa(n) = 2._dp
         self%dist_sc(n) = 0._dp
@@ -414,7 +436,7 @@ contains
                                         0._dp, &
                                         0.75_dp, 0._dp, 0._dp, 0._dp]
         self%coeffs_e(:, n_halo - 1) = self%coeffs_e(:, n_halo - 1)/delta
-      else
+      case ('compact10_penta')
         ! compact10_penta: rows N, N-1 use compact one-sided closures (mirrored).
         self%coeffs_e(:, n_halo) = [17._dp/80._dp, -67._dp/60._dp, &
                                     9._dp/4._dp, -71._dp/20._dp, &
@@ -424,9 +446,23 @@ contains
         self%coeffs_e(:, n_halo - 1) = [0._dp, 17._dp/240._dp, &
                                         -13._dp/24._dp, 3._dp/40._dp, &
                                         -103._dp/120._dp, &
-                                        301._dp/240._dp, 0._dp, 0._dp, 0._dp]
+                                        301._dp/240._dp, 0._dp, 0._dp, &
+                                        0._dp]
         self%coeffs_e(:, n_halo - 1) = self%coeffs_e(:, n_halo - 1)/delta
-      end if
+      case ('compact2')
+        ! Last line: The Dirichlet BC with second-order constraints as detailed in Lele, 1992, equation 4.1.1.
+        ! TODO: Is there a better choice for these? Go through the Thomas and distributed algorithms to check.
+        self%dist_sa(n) = 0._dp
+        self%dist_sc(n) = 0._dp
+        self%coeffs_e(:, n_halo) = [0._dp, 0._dp, 0.5_dp, &
+                                    -2._dp, &
+                                    1.5_dp, &
+                                    0._dp, 0._dp, 0._dp, 0._dp]
+        self%coeffs_e(:, n_halo) = self%coeffs_e(:, n_halo)/delta
+      case default
+        call abort_run('The Dirichlet start BC has not been defined for the &
+                &corresponding numerical scheme', collective=.true.)
+      end select
     end select
 
     if (self%pentadiag) then
@@ -471,7 +507,8 @@ contains
     integer :: i, n, n_halo
     logical :: symmetry
 
-    if (self%n_halo < 3) call abort_run('Low-pass filter requires n_halo >= 3')
+    if (self%n_halo < 3) call abort_run('Low-pass filter requires n_halo &
+            &>= 3')
     if (abs(af) >= 0.5_dp) &
       call abort_run('Low-pass filter needs -0.5 < af < 0.5')
 
@@ -670,6 +707,12 @@ contains
       else
         call abort_run('compact6-hyperviscous requires c_nu and nu0_nu')
       end if
+    case ('compact2')
+      alpha = 0._dp
+      asi = 1._dp/d2
+      bsi = 0._dp
+      csi = 0._dp
+      dsi = 0._dp
     case default
       call abort_run('scheme is not defined')
     end select
@@ -734,29 +777,69 @@ contains
                                asi, bsi, csi, dsi]
       end if
     case (BC_DIRICHLET)
-      ! first line
-      self%dist_sa(1) = 0._dp
-      self%dist_sc(1) = 11._dp
-      self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
-                             13._dp/d2, &
-                             -27._dp/d2, 15._dp/d2, -1._dp/d2, 0._dp]
-      ! second line
-      self%dist_sa(2) = 0.1_dp
-      self%dist_sc(2) = 0.1_dp
-      self%coeffs_s(:, 2) = [0._dp, 0._dp, 0._dp, 1.2_dp/d2, &
-                             -2.4_dp/d2, &
-                             1.2_dp/d2, 0._dp, 0._dp, 0._dp]
-      ! third line
-      self%dist_sa(3) = 2._dp/11._dp
-      self%dist_sc(3) = 2._dp/11._dp
-      temp1 = 3._dp/44._dp/d2; temp2 = 12._dp/11._dp/d2
-      self%coeffs_s(:, 3) = [0._dp, 0._dp, temp1, temp2, &
-                             -2._dp*(temp1 + temp2), &
-                             temp2, temp1, 0._dp, 0._dp]
-      ! fourth line is same as third
-      self%dist_sa(4) = 2._dp/11._dp
-      self%dist_sc(4) = 2._dp/11._dp
-      self%coeffs_s(:, 4) = self%coeffs_s(:, 3)
+      select case (scheme)
+      case ('compact6-hyperviscous', 'compact6')
+        ! first line
+        self%dist_sa(1) = 0._dp
+        self%dist_sc(1) = 11._dp
+        self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
+                               13._dp/d2, &
+                               -27._dp/d2, 15._dp/d2, -1._dp/d2, 0._dp]
+        ! second line
+        self%dist_sa(2) = 0.1_dp
+        self%dist_sc(2) = 0.1_dp
+        self%coeffs_s(:, 2) = [0._dp, 0._dp, 0._dp, 1.2_dp/d2, &
+                               -2.4_dp/d2, &
+                               1.2_dp/d2, 0._dp, 0._dp, 0._dp]
+        ! third line
+        self%dist_sa(3) = 2._dp/11._dp
+        self%dist_sc(3) = 2._dp/11._dp
+        temp1 = 3._dp/44._dp/d2; temp2 = 12._dp/11._dp/d2
+        self%coeffs_s(:, 3) = [0._dp, 0._dp, temp1, temp2, &
+                               -2._dp*(temp1 + temp2), &
+                               temp2, temp1, 0._dp, 0._dp]
+        ! fourth line is same as third
+        self%dist_sa(4) = 2._dp/11._dp
+        self%dist_sc(4) = 2._dp/11._dp
+        self%coeffs_s(:, 4) = self%coeffs_s(:, 3)
+      case ('compact2')
+        ! first line
+        ! Using equation 4.3.2 as seen in Lele, 1992.
+        self%dist_sa(1) = 0._dp
+        self%dist_sc(1) = 0._dp
+        self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
+                               2._dp/d2, &
+                               -5._dp/d2, 4._dp/d2, -1._dp/d2, 0._dp]
+      case ('compact10_penta')
+        ! Note: In the absence of having seen an alternative formulation for the pentadiagonal case, this has been included.
+        ! TODO: Check whether these are in fact correct.
+        ! first line
+        self%dist_sa(1) = 0._dp
+        self%dist_sc(1) = 11._dp
+        self%coeffs_s(:, 1) = [0._dp, 0._dp, 0._dp, 0._dp, &
+                               13._dp/d2, &
+                               -27._dp/d2, 15._dp/d2, -1._dp/d2, 0._dp]
+        ! second line
+        self%dist_sa(2) = 0.1_dp
+        self%dist_sc(2) = 0.1_dp
+        self%coeffs_s(:, 2) = [0._dp, 0._dp, 0._dp, 1.2_dp/d2, &
+                               -2.4_dp/d2, &
+                               1.2_dp/d2, 0._dp, 0._dp, 0._dp]
+        ! third line
+        self%dist_sa(3) = 2._dp/11._dp
+        self%dist_sc(3) = 2._dp/11._dp
+        temp1 = 3._dp/44._dp/d2; temp2 = 12._dp/11._dp/d2
+        self%coeffs_s(:, 3) = [0._dp, 0._dp, temp1, temp2, &
+                               -2._dp*(temp1 + temp2), &
+                               temp2, temp1, 0._dp, 0._dp]
+        ! fourth line is same as third
+        self%dist_sa(4) = 2._dp/11._dp
+        self%dist_sc(4) = 2._dp/11._dp
+        self%coeffs_s(:, 4) = self%coeffs_s(:, 3)
+      case default
+        call abort_run("Dirichlet start BC for the second derivative for &
+                &this scheme is not set!", collective=.true.)
+      end select
     end select
 
     select case (bc_end)
@@ -799,29 +882,67 @@ contains
                                asi, bsi - dsi, -csi, 0._dp]
       end if
     case (BC_DIRICHLET)
-      ! last line
-      self%dist_sa(n) = 11._dp
-      self%dist_sc(n) = 0._dp
-      self%coeffs_e(:, 4) = [0._dp, -1._dp/d2, 15._dp/d2, -27._dp/d2, &
-                             13._dp/d2, &
-                             0._dp, 0._dp, 0._dp, 0._dp]
-      ! second last line
-      self%dist_sa(n - 1) = 0.1_dp
-      self%dist_sc(n - 1) = 0.1_dp
-      self%coeffs_e(:, 3) = [0._dp, 0._dp, 0._dp, 1.2_dp/d2, &
-                             -2.4_dp/d2, &
-                             1.2_dp/d2, 0._dp, 0._dp, 0._dp]
-      ! third last line
-      self%dist_sa(n - 2) = 2._dp/11._dp
-      self%dist_sc(n - 2) = 2._dp/11._dp
-      temp1 = 3._dp/44._dp/d2; temp2 = 12._dp/11._dp/d2
-      self%coeffs_e(:, 2) = [0._dp, 0._dp, temp1, temp2, &
-                             -2._dp*(temp1 + temp2), &
-                             temp2, temp1, 0._dp, 0._dp]
-      ! fourth last line is same as third last
-      self%dist_sa(n - 3) = 2._dp/11._dp
-      self%dist_sc(n - 3) = 2._dp/11._dp
-      self%coeffs_e(:, 1) = self%coeffs_e(:, 2)
+      select case (scheme)
+      case ('compact6-hyperviscous', 'compact6')
+        ! last line
+        self%dist_sa(n) = 11._dp
+        self%dist_sc(n) = 0._dp
+        self%coeffs_e(:, 4) = [0._dp, -1._dp/d2, 15._dp/d2, -27._dp/d2, &
+                               13._dp/d2, &
+                               0._dp, 0._dp, 0._dp, 0._dp]
+        ! second last line
+        self%dist_sa(n - 1) = 0.1_dp
+        self%dist_sc(n - 1) = 0.1_dp
+        self%coeffs_e(:, 3) = [0._dp, 0._dp, 0._dp, 1.2_dp/d2, &
+                               -2.4_dp/d2, &
+                               1.2_dp/d2, 0._dp, 0._dp, 0._dp]
+        ! third last line
+        self%dist_sa(n - 2) = 2._dp/11._dp
+        self%dist_sc(n - 2) = 2._dp/11._dp
+        temp1 = 3._dp/44._dp/d2; temp2 = 12._dp/11._dp/d2
+        self%coeffs_e(:, 2) = [0._dp, 0._dp, temp1, temp2, &
+                               -2._dp*(temp1 + temp2), &
+                               temp2, temp1, 0._dp, 0._dp]
+        ! fourth last line is same as third last
+        self%dist_sa(n - 3) = 2._dp/11._dp
+        self%dist_sc(n - 3) = 2._dp/11._dp
+        self%coeffs_e(:, 1) = self%coeffs_e(:, 2)
+      case ('compact2')
+        ! last line
+        self%dist_sa(n) = 0._dp
+        self%dist_sc(n) = 0._dp
+        self%coeffs_e(:, 4) = [0._dp, -1._dp/d2, 4._dp/d2, -5._dp/d2, &
+                               2._dp/d2, &
+                               0._dp, 0._dp, 0._dp, 0._dp]
+      case ('compact10_penta')
+        ! TODO: This is not tested in the verification tests.
+        ! last line
+        self%dist_sa(n) = 11._dp
+        self%dist_sc(n) = 0._dp
+        self%coeffs_e(:, 4) = [0._dp, -1._dp/d2, 15._dp/d2, -27._dp/d2, &
+                               13._dp/d2, &
+                               0._dp, 0._dp, 0._dp, 0._dp]
+        ! second last line
+        self%dist_sa(n - 1) = 0.1_dp
+        self%dist_sc(n - 1) = 0.1_dp
+        self%coeffs_e(:, 3) = [0._dp, 0._dp, 0._dp, 1.2_dp/d2, &
+                               -2.4_dp/d2, &
+                               1.2_dp/d2, 0._dp, 0._dp, 0._dp]
+        ! third last line
+        self%dist_sa(n - 2) = 2._dp/11._dp
+        self%dist_sc(n - 2) = 2._dp/11._dp
+        temp1 = 3._dp/44._dp/d2; temp2 = 12._dp/11._dp/d2
+        self%coeffs_e(:, 2) = [0._dp, 0._dp, temp1, temp2, &
+                               -2._dp*(temp1 + temp2), &
+                               temp2, temp1, 0._dp, 0._dp]
+        ! fourth last line is same as third last
+        self%dist_sa(n - 3) = 2._dp/11._dp
+        self%dist_sc(n - 3) = 2._dp/11._dp
+        self%coeffs_e(:, 1) = self%coeffs_e(:, 2)
+      case default
+        call abort_run("Dirichlet end BC for the second derivative for &
+                &this scheme is not set!", collective=.true.)
+      end select
     end select
 
     call self%preprocess_thom(dist_b)
@@ -865,6 +986,12 @@ contains
       aici = (75._dp + 70._dp*alpha)/128._dp
       bici = (-25._dp + 126._dp*alpha)/256._dp
       cici = (3._dp - 10._dp*alpha)/256._dp
+      dici = 0._dp
+    case ('classic2')
+      alpha = 0._dp
+      aici = 0.5_dp
+      bici = 0._dp
+      cici = 0._dp
       dici = 0._dp
     case default
       call abort_run('scheme is not defined')
@@ -992,7 +1119,8 @@ contains
     real(dp) :: alpha, aci, bci
     integer :: i, n, n_halo
 
-    if (self%n_halo < 2) call abort_run('Staggared deriv require n_halo >= 2')
+    if (self%n_halo < 2) call abort_run('Staggared deriv require n_halo &
+            &>= 2')
 
     ! alpha is alcai
 
@@ -1003,6 +1131,10 @@ contains
       alpha = 9._dp/62._dp
       aci = 63._dp/62._dp/delta
       bci = 17._dp/62._dp/3._dp/delta
+    case ('compact2')
+      alpha = 0._dp
+      aci = 1._dp/delta
+      bci = 0._dp
     case default
       call abort_run('scheme is not defined')
     end select
@@ -1057,7 +1189,8 @@ contains
                                bci, 0._dp, 0._dp, 0._dp]
       end select
     case (BC_DIRICHLET)
-      call abort_run('Dirichlet BC is not supported for midpoint derivatives!')
+      call abort_run('Dirichlet BC is not supported for midpoint &
+              &derivatives!')
     end select
 
     select case (bc_end)
@@ -1081,7 +1214,8 @@ contains
                                         0._dp, 0._dp, 0._dp, 0._dp]
       end select
     case (BC_DIRICHLET)
-      call abort_run('Dirichlet BC is not supported for midpoint derivatives!')
+      call abort_run('Dirichlet BC is not supported for &
+              &midpoint derivatives!')
     end select
 
     call self%preprocess_thom(dist_b)

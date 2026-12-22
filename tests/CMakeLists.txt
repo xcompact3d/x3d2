@@ -518,8 +518,12 @@ function(define_backend_tests backend)
   endif()
   if((is_omp AND WITH_2DECOMPFFT) OR ${backend} STREQUAL cuda)
     foreach(bc ppp pdp dpp ddp ddd pdp_odd dpp_odd ddp_odd ddd_odd)
-      set(X3D2_TEST_NAME_SUFFIX _${bc})
-      define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc})
+        # For each set of boundary conditions, test the correctness of the second-, and sixth-order Poisson solvers.
+        # TODO: Implementation for the tenth-order pentadiagonal scheme.
+        foreach(scheme 2 6)
+            set(X3D2_TEST_NAME_SUFFIX _${bc}_${scheme})
+            define_verification_test(verification/test_poisson_bc.f90 1 ${backend} --bc ${bc} --scheme ${scheme})
+        endforeach()
     endforeach()
     # Stretching in y is specific to the pdp (010) solver. The CUDA backend
     # registers every stretching, the OpenMP backend centred and top-bottom.
@@ -561,36 +565,38 @@ function(define_backend_tests backend)
       endforeach()
     endif()
     # Validated 2 rank runs of the same test: the suffix keeps their names apart
-    set(X3D2_TEST_NAME_SUFFIX _dpp)
-    if(is_omp)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --nproc_dir 1,2,1)
-      # Splitting z (p_col > 1) sends the 100 case through the paired branch
-      # of fft_postprocess_100_omp, which the y split above does not reach
-      set(X3D2_TEST_NAME_SUFFIX _dpp_zsplit)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --nproc_dir 1,1,2)
-      set(X3D2_TEST_NAME_SUFFIX _pdp)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp)
-    else()
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp)
-      set(X3D2_TEST_NAME_SUFFIX _pdp)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp)
-    endif()
-    set(X3D2_TEST_NAME_SUFFIX _ddp)
-    define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddp)
-    if(is_omp)
-      # Splitting y (p_row > 1) moves the y fold of the 110 case into the FFT
-      # transposes, which the z split above does not reach
-      set(X3D2_TEST_NAME_SUFFIX _ddp_ysplit)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddp --nproc_dir 1,2,1)
-    endif()
-    # The 111 case folds z where it is whole: the z-pencil of the cell-dims
-    # decomposition (OpenMP) or the cuFFTMp Y-slab (CUDA) once z is split
-    set(X3D2_TEST_NAME_SUFFIX _ddd)
-    define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd)
-    if(is_omp)
-      set(X3D2_TEST_NAME_SUFFIX _ddd_ysplit)
-      define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd --nproc_dir 1,2,1)
-    endif()
+    foreach (scheme 2 6)
+        set(X3D2_TEST_NAME_SUFFIX _dpp_${scheme})
+        if(is_omp)
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --nproc_dir 1,2,1 --scheme ${scheme})
+          # Splitting z (p_col > 1) sends the 100 case through the paired branch
+          # of fft_postprocess_100_omp, which the y split above does not reach
+          set(X3D2_TEST_NAME_SUFFIX _dpp_zsplit_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --nproc_dir 1,1,2 --scheme ${scheme})
+          set(X3D2_TEST_NAME_SUFFIX _pdp_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --scheme ${scheme})
+        else()
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc dpp --scheme ${scheme})
+          set(X3D2_TEST_NAME_SUFFIX _pdp_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc pdp --scheme ${scheme})
+        endif()
+        set(X3D2_TEST_NAME_SUFFIX _ddp_${scheme})
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddp --scheme ${scheme})
+        if(is_omp)
+          # Splitting y (p_row > 1) moves the y fold of the 110 case into the FFT
+          # transposes, which the z split above does not reach
+          set(X3D2_TEST_NAME_SUFFIX _ddp_ysplit_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddp --nproc_dir 1,2,1 --scheme ${scheme})
+        endif()
+        # The 111 case folds z where it is whole: the z-pencil of the cell-dims
+        # decomposition (OpenMP) or the cuFFTMp Y-slab (CUDA) once z is split
+        set(X3D2_TEST_NAME_SUFFIX _ddd_${scheme})
+        define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd --scheme ${scheme})
+        if(is_omp)
+          set(X3D2_TEST_NAME_SUFFIX _ddd_ysplit_${scheme})
+          define_verification_test(verification/test_poisson_bc.f90 2 ${backend} --bc ddd --nproc_dir 1,2,1 --scheme ${scheme})
+        endif()
+    endforeach()
     # The backend's factory must stop on a BC code it has no case type for
     set(X3D2_TEST_NAME_SUFFIX _unsupported_bc)
     define_test(unit/test_poisson_fft_abort.f90 ${serial} ${backend} unsupported_bc)
@@ -992,19 +998,17 @@ if(WITH_2DECOMPFFT AND _cpu_omp_backend)
         COPY_FILES ibm_cylinder.bp)
     endforeach()
   endif()
-  # The OpenMP backend runs centred and top-bottom y stretching in the FFT
-  # solver and rejects bottom stretching. Only the top-bottom channel case is
-  # registered for it. Its golden is blessed from a double precision gfortran
-  # build.
+  # The OpenMP backend runs only top-bottom y stretching in the FFT solver, so
+  # only the top-bottom channel case is registered for it. Its golden is blessed
+  # from a double precision gfortran build.
   define_regression_case_test(channel_smoke channel_smoke.x3d
     channel_smoke_golden_omp.csv 1 omp ${_channel_cmp_args})
 endif()
 
 # CUDA regression cases. The channel cases run the 010 FFT Poisson solver with
 # a stretched y grid, one case per stretching operator. The CUDA backend
-# supports every y stretching in the FFT solver on one rank. On more than one
-# rank it runs centred and top-bottom stretching. The channel cases run on one
-# rank. Their goldens
+# supports every y stretching in the FFT solver, and on more than one rank only
+# top-bottom stretching. The channel cases run on one rank. Their goldens
 # are blessed from a double precision NVHPC build, and a single precision
 # build checks against them too.
 if(${ENABLE_BACKEND} STREQUAL "CUDA")
