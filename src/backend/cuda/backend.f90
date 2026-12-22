@@ -62,7 +62,7 @@ module m_cuda_backend
                                     pack_x2c_dp, pack_x2c_sp, &
                                     pack_c_dp, pack_c_sp, &
                                     sum_yintox, sum_yintox_edge, sum_zintox, &
-                                    TB, TB_PACK_Y
+                                    TB, TB_Y, TB_PACK_Y
   use m_logger, only: abort_run
   use m_cuda_errors, only: check_cuda
 
@@ -1003,7 +1003,7 @@ contains
     type(dim3) :: blocks, threads
 
     blocks = dim3(g(1), g(2), g(3))
-    threads = dim3(TB, TB, 1)
+    threads = dim3(TB, TB_Y, 1)
 
     if (acc) then
       if (edge) then
