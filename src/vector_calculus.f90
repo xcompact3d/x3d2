@@ -254,7 +254,8 @@ contains
 
     ! Each component is computed in its own interpl_c2v chain, so that at
     ! most two temporary blocks are live at any time. The z interpolation of
-    ! p is repeated for dpdx and dpdy, which gives the same values.
+    ! p, and the Z-to-Y reorder that follows it, is repeated for dpdx and
+    ! dpdy, which gives the same values.
 
     ! dpdx: staggered derivative in x, interpolation in y and z
     call self%interpl_c2v(dpdx, p, x_stagder_c2v, y_interpl_c2v, z_interpl_c2v)
