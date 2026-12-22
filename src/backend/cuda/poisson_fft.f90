@@ -8,6 +8,9 @@ module m_cuda_poisson_fft
   use m_mpi, only: MPI_COMM_WORLD, MPI_COMPLEX, MPI_DOUBLE_COMPLEX, &
                    MPI_STATUS_IGNORE, MPI_Sendrecv, &
                    MPI_Alltoall
+#ifdef MPI
+  use m_mpi, only: MPI_Allreduce, MPI_IN_PLACE, MPI_MAX, MPI_INTEGER8
+#endif
 
   use m_common, only: dp, CELL, is_sp, MPI_X3D2_DP
   use m_field, only: field_t
@@ -435,9 +438,17 @@ contains
 
     type(c_ptr) :: work
     integer :: ierr
+#ifdef MPI
+    integer(int_ptr_kind()) :: ws_max
+    integer :: ierr_mpi
+#endif
 
 #ifdef MPI
-    work = nvshmem_malloc_C(int(max(ws_fw, ws_bw), c_size_t))
+    ! nvshmem_malloc is collective and needs the same size on every rank
+    ws_max = max(ws_fw, ws_bw)
+    call MPI_Allreduce(MPI_IN_PLACE, ws_max, 1, MPI_INTEGER8, MPI_MAX, &
+                       MPI_COMM_WORLD, ierr_mpi)
+    work = nvshmem_malloc_C(int(ws_max, c_size_t))
     if (.not. c_associated(work)) &
       call abort_run('nvshmem_malloc failed for the shared cuFFTMp workspace')
 
