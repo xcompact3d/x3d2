@@ -210,6 +210,7 @@ module m_cuda_poisson_fft
       type(c_ptr), intent(in) :: workArea
     end function cufftXtSetWorkArea_C
 
+#ifdef MPI
     type(c_ptr) function nvshmem_malloc_C(nbytes) &
       bind(C, name='nvshmem_malloc')
       use iso_c_binding
@@ -220,6 +221,7 @@ module m_cuda_poisson_fft
       use iso_c_binding
       type(c_ptr), value :: ptr
     end subroutine nvshmem_free_C
+#endif
   end interface
 
   private :: sync_or_abort, yslab_view_110, &
@@ -434,6 +436,7 @@ contains
     type(c_ptr) :: work
     integer :: ierr
 
+#ifdef MPI
     work = nvshmem_malloc_C(int(max(ws_fw, ws_bw), c_size_t))
     if (.not. c_associated(work)) &
       call abort_run('nvshmem_malloc failed for the shared cuFFTMp workspace')
@@ -450,6 +453,7 @@ contains
     call check_cufft(ierr, 'cufftXtSetWorkArea (shared workspace)')
 
     if (present(workspace)) workspace = work
+#endif
 
   end subroutine set_shared_workspace
 
@@ -460,7 +464,9 @@ contains
 
     type(c_ptr), intent(in) :: workspace
 
+#ifdef MPI
     if (c_associated(workspace)) call nvshmem_free_C(workspace)
+#endif
 
   end subroutine free_shared_fft_workspace
 
