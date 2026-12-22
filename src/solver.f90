@@ -580,6 +580,8 @@ contains
     class(solver_t), intent(inout) :: self
 
     call self%les%finalise(self%backend)
+    if (associated(self%poisson, poisson_fft)) &
+      call self%backend%poisson_fft%finalise()
     if (associated(self%dpdx_last)) then
       call self%backend%allocator%release_block(self%dpdx_last)
       call self%backend%allocator%release_block(self%dpdy_last)

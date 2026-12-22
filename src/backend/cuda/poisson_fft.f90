@@ -108,6 +108,7 @@ module m_cuda_poisson_fft
                                                             r_a2a_recv_dev
   contains
     procedure :: init => init_cuda
+    procedure :: finalise => finalise_cuda
     procedure :: init_case
     procedure :: create_plans
     procedure :: init_dim2_mirror
@@ -468,6 +469,29 @@ contains
 #endif
 
   end subroutine set_shared_workspace
+
+  subroutine finalise_cuda(self)
+    !! Frees the cuFFTMp descriptor and the shared workspace, then destroys
+    !! the plans. Destroying the last cuFFTMp plan shuts NVSHMEM down, so
+    !! the NVSHMEM allocations have to go first.
+    implicit none
+
+    class(cuda_poisson_fft_t) :: self
+
+    integer :: ierr
+
+    if (self%use_cufftmp) then
+      ierr = cufftXtFree(self%xtdesc)
+      call check_cufft(ierr, 'cufftXtFree')
+    end if
+    call free_shared_fft_workspace(self%fft_workspace)
+    self%fft_workspace = c_null_ptr
+    ierr = cufftDestroy(self%plan3D_fw)
+    call check_cufft(ierr, 'cufftDestroy (fwd)')
+    ierr = cufftDestroy(self%plan3D_bw)
+    call check_cufft(ierr, 'cufftDestroy (bwd)')
+
+  end subroutine finalise_cuda
 
   subroutine free_shared_fft_workspace(workspace)
     !! Frees the workspace create_fft_plan_pair returned, before both plans
