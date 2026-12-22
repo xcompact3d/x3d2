@@ -72,6 +72,9 @@ module m_base_backend
     procedure :: slice_max_sum => slice_max_sum_base
     procedure :: x_slice_weighted_sum => x_slice_weighted_sum_base
     procedure :: field_plane_sums => field_plane_sums_base
+    procedure :: vector_norm_squared_plane_sums => &
+      vector_norm_squared_plane_sums_base
+    procedure :: plane_sums_dims
     procedure :: field_scale => field_scale_base
     procedure :: field_shift => field_shift_base
     procedure :: field_volume_integral => field_volume_integral_base
@@ -741,25 +744,100 @@ contains
     real(dp) :: mean
 
     real(dp), allocatable :: sums(:)
-    integer :: j, dims(3), global_dims(3), ierr
+    integer :: dims(3)
 
     dims = mesh%get_dims(f%data_loc)
-    global_dims = mesh%get_global_dims(f%data_loc)
+    allocate (sums(dims(2)))
+    call backend%field_plane_sums(sums, f)
+    mean = y_weighted_plane_mean(mesh, f%data_loc, sums, weights)
+
+  end function y_weighted_mean
+
+  function y_weighted_plane_mean(mesh, data_loc, sums, weights) result(mean)
+    !! Sum over j of weights(j) times sums(j)/(nx*nz), reduced over all
+    !! ranks: the y-weighted mean of
+    !! [[m_base_backend(module):y_weighted_mean(function)]], from y-plane
+    !! sums that are already computed, such as those of
+    !! vector_norm_squared_plane_sums. sums and weights have one entry per
+    !! local y plane at data_loc.
+    implicit none
+
+    type(mesh_t), intent(in) :: mesh
+    integer, intent(in) :: data_loc
+    real(dp), intent(in) :: sums(:), weights(:)
+    real(dp) :: mean
+
+    integer :: j, dims(3), global_dims(3), ierr
+    real(dp) :: n_plane
+
+    dims = mesh%get_dims(data_loc)
+    global_dims = mesh%get_global_dims(data_loc)
     if (size(weights) /= dims(2)) then
       call abort_run('y_weighted_mean: weights size must match the local '// &
                      'number of y planes')
     end if
-    allocate (sums(dims(2)))
-    call backend%field_plane_sums(sums, f)
-    sums = sums/real(global_dims(1)*global_dims(3), dp)
+    n_plane = real(global_dims(1)*global_dims(3), dp)
     mean = 0._dp
     do j = 1, dims(2)
-      mean = mean + weights(j)*sums(j)
+      mean = mean + weights(j)*(sums(j)/n_plane)
     end do
     call MPI_Allreduce(MPI_IN_PLACE, mean, 1, MPI_X3D2_DP, MPI_SUM, &
                        MPI_COMM_WORLD, ierr)
 
-  end function y_weighted_mean
+  end function y_weighted_plane_mean
+
+  subroutine vector_norm_squared_plane_sums_base(self, sums, a, b, c)
+    !! Sum a**2 + b**2 + c**2 of three DIR_X fields over x and z on every
+    !! local y-plane, in one pass: sums(j) is the sum over the plane of y
+    !! index j. The order of summation is fixed, so the result is
+    !! reproducible. No MPI reduction is done.
+    implicit none
+
+    class(base_backend_t) :: self
+    real(dp), intent(out) :: sums(:)
+    class(field_t), intent(in) :: a, b, c
+
+    sums = 0._dp
+    call not_implemented('vector_norm_squared_plane_sums')
+
+  end subroutine vector_norm_squared_plane_sums_base
+
+  function plane_sums_dims(self, operation, sums, a, b, c) result(dims)
+    !! Checks the arguments of a y-plane sum and returns the local dims of
+    !! the fields. The fields must be DIR_X with one valid data_loc, and
+    !! sums must hold every local y-plane. Shared by every backend's
+    !! field_plane_sums and vector_norm_squared_plane_sums.
+    implicit none
+
+    class(base_backend_t) :: self
+    character(*), intent(in) :: operation
+    real(dp), intent(in) :: sums(:)
+    class(field_t), intent(in) :: a
+    class(field_t), intent(in), optional :: b, c
+    integer :: dims(3)
+
+    call check_field(a)
+    if (present(b)) call check_field(b)
+    if (present(c)) call check_field(c)
+
+    dims = self%mesh%get_dims(a%data_loc)
+    if (size(sums) < dims(2)) &
+      call abort_run(operation//': sums is smaller than the y extent.')
+
+  contains
+
+    subroutine check_field(f)
+      class(field_t), intent(in) :: f
+
+      if (f%dir /= DIR_X) &
+        call abort_run(operation//' is only supported for DIR_X fields.')
+      if (f%data_loc == NULL_LOC) &
+        call abort_run(operation//' requires a valid data_loc.')
+      if (f%data_loc /= a%data_loc) &
+        call abort_run(operation//': the fields must share one data_loc.')
+    end subroutine check_field
+
+  end function plane_sums_dims
 
   subroutine field_scale_base(self, f, a)
     !! Scales a field by a
