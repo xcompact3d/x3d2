@@ -367,7 +367,8 @@ contains
     !! serves both. Not used together with no_auto_alloc.
     logical, optional, intent(in) :: share_workspace
     !> The shared workspace, null when the plans do not share one. The
-    !! caller frees it with free_shared_fft_workspace after the plans.
+    !! caller frees it with free_shared_fft_workspace before the plans are
+    !! destroyed, as destroying the last cuFFTMp plan shuts NVSHMEM down.
     type(c_ptr), optional, intent(out) :: workspace
 
     integer :: ierr
@@ -469,8 +470,9 @@ contains
   end subroutine set_shared_workspace
 
   subroutine free_shared_fft_workspace(workspace)
-    !! Frees the workspace create_fft_plan_pair returned, after both plans
-    !! are destroyed. A null pointer is ignored.
+    !! Frees the workspace create_fft_plan_pair returned, before both plans
+    !! are destroyed, as destroying the last cuFFTMp plan shuts NVSHMEM down.
+    !! A null pointer is ignored.
     implicit none
 
     type(c_ptr), intent(in) :: workspace
