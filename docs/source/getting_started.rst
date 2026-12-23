@@ -162,9 +162,10 @@ used.
      - CUDA Fortran backend for NVIDIA GPUs. Configuring fails with any other
        compiler.
    * - ``OMP_TGT``
-     - Cray, GNU, NVHPC, Flang, Intel ifx
-     - OpenMP target offload backend. Requires an OpenMP 4.5 or newer
-       compiler. It offloads every operation the CUDA backend implements
+     - Cray, GNU, Flang, Intel ifx
+     - OpenMP target offload backend. Requires an OpenMP 5.0 or newer
+       compiler. NVIDIA GPUs are targeted with LLVM Flang; nvfortran
+       (NVHPC) is rejected for this backend. It offloads every operation the CUDA backend implements
        natively (transport equation, tridiagonal and pentadiagonal solves,
        reordering, field and LES operations, boundary conditions), but not
        yet the FFT Poisson solver, which reports
@@ -186,7 +187,7 @@ For example, to build the OpenMP target offload backend:
 
 .. code-block:: bash
 
-   cmake -S . -B build -DCMAKE_Fortran_COMPILER=mpif90 -DENABLE_BACKEND=OMP_TGT
+   cmake -S . -B build -DCMAKE_Fortran_COMPILER=mpif90 -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=sm_80
 
 Each supported compiler enables offload in its own way. The build detects the
 compiler and supplies the flags it needs, so no manual offload flags are
@@ -194,19 +195,21 @@ required with any of them.
 
 Both GPU backends need the target architecture, given with ``BACKEND_ARCH``.
 Configuring a GPU build fails if it is unset. NVIDIA targets are named by their
-compute capability as ``ccXX``, the convention nvfortran uses, AMD targets
+compute capability as ``ccXX``, the convention nvfortran uses (``OMP_TGT``
+with Flang also accepts LLVM's ``sm_XX``), AMD targets
 as ``gfx<model>``, and Intel targets by their ``ocloc`` device name (or
 ``spir64`` to compile at first launch for any Intel GPU):
 
 .. code-block:: bash
 
    -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=gfx942   # AMD MI300X
+   -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=cc80     # NVIDIA A100, with Flang
    -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=pvc      # Intel Data Center GPU Max
    -DENABLE_BACKEND=CUDA -DBACKEND_ARCH=cc80        # NVIDIA A100
 
 The build passes the name to the selected compiler in the form it expects, for
 example ``-gpu=cc80`` for NVHPC, ``--offload-arch=gfx942`` for GNU and
-Flang, and ``-fopenmp-targets=spir64_gen`` with ``-device pvc`` for ifx. See :doc:`user/advanced_build` for the per-compiler details.
+Flang (``--offload-arch=sm_80`` for ``cc80`` with Flang), and ``-fopenmp-targets=spir64_gen`` with ``-device pvc`` for ifx. See :doc:`user/advanced_build` for the per-compiler details.
 
 NVHPC compiles against the CUDA toolkit that matches the installed driver. On a
 node without a GPU, such as a login node, there is no driver and nvfortran
@@ -221,7 +224,7 @@ in this installation``. As a fallback, name a toolkit bundled with the SDK
 
 The build then passes ``-gpu=cc70,cuda12.6``. Pick a version the driver on the
 GPU nodes supports; ``nvidia-smi`` on a GPU node shows the newest one. The
-option applies to the CUDA backend and to OMP_TGT with NVHPC only.
+option applies to the CUDA backend only.
 
 Build options
 ~~~~~~~~~~~~~
@@ -248,9 +251,10 @@ Build options
      - --
      - Target GPU architecture, required whenever ``ENABLE_BACKEND`` is not
        ``OFF``: ``cc80`` (A100), ``cc90`` (H100), ``gfx942`` (MI300X).
+       ``OMP_TGT`` with Flang also takes ``sm_80``, ``sm_90``.
    * - ``BACKEND_CUDA_VERSION``
      - --
-     - NVHPC only. CUDA toolkit to compile against, e.g. ``12.6``, as a
+     - CUDA backend (NVHPC) only. CUDA toolkit to compile against, e.g. ``12.6``, as a
        fallback when the default one is not found, such as when building on a
        node without a GPU. Empty uses the compiler's choice.
    * - ``SINGLE_PREC``

@@ -141,14 +141,14 @@ contains
 
   subroutine fill_kernel(f, c, n)
     !! Offloaded kernel behind `fill_omptgt`. The array is a dummy named in
-    !! OMP_DEVICE_ADDR, so the region needs no mapping (see m_omptgt_common).
+    !! has_device_addr, so the region needs no mapping (see m_omptgt_common).
     integer, intent(in) :: n
     real(dp), intent(inout) :: f(n)
     real(dp), intent(in) :: c
 
     integer :: i
 
-    !$omp target teams distribute parallel do OMP_DEVICE_ADDR(f)
+    !$omp target teams distribute parallel do has_device_addr(f)
     do i = 1, n
       f(i) = c
     end do

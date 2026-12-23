@@ -291,26 +291,22 @@ elseif (${ENABLE_BACKEND} STREQUAL "OMP_TGT")
   add_definitions("-DOMP_TGT")
   # backend/omptgt/device_info.f90 opens the vendor runtime with dlopen
   target_link_libraries(x3d2_poisson PUBLIC ${CMAKE_DL_LIBS})
-  if(CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC" OR CMAKE_Fortran_COMPILER_ID STREQUAL "PGI")
-    set(CMAKE_Fortran_FLAGS_RELEASE "-O3 -fast")
-    add_definitions("-DOMP_TGT_NVIDIA")
-    # NVHPC rejects has_device_addr; the OpenMP 4.5 form of is_device_ptr on
-    # a dummy array says the same (see backend/omptgt/common.f90).
-    add_definitions("-DOMP_DEVICE_ADDR=is_device_ptr")
-  elseif(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU" OR
-         ${CMAKE_Fortran_COMPILER_ID} STREQUAL "LLVMFlang" OR
-         ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Flang")
-    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fopenmp --offload-arch=${BACKEND_ARCH}")
-    add_definitions("-DOMP_TGT_AMD") # Assume AMD GPU
-    add_definitions("-DOMP_DEVICE_ADDR=has_device_addr")
-  elseif(${CMAKE_Fortran_COMPILER_ID} STREQUAL "Cray")
-    add_definitions("-DOMP_TGT_AMD") # Assume AMD GPU
-    add_definitions("-DOMP_DEVICE_ADDR=has_device_addr")
-  elseif(${CMAKE_Fortran_COMPILER_ID} STREQUAL "IntelLLVM")
-    # The offload flags ride on OpenMP::OpenMP_Fortran (root CMakeLists.txt)
-    add_definitions("-DOMP_TGT_INTEL")
-    add_definitions("-DOMP_DEVICE_ADDR=has_device_addr")
+  # OMP_TGT_VENDOR (AMD, NVIDIA or INTEL) is worked out from the compiler and
+  # BACKEND_ARCH in the root CMakeLists.txt.
+  add_definitions("-DOMP_TGT_${OMP_TGT_VENDOR}")
+  # OMP_TGT_AMD_CDNA (wave64) or OMP_TGT_AMD_RDNA (wave32) selects SZ in
+  # backend/omptgt/common.f90 (see the root CMakeLists.txt)
+  if(OMP_TGT_AMD_FAMILY)
+    add_definitions("-DOMP_TGT_AMD_${OMP_TGT_AMD_FAMILY}")
   endif()
+  if(${CMAKE_Fortran_COMPILER_ID} STREQUAL "GNU" OR
+     ${CMAKE_Fortran_COMPILER_ID} STREQUAL "LLVMFlang" OR
+     ${CMAKE_Fortran_COMPILER_ID} STREQUAL "Flang")
+    # --offload-arch is gfxXXX for AMD and sm_XX for NVIDIA.
+    set(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -fopenmp --offload-arch=${OMP_TGT_OFFLOAD_ARCH}")
+  endif()
+  # Cray takes its target from the loaded craype-accel module, and ifx its
+  # offload flags from OpenMP::OpenMP_Fortran (root CMakeLists.txt).
 endif()
 
 # OpenMP is resolved once at the top level (see the root CMakeLists.txt).

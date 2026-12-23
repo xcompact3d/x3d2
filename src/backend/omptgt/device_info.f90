@@ -6,7 +6,7 @@ module m_omptgt_device_info
   !! NVIDIA hardware and HIP on AMD hardware, the same attributes the CUDA
   !! backend reads. The vendor library is opened at run time with dlopen
   !! instead of being linked: no compiler's offload runtime links it for
-  !! us, the backend builds with NVHPC, Flang and Cray alike, and a machine
+  !! us, the backend builds with Flang, GNU, Cray and ifx alike, and a machine
   !! without the library reports the figures as unavailable rather than
   !! failing to link or start.
   !!

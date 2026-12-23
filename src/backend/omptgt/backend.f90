@@ -6,8 +6,8 @@
 !! `omptgt_field_t`, whose storage is a raw `omp_target_alloc` pointer with no
 !! host array behind it. `resolve_field_t` views that storage as a contiguous
 !! Fortran pointer, which is then passed to a kernel taking it as an
-!! explicit-shape dummy named in `OMP_DEVICE_ADDR` (see m_omptgt_common), so a
-!! launch moves no field data between host and device.
+!! explicit-shape dummy named in a `has_device_addr` clause (see
+!! m_omptgt_common), so a launch moves no field data between host and device.
 !!
 !! Not implemented, and so inherited from `base_backend_t` (whose defaults
 !! stop the run naming the operation), are the operations the CUDA backend
@@ -568,7 +568,7 @@ contains
       n_k = size(d2u_dev, dim=3)
 
       !$omp target teams distribute parallel do collapse(3) &
-      !$omp OMP_DEVICE_ADDR(d2u_dev, du_dev, sc_dev)
+      !$omp has_device_addr(d2u_dev, du_dev, sc_dev)
       do k = 1, n_k
         do j = 1, n_tds
           do i = 1, n_i

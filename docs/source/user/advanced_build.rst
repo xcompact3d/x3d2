@@ -42,9 +42,11 @@ its own.
 OpenMP Target Offload Backend
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Requires a compiler reporting OpenMP 4.5 or newer. Cray, GNU, NVHPC/PGI,
-Flang and Intel ifx are all supported; classic ifort cannot offload and is
-rejected at configure time. Each enables offload differently, and the build
+Requires a compiler implementing OpenMP 5.0 or newer (gfortran reports
+4.5 but implements the constructs used, and is accepted). Cray, GNU, Flang and Intel
+ifx are supported; classic ifort cannot offload and is rejected at configure
+time. NVHPC/PGI is rejected too: NVIDIA GPUs are targeted with LLVM Flang
+instead, and nvfortran remains the compiler of the CUDA backend. Each enables offload differently, and the build
 detects the compiler and applies what it needs, so no manual offload flags are
 required with any of them.
 
@@ -62,16 +64,15 @@ required with any of them.
    * - GNU
      - ``-fopenmp`` and ``--offload-arch=<arch>``.
      - ``gfx<model>``. Configuring fails on any other form.
-   * - NVHPC, PGI
-     - ``-mp=gpu -gpu=<arch>``, replacing the host-only ``-mp`` that CMake's
-       ``FindOpenMP`` supplies. Without that substitution the target regions
-       compile but run on the host against device pointers.
-     - ``ccXX``, nvfortran's compute-capability name. Configuring fails on
-       any other form.
    * - Flang
-     - ``-fopenmp --offload-arch=<arch>``, plus ``-fopenmp-version=50`` (see
+     - ``-fopenmp --offload-arch=<arch>``, plus ``-fopenmp-version=51`` (see
        `Building with Flang`_ below).
-     - ``gfx<model>``. Configuring fails on any other form.
+     - ``gfx<model>`` for AMD, or ``ccXX`` / ``sm_XX`` for NVIDIA (``cc80``
+       is passed on as ``sm_80``). Configuring fails on any other form.
+       NVIDIA needs Flang 23 or newer, built with the NVPTX target and the
+       CUDA offload runtime, and a CUDA toolkit the driver can find (e.g.
+       ``ptxas`` on ``PATH``; without it the build fails with a PTX 4.2
+       error). See `Building LLVM Flang for GPU offloading`_.
    * - Intel ifx
      - ``-fopenmp-targets=spir64`` for ``BACKEND_ARCH=spir64``, otherwise
        ``-fopenmp-targets=spir64_gen -Xopenmp-target-backend "-device <arch>"``,
@@ -89,10 +90,41 @@ set at configure time:
    -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=gfx942
 
 Vendor selection is automatic: the build defines ``OMP_TGT_NVIDIA`` for
-NVHPC/PGI, ``OMP_TGT_AMD`` for Cray, GNU and Flang, and ``OMP_TGT_INTEL`` for
-ifx, which selects the vendor-appropriate ``SZ`` parameter in
-``src/backend/omptgt/common.f90``. Note that the GNU and Flang paths assume an
-AMD target.
+Flang with an NVIDIA ``BACKEND_ARCH``, ``OMP_TGT_AMD`` for Flang with a
+``gfx`` one and for Cray and GNU, and ``OMP_TGT_INTEL`` for ifx.
+Note that the Cray path assumes an AMD target. Every supported compiler names
+device arrays with the OpenMP 5.1 ``has_device_addr`` clause.
+
+The pencil group width ``SZ``, set in ``src/backend/omptgt/common.f90``, is
+matched to the width the GPU runs a wavefront (warp) at, so that one group
+fills one wavefront:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 45 15 40
+
+   * - Target
+     - ``SZ``
+     - ``BACKEND_ARCH``
+   * - NVIDIA
+     - 32
+     - ``ccXX`` / ``sm_XX``
+   * - AMD GCN and CDNA (MI100, MI200, MI300)
+     - 64
+     - ``gfx9xx``, e.g. ``gfx90a``, ``gfx942``
+   * - AMD RDNA (Radeon)
+     - 32
+     - ``gfx10xx``, ``gfx11xx``, ``gfx12xx``, e.g. ``gfx1100``
+   * - Intel
+     - 16
+     - any
+
+RDNA runs wavefronts 32 wide, while GCN and CDNA run them 64 wide. From
+``BACKEND_ARCH`` the build defines ``OMP_TGT_AMD_RDNA`` for an RDNA target
+and ``OMP_TGT_AMD_CDNA`` for any other AMD one (including Cray, whose
+``BACKEND_ARCH`` may not be a ``gfx`` name), and ``common.f90`` picks ``SZ``
+from them. ``SZ`` affects performance only: no kernel relies on it matching
+the hardware.
 
 The double-precision build needs FP64 on the device, which Intel's integrated
 and most Arc GPUs lack: kernels then fail to load with ``Double type is not
@@ -113,7 +145,10 @@ Minimum version
 Compiling the OpenMP target offload backend (``ENABLE_BACKEND=OMP_TGT``)
 requires **flang-22 or newer**. Earlier releases cannot compile the OpenMP
 constructs used by the offload sources, even with the version flag described
-below. A CPU-only build (``ENABLE_BACKEND=OFF``) has no such requirement
+below. Offloading to an NVIDIA GPU requires **flang-23 or newer**, and
+configuring fails with an older one: flang-22 cannot compile math intrinsics
+such as ``exp`` for NVIDIA, while flang-23 maps them onto CUDA's libdevice.
+A CPU-only build (``ENABLE_BACKEND=OFF``) has no such requirement
 beyond a Flang release recent enough to support ``-std=f2018``.
 
 OpenMP version flag
@@ -122,7 +157,7 @@ OpenMP version flag
 Flang defaults to parsing OpenMP 3.1, which rejects both ``declare target`` in
 a pure procedure (added in OpenMP 4.5) and the ``loop`` construct (added in
 OpenMP 5.0) that the sources use. The build always adds
-``-fopenmp-version=50`` for Flang, for both the CPU and ``OMP_TGT`` backends,
+``-fopenmp-version=51`` for Flang, for both the CPU and ``OMP_TGT`` backends,
 so this does not need to be set manually.
 
 Locating the OpenMP runtime (``libomp.so``)
@@ -149,6 +184,133 @@ build at it directly instead:
 .. code-block:: bash
 
    -DFLANG_OPENMP_RUNTIME_DIR=/path/to/directory/containing/libomp.so
+
+Building LLVM Flang for GPU offloading
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A Flang that offloads needs more than the ``flang`` driver: the OpenMP runtime
+for the host, the offload runtime with the plugin for the GPU vendor, and the
+OpenMP device runtime built for the GPU itself. Packaged LLVM releases often
+lack the GPU parts, so building LLVM from source is the reliable way to get
+them. The commands below build LLVM 23.1.8 into a separate install prefix.
+Change the paths to match where the source is unpacked.
+
+Prerequisites:
+
+- A recent C/C++ compiler (``clang`` or ``gcc``) and CMake.
+- For NVIDIA, the CUDA toolkit, with its ``bin`` directory on ``PATH`` both
+  while building LLVM and whenever Flang compiles x3d2. Flang finds CUDA
+  through ``ptxas`` and uses CUDA's libdevice for math functions such as
+  ``exp`` on the GPU.
+- For AMD, ROCm. Its device libraries supply the GPU math functions, and its
+  HSA runtime runs the kernels.
+- Time, disk and memory: Flang and MLIR take hours to build, need tens of GB
+  of disk, and need several GB of memory per link job.
+
+**NVIDIA** (``BACKEND_ARCH=ccXX`` or ``sm_XX``):
+
+.. code-block:: bash
+
+   cmake -S $HOME/llvm-23.1.8/llvm -B $HOME/llvm-23.1.8/build-nvidia \
+     -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_INSTALL_PREFIX=$HOME/llvm-23.1.8/install-nvidia \
+     -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+     -DLLVM_ENABLE_PROJECTS="clang;lld;mlir;flang" \
+     -DLLVM_ENABLE_RUNTIMES="compiler-rt;openmp;offload;flang-rt" \
+     -DLLVM_TARGETS_TO_BUILD="host;NVPTX" \
+     -DLLVM_RUNTIME_TARGETS="default;nvptx64-nvidia-cuda" \
+     -DRUNTIMES_nvptx64-nvidia-cuda_LLVM_ENABLE_RUNTIMES="openmp;libc" \
+     -DRUNTIMES_nvptx64-nvidia-cuda_LIBOMP_FORTRAN_MODULES=OFF
+
+**AMD** (``BACKEND_ARCH=gfxXXX``):
+
+.. code-block:: bash
+
+   cmake -S $HOME/llvm-23.1.8/llvm -B $HOME/llvm-23.1.8/build-amd \
+     -DCMAKE_BUILD_TYPE=Release \
+     -DCMAKE_INSTALL_PREFIX=$HOME/llvm-23.1.8/install-amd \
+     -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+     -DLLVM_ENABLE_PROJECTS="clang;lld;mlir;flang" \
+     -DLLVM_ENABLE_RUNTIMES="compiler-rt;openmp;offload;flang-rt" \
+     -DLLVM_TARGETS_TO_BUILD="host;AMDGPU" \
+     -DLLVM_RUNTIME_TARGETS="default;amdgcn-amd-amdhsa" \
+     -DRUNTIMES_amdgcn-amd-amdhsa_LLVM_ENABLE_RUNTIMES="openmp" \
+     -DRUNTIMES_amdgcn-amd-amdhsa_LIBOMP_FORTRAN_MODULES=OFF
+
+To target both vendors from one install, list both architectures in
+``LLVM_TARGETS_TO_BUILD`` and both triples in ``LLVM_RUNTIME_TARGETS``, and
+give each triple its own pair of ``RUNTIMES_<triple>_...`` options.
+
+Then build and install in one step, shown here for NVIDIA (use
+``build-amd`` for AMD). Set ``-j`` to about the core count, and lower it if a
+link runs out of memory:
+
+.. code-block:: bash
+
+   cmake --build $HOME/llvm-23.1.8/build-nvidia --target install -j 32
+
+Notes on these options:
+
+- ``CMAKE_BUILD_TYPE=Release`` matters: a Debug LLVM compiles x3d2 several
+  times slower. Check the installed compiler with ``flang --version``. A
+  ``Build config: +unoptimized, +assertions`` line means a Debug build. That
+  line can also mean ``install`` was never run after a Release build, leaving
+  an older compiler in the prefix.
+- ``RUNTIMES_<triple>_LIBOMP_FORTRAN_MODULES=OFF`` stops the GPU runtimes
+  build from compiling OpenMP's Fortran module (``omp_lib``) for the GPU.
+  Without it, that build fails with ``Cannot parse module file for module
+  'iso_c_binding'``, because Flang's intrinsic modules exist for the host
+  only. x3d2 does not need a GPU copy: both halves of an offloading compile
+  read the host ``omp_lib.mod``. Keep the ``RUNTIMES_<triple>_`` prefix.
+  Without it the option also removes the host ``omp_lib.mod``, which both
+  the CPU and the ``OMP_TGT`` backends need.
+- The NVIDIA command also builds LLVM's C library for the GPU (``libc`` in
+  ``RUNTIMES_nvptx64-nvidia-cuda_LLVM_ENABLE_RUNTIMES``), as the tested build
+  did. Flang 23 may not need it, because it maps math functions onto CUDA's
+  libdevice, but a build without it has not been tested. The AMD build works
+  without it.
+
+Before building x3d2, check that the new compiler offloads. Save this
+program as ``t_omp.f90``:
+
+.. code-block:: fortran
+
+   program t
+     use omp_lib
+     real(8) :: x(100)
+     integer :: n(100), i
+     x = 1
+     print *, "devices:", omp_get_num_devices()
+     !$omp target teams distribute parallel do map(tofrom:x, n)
+     do i = 1, 100
+       x(i) = exp(-x(i)*i)
+       n(i) = nint(i*0.6d0)
+     end do
+     print *, x(50), exp(-50d0), n(50)
+   end program t
+
+Compile and run it with the GPU's architecture, e.g. ``sm_90`` for an H100 or
+``gfx942`` for an MI300X:
+
+.. code-block:: bash
+
+   $HOME/llvm-23.1.8/install-nvidia/bin/flang -fopenmp -fopenmp-version=51 \
+     --offload-arch=sm_90 -O3 t_omp.f90 -o t_omp && ./t_omp
+
+It should report at least one device, the same number twice, and ``30``.
+An error saying that PTX version 4.2 does not support the target means
+Flang did not find CUDA. Put the CUDA toolkit's ``bin`` directory on
+``PATH`` and try again.
+
+Finally, build x3d2 with this Flang. MPI's Fortran modules are specific to
+the compiler that built them, so the MPI wrapper passed as
+``CMAKE_Fortran_COMPILER`` must come from an MPI built with this Flang:
+
+.. code-block:: bash
+
+   export PATH=$HOME/llvm-23.1.8/install-nvidia/bin:$PATH
+   cmake -S . -B build -DCMAKE_Fortran_COMPILER=mpif90 \
+     -DENABLE_BACKEND=OMP_TGT -DBACKEND_ARCH=sm_90
 
 Building without MPI
 --------------------
@@ -304,10 +466,10 @@ To use the built-in ADIOS2 (default behaviour):
 CUDA Architecture for the ADIOS2 Build
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The built-in ADIOS2 is compiled with CUDA support for either GPU backend
-(``ENABLE_BACKEND=CUDA`` or ``ENABLE_BACKEND=OMP_TGT``) when the Fortran
-compiler is NVHPC or PGI, since both offload through CUDA. The AMD, Cray and
-Intel ``OMP_TGT`` paths use another compiler and get the plain CPU build.
+The built-in ADIOS2 is compiled with CUDA support for the CUDA backend
+(``ENABLE_BACKEND=CUDA``) only. ``OMP_TGT`` reaches ADIOS2 through the
+host-staged path on every vendor, NVIDIA with Flang included, and gets the
+plain CPU build.
 
 It reuses ``BACKEND_ARCH``, stripped to the bare compute
 capability that ``CMAKE_CUDA_ARCHITECTURES`` expects, so ``-DBACKEND_ARCH=cc80``
